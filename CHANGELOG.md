@@ -1,3 +1,10 @@
+# [1.95.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.94.0...client-v1.95.0) (2026-12-11)
+
+
+### Features
+
+* **weather:** aggiunge la rosa dei venti al blocco Adesso ([#190](https://github.com/ziobob94/fishlog-client/issues/190)) ([ee50bd0](https://github.com/ziobob94/fishlog-client/commit/ee50bd00978ba1e1533193cc16bc29190f269d33))
+
 # [1.94.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.93.0...client-v1.94.0) (2026-11-25)
 
 
