@@ -1,3 +1,11 @@
+# [1.96.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.95.0...client-v1.96.0) (2026-12-11)
+
+
+### Features
+
+* **weather:** mostra i nomi dei venti (Tramontana, Grecale, ...) sulla rosa ([#192](https://github.com/ziobob94/fishlog-client/issues/192)) ([1cc1515](https://github.com/ziobob94/fishlog-client/commit/1cc1515f01b3d39d40992f964194e4b7a15de486))
+* **weather:** pulsante «Usa la mia posizione» nella scheda meteo della Home ([#191](https://github.com/ziobob94/fishlog-client/issues/191)) ([480d1a9](https://github.com/ziobob94/fishlog-client/commit/480d1a9562dc386bcdcde395ac936a249e0e52e9))
+
 # [1.95.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.94.0...client-v1.95.0) (2026-12-11)
 
 
