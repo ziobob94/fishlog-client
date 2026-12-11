@@ -1,3 +1,10 @@
+## [1.97.1](https://github.com/ziobob94/fishlog-client/compare/client-v1.97.0...client-v1.97.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **home:** rimuove la striscia «Stai guardando…» dal blocco meteo ([#194](https://github.com/ziobob94/fishlog-client/issues/194)) ([585ca14](https://github.com/ziobob94/fishlog-client/commit/585ca14851a6308a3b32df961d9500509e7cd57d))
+
 # [1.97.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.96.0...client-v1.97.0) (2026-12-11)
 
 
