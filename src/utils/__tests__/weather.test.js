@@ -16,13 +16,13 @@ describe('null → «—» (mai 0)', () => {
 describe('direzione del vento', () => {
   it('315° è «da NO» e la freccia punta a sud-est (135°)', () => {
     const w = windInfo(18, 315)
-    expect(w).toMatchObject({ calm: false, abbr: 'NO', name: 'nord-ovest', arrow: 135, from: 'da NO · 315°' })
+    expect(w).toMatchObject({ calm: false, abbr: 'NO', name: 'nord-ovest', arrow: 135, from: 'da NO · 315°', wind: 'Maestrale' })
   })
   it.each([[0, 'N', 180], [45, 'NE', 225], [90, 'E', 270], [180, 'S', 0], [270, 'O', 90], [360, 'N', 180], [-45, 'NO', 135]])('%i° → %s, freccia %i°', (deg, abbr, arrow) => {
     const w = windInfo(10, deg); expect(w.abbr).toBe(abbr); expect(w.arrow).toBe(arrow)
   })
   it('calmo = nessuna freccia e nessun testo di direzione', () => {
-    expect(windInfo(1, 200)).toEqual({ calm: true, arrow: null, from: null, abbr: null, name: null, deg: null })
+    expect(windInfo(1, 200)).toEqual({ calm: true, arrow: null, from: null, abbr: null, name: null, wind: null, deg: null })
   })
   it('senza direzione: nessuna freccia, non calmo', () => {
     const w = windInfo(12, null); expect(w.calm).toBe(false); expect(w.arrow).toBeNull(); expect(w.from).toBeNull()

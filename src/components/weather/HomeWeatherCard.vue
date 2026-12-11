@@ -58,6 +58,9 @@
           </template>
           <ChevronDown :size="18" aria-hidden="true" class="hw-chev" :class="{ 'is-open': open }" />
         </button>
+        <button v-if="open" type="button" class="hw-refresh m-press" :aria-disabled="locating || undefined" :aria-label="locateLabel" :title="locateLabel" @click="locate">
+          <span v-if="locating" class="m-spinner" style="width:14px;height:14px" aria-hidden="true"></span><LocateFixed v-else :size="16" aria-hidden="true" />
+        </button>
         <button v-if="open" type="button" class="hw-refresh m-press" :aria-disabled="refreshDisabled || undefined" :aria-label="refreshLabel" :title="refreshLabel" @click="refresh">
           <span v-if="refreshing" class="m-spinner" style="width:14px;height:14px" aria-hidden="true"></span><RefreshCw v-else :size="16" aria-hidden="true" />
         </button>
@@ -121,19 +124,28 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
+import { LocateFixed, MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
 import HourlyDetailSheet from './HourlyDetailSheet.vue'
 import { wmoLabel } from '../weather-icons.js'
 import { fmt, MISSING } from '../../utils/weather.js'
 import { useAccordion } from '../../composables/useAccordion.js'
+import { usePlaceView } from '../../composables/usePlaceView.js'
 import { useHomeWeather } from '../../composables/useHomeWeather.js'
 import '../../assets/weather.css'
 
 defineProps({ embedded: { type: Boolean, default: false } }) // dentro HomeNowCard: niente riquadro proprio
 const { t } = useI18n()
 const { activate, activating, denied, state, offline, summary, placeName, savedLabel, retry, refresh, refreshing, refreshFailed, coolingDown } = useHomeWeather()
+const { goHere } = usePlaceView()
+const locating = ref(false)
+const locateLabel = computed(() => locating.value ? t('home.weather.locating') : t('home.weather.locate'))
+async function locate() { // scorciatoia: riporta il meteo sulla posizione GPS attuale
+  if (locating.value) return
+  locating.value = true
+  try { await goHere() } finally { locating.value = false }
+}
 const s = computed(() => summary.value)
 const place = computed(() => placeName.value || t('weather.yourPosition'))
 const pressWord = computed(() => {

@@ -21,13 +21,13 @@ export function fmtSigned(v, digits = 2) {
 
 // ── Vento ─────────────────────────────────────────────────────────────────────
 const COMPASS = [
-  ['N', 'nord'], ['NE', 'nord-est'], ['E', 'est'], ['SE', 'sud-est'],
-  ['S', 'sud'], ['SO', 'sud-ovest'], ['O', 'ovest'], ['NO', 'nord-ovest'],
+  ['N', 'nord', 'Tramontana'], ['NE', 'nord-est', 'Grecale'], ['E', 'est', 'Levante'], ['SE', 'sud-est', 'Scirocco'],
+  ['S', 'sud', 'Ostro'], ['SO', 'sud-ovest', 'Libeccio'], ['O', 'ovest', 'Ponente'], ['NO', 'nord-ovest', 'Maestrale'],
 ]
 export function compass(deg) {
   if (!isNum(deg)) return null
   const i = Math.round((((deg % 360) + 360) % 360) / 45) % 8
-  return { abbr: COMPASS[i][0], name: COMPASS[i][1] }
+  return { abbr: COMPASS[i][0], name: COMPASS[i][1], wind: COMPASS[i][2] }
 }
 export const CALM_KMH = 2
 // `deg` è la direzione DA CUI arriva il vento (convenzione meteo). La freccia punta dove soffia (deg + 180).
@@ -35,12 +35,12 @@ export const CALM_KMH = 2
 export function windInfo(speed, deg) {
   const c = compass(deg)
   const calm = isNum(speed) && speed < CALM_KMH
-  if (calm) return { calm: true, arrow: null, from: null, abbr: null, name: null, deg: null }
+  if (calm) return { calm: true, arrow: null, from: null, abbr: null, name: null, wind: null, deg: null }
   return {
     calm: false,
     arrow: c ? ((Math.round(deg) + 180) % 360 + 360) % 360 : null,
     from: c ? `da ${c.abbr} · ${Math.round(((deg % 360) + 360) % 360)}°` : null,
-    abbr: c?.abbr ?? null, name: c?.name ?? null,
+    abbr: c?.abbr ?? null, name: c?.name ?? null, wind: c?.wind ?? null,
     deg: c ? Math.round(((deg % 360) + 360) % 360) : null,
   }
 }
