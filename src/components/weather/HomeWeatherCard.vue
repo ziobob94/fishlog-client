@@ -67,16 +67,16 @@
 
       <div id="hw-more" class="hw-more m-collapse" :class="{ 'is-open': open }" :inert="!open || undefined">
         <div class="hw-more-in m-collapse-in">
-        <div class="hw-now">
+        <button type="button" class="hw-now m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('temp')">
           <WeatherIcon :code="s.wmo" :is-day="s.isDay" :size="56" class="hw-ico" />
-          <div>
-            <p class="hw-temp"><span class="wx-num">{{ fmt(s.temp) }}</span><span class="hw-deg">°</span>
-              <span class="hw-feels">{{ t('home.weather.feels', { n: fmt(s.feels) }) }}</span></p>
-            <p class="hw-cond">{{ s.condition }}</p>
-          </div>
-        </div>
+          <span class="hw-now-txt">
+            <span class="hw-temp"><span class="wx-num">{{ fmt(s.temp) }}</span><span class="hw-deg">°</span>
+              <span class="hw-feels">{{ t('home.weather.feels', { n: fmt(s.feels) }) }}</span></span>
+            <span class="hw-cond">{{ s.condition }}</span>
+          </span>
+        </button>
 
-        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')">
+        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')" :title="t('home.weather.detail.hint')" aria-haspopup="dialog" @click="openDetail('temp')" @keydown.enter.self.prevent="openDetail('temp')">
           <template v-for="h in s.hours" :key="h.key">
           <span v-if="h.dayLabel" class="wx-num hw-day">{{ h.dayLabel }}</span>
           <div class="hw-hour">
@@ -112,8 +112,6 @@
           </button>
         </div>
         <HourlyDetailSheet v-model="detailOpen" :metric="detail" :view="s.raw" />
-
-        <RouterLink to="/meteo" class="hw-link hw-open m-press">{{ t('weather.card.open') }} <ArrowRight :size="16" aria-hidden="true" /></RouterLink>
         </div>
       </div>
     </template>
@@ -123,7 +121,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MapPin, WifiOff, ArrowRight, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
+import { MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
 import HourlyDetailSheet from './HourlyDetailSheet.vue'
@@ -186,23 +184,25 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-banner-err { flex-basis: 100%; }
 .hw-banner svg { color: rgb(var(--color-sand-text)); flex: none; }
 .hw-ico { color: rgb(var(--color-ocean-text)); flex: none; }
-.hw-now { display: flex; align-items: center; gap: 14px; }
+.hw-now { display: flex; align-items: center; gap: 14px; border: 0; margin: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.hw-now:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 10px; }
+.hw-now-txt { display: block; }
 .hw-temp { margin: 0; display: flex; align-items: baseline; gap: 12px; line-height: 1; color: rgb(var(--color-foam)); }
 .hw-temp .wx-num { font-size: 2.75rem; font-weight: 700; letter-spacing: -.02em; }
 .hw-deg { font-family: var(--font-mono); font-size: 2.2rem; margin-left: -8px; }
 .hw-feels { font-size: .8rem; color: rgb(var(--color-muted)); }
-.hw-cond { margin: 6px 0 0; font-weight: 700; color: rgb(var(--color-foam)); }
-.hw-hours { --n: 5; display: flex; gap: 4px; padding: 10px 6px; border-radius: 14px; background: rgb(var(--color-surface-2)); overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scroll-padding-inline: 6px; scrollbar-width: none; }
+.hw-cond { display: block; margin: 6px 0 0; font-weight: 700; color: rgb(var(--color-foam)); }
+.hw-hours { --n: 5; cursor: pointer; display: flex; gap: 4px; padding: 10px 6px; border-radius: 14px; background: rgb(var(--color-surface-2)); overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scroll-padding-inline: 6px; scrollbar-width: none; }
 .hw-hours::-webkit-scrollbar { display: none; }
 .hw-hours:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-hour { flex: 0 0 calc((100% - (var(--n) - 1) * 4px) / var(--n)); scroll-snap-align: start; }
 .hw-day { flex: none; scroll-snap-align: start; writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; padding-inline: 4px; border-right: 1px solid rgb(var(--color-border)); font-size: .72rem; font-weight: 700; color: rgb(var(--color-ocean-text)); white-space: nowrap; }
 @media (min-width: 768px) {
-  .hw-more-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'now tiles' 'hours hours' 'open open'; column-gap: 20px; align-items: center; }
+  .hw-more-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'now tiles' 'hours hours'; column-gap: 20px; align-items: center; }
   .hw-hours { --n: 8; }
   .hw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .hw-grid .hw-wide { grid-column: auto; }
-  .hw-now { grid-area: now; } .hw-grid { grid-area: tiles; } .hw-hours { grid-area: hours; } .hw-open { grid-area: open; }
+  .hw-now { grid-area: now; } .hw-grid { grid-area: tiles; } .hw-hours { grid-area: hours; }
 }
 .hw-hour { display: grid; justify-items: center; gap: 4px; font-size: .78rem; min-width: 0; }
 .hw-h-t { font-size: .72rem; color: rgb(var(--color-muted)); }
@@ -224,7 +224,6 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-pt-falling { color: rgb(var(--color-sand-text)) !important; font-weight: 700; }
 .hw-pt-rising { color: rgb(var(--color-ocean-text)) !important; font-weight: 700; }
 .hw-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; font-size: .9rem; color: rgb(var(--color-foam)); text-decoration: none; border-radius: 10px; }
-.hw-open { display: flex; justify-content: space-between; border-top: 1px solid rgb(var(--color-border)); padding-top: 4px; border-radius: 0; }
 .hw-link:hover { text-decoration: underline; }
 .hw-link:focus-visible, .hw-place-link:focus-visible, .hw-cta:focus-visible, .hw-retry:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-empty { display: grid; gap: 10px; justify-items: start; }
