@@ -8,6 +8,7 @@
         <p class="wx-sub" style="margin:4px 0 0">{{ rowLabel(c, c.description) }} · {{ t('weather.now.feels') }} <span class="wx-num">{{ fmt(c.feelsLike) }}°</span></p>
       </div>
     </div>
+    <div class="wx-rose"><WindRose :speed="c.windSpeed" :deg="c.windDeg" /></div>
     <dl class="wx-kv" style="margin-top:14px">
       <div><dt><Wind :size="16" aria-hidden="true" />{{ t('weather.now.wind') }}</dt>
         <dd><span class="wx-num">{{ fmt(c.windSpeed) }}</span> <small>km/h</small>
@@ -32,6 +33,7 @@ import { useI18n } from 'vue-i18n'
 import { Wind, Gauge, Droplet, CloudRain, Sun, Cloud } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
+import WindRose from './WindRose.vue'
 import { fmt, fmtSigned, rowWmo, rowLabel, uvLabel, pressureState } from '../../utils/weather.js'
 const props = defineProps({ view: { type: Object, required: true } })
 const { t } = useI18n()
@@ -43,5 +45,6 @@ const trendWord = computed(() => { const k = pressureState(f.value.pressure.tren
 
 <style scoped>
 .wx-now-top { display: flex; align-items: center; gap: 14px; }
+.wx-rose { margin-top: 14px; background: rgb(var(--color-surface-2)); border-radius: 14px; padding: 12px 12px 8px; display: flex; justify-content: center; }
 .wx-ocean { color: rgb(var(--color-ocean-text)); flex: none; }
 </style>
