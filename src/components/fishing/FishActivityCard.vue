@@ -48,7 +48,7 @@ import { useOnline } from '../../composables/useOnline.js'
 import { activityState, levelKey, clock } from '../../utils/fishActivity.js'
 import '../../assets/weather.css'
 
-// embedded: dentro HomeNowCard, che mostra la nota «Indicativa» una sola volta per tutta la scheda.
+// embedded: senza riquadro proprio (la nota «Indicativa» è nascosta). Nella Home è una scheda a sé.
 defineProps({ embedded: { type: Boolean, default: false } })
 const SEL = 'sel'
 const { t } = useI18n()
@@ -90,7 +90,7 @@ watch(online, on => { if (on) refresh() })
 </script>
 
 <style scoped>
-.fa { display: grid; gap: 8px; margin: 0 0 16px; padding: 14px 16px; border-radius: 22px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border)); }
+.fa { display: grid; gap: 8px; margin: 0; padding: 12px 16px 14px; border-radius: 24px 24px 24px 8px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border)); }
 .fa.fa-embedded { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid rgb(var(--color-border)); border-radius: 0; background: none; }
 .fa-head { display: grid; gap: 2px; }
 .fa-note { margin: 0; font-size: .8rem; color: rgb(var(--color-muted)); }
