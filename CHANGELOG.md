@@ -1,3 +1,10 @@
+# [1.98.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.97.1...client-v1.98.0) (2026-12-11)
+
+
+### Features
+
+* **home:** attività dei pesci in una scheda separata dal meteo ([#195](https://github.com/ziobob94/fishlog-client/issues/195)) ([fa2373e](https://github.com/ziobob94/fishlog-client/commit/fa2373ed69c0572b5dc23d58e5bca5e54629472b))
+
 ## [1.97.1](https://github.com/ziobob94/fishlog-client/compare/client-v1.97.0...client-v1.97.1) (2026-12-11)
 
 
