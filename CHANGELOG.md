@@ -1,3 +1,10 @@
+# [1.97.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.96.0...client-v1.97.0) (2026-12-11)
+
+
+### Features
+
+* **home:** dettaglio meteo al tap su previsioni orarie, icona e temperatura; rimuove il link Apri meteo e mare ([#193](https://github.com/ziobob94/fishlog-client/issues/193)) ([df40607](https://github.com/ziobob94/fishlog-client/commit/df40607a8d639f9ec6e41abbf7d807c46bc5e3db))
+
 # [1.96.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.95.0...client-v1.96.0) (2026-12-11)
 
 
