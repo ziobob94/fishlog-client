@@ -15,7 +15,7 @@
     </svg>
     <figcaption class="wr-cap">
       <span v-if="info.calm">{{ t('weather.wind.calm') }}</span>
-      <span v-else-if="info.from">{{ t('weather.wind.from') }} <abbr :title="info.name">{{ info.abbr }}</abbr> · <span class="wx-num">{{ info.deg }}°</span></span>
+      <span v-else-if="info.from">{{ t('weather.wind.from') }} <abbr :title="info.name">{{ info.abbr }}</abbr> · <b class="wr-wind">{{ info.wind }}</b> · <span class="wx-num">{{ info.deg }}°</span></span>
       <span v-else>{{ MISSING }}</span>
     </figcaption>
   </figure>
@@ -38,7 +38,7 @@ const points = NAMES.map((abbr, i) => {
   const s = Math.sin(a), c = -Math.cos(a)
   return { abbr, main, x1: s * r1, y1: c * r1, x2: s * 46, y2: c * 46, tx: s * 53, ty: c * 53 }
 })
-const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.value.from ? `${t('weather.wind.from')} ${info.value.name} · ${info.value.deg}°` : t('weather.missing'))
+const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.value.from ? `${t('weather.wind.from')} ${info.value.wind} (${info.value.name}) · ${info.value.deg}°` : t('weather.missing'))
 </script>
 
 <style scoped>
@@ -55,6 +55,8 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-hub { fill: rgb(var(--color-surface-2)); stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
 .wr-calm { fill: rgb(var(--color-ocean-text)); }
 .wr-cap { font-size: .85rem; color: rgb(var(--color-muted)); }
+.wr-cap { text-align: center; }
+.wr-wind { font-weight: 700; color: rgb(var(--color-ocean-text)); }
 .wr-cap abbr { text-decoration: none; font-weight: 700; color: rgb(var(--color-foam)); }
 @media (prefers-reduced-motion: reduce) { .wr-needle { transition: none; } }
 </style>
