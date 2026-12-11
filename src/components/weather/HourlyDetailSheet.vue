@@ -23,7 +23,7 @@
 </template>
 
 <script setup>
-// Andamento ora per ora (prossime 48 h) di vento, pressione, onda o pioggia: stesse ore della striscia della scheda Home.
+// Andamento ora per ora (prossime 48 h) di temperatura, vento, pressione, onda o pioggia: stesse ore della striscia della scheda Home.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BottomSheet from '../motion/BottomSheet.vue'
@@ -34,7 +34,7 @@ const props = defineProps({ modelValue: Boolean, metric: { type: String, default
 defineEmits(['update:modelValue'])
 const { t } = useI18n()
 
-const UNIT = { wind: 'km/h', pressure: 'hPa', wave: 'm', rain: '%' }
+const UNIT = { temp: '°C', wind: 'km/h', pressure: 'hPa', wave: 'm', rain: '%' }
 const unit = computed(() => UNIT[props.metric])
 const digits = computed(() => (props.metric === 'wave' ? 1 : 0))
 const title = computed(() => t('home.weather.detail.title', { name: t(`home.weather.detail.${props.metric}`) }))
@@ -43,7 +43,7 @@ const lo = computed(() => Math.min(...rows.value.map(r => r.value)))
 const hi = computed(() => Math.max(...rows.value.map(r => r.value)))
 // Barre: vento, onda e pioggia partono da zero; la pressione varia poco, quindi si scala tra minimo e massimo.
 const width = v => {
-  if (props.metric === 'pressure') return hi.value === lo.value ? 50 : 8 + ((v - lo.value) / (hi.value - lo.value)) * 92
+  if (props.metric === 'pressure' || props.metric === 'temp') return hi.value === lo.value ? 50 : 8 + ((v - lo.value) / (hi.value - lo.value)) * 92
   const max = props.metric === 'rain' ? 100 : Math.max(hi.value, props.metric === 'wave' ? 0.3 : 1)
   return Math.max(2, Math.min(100, (v / max) * 100))
 }

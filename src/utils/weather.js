@@ -407,7 +407,7 @@ export function metricRows(metric, view, n = DETAIL_HOURS) {
     ? (view.marine?.waves || []).map(w => ({ key: w.time, date: String(w.time || '').slice(0, 10), hour: Number((String(w.time || '').match(/T(\d{2})/) || [])[1]), value: w.height, extra: { period: w.period } }))
     : (view.hourly || []).map(h => ({
         key: h.time || `${h.date}-${h.hour}`, date: h.date, hour: h.hour,
-        value: metric === 'wind' ? h.windSpeed : metric === 'pressure' ? h.pressure : h.precipProbability,
+        value: metric === 'wind' ? h.windSpeed : metric === 'pressure' ? h.pressure : metric === 'temp' ? h.temp : h.precipProbability,
         extra: metric === 'wind' ? { gust: h.windGust, deg: h.windDeg } : metric === 'rain' ? { mm: h.precipMm } : {},
       }))
   return rows.filter(r => isNum(r.value)).slice(0, n)
