@@ -70,16 +70,16 @@
 
       <div id="hw-more" class="hw-more m-collapse" :class="{ 'is-open': open }" :inert="!open || undefined">
         <div class="hw-more-in m-collapse-in">
-        <button type="button" class="hw-now m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('temp')">
+        <RouterLink to="/meteo" class="hw-now m-press" :title="t('weather.card.open')">
           <WeatherIcon :code="s.wmo" :is-day="s.isDay" :size="56" class="hw-ico" />
           <span class="hw-now-txt">
             <span class="hw-temp"><span class="wx-num">{{ fmt(s.temp) }}</span><span class="hw-deg">°</span>
               <span class="hw-feels">{{ t('home.weather.feels', { n: fmt(s.feels) }) }}</span></span>
             <span class="hw-cond">{{ s.condition }}</span>
           </span>
-        </button>
+        </RouterLink>
 
-        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')" :title="t('home.weather.detail.hint')" aria-haspopup="dialog" @click="openDetail('temp')" @keydown.enter.self.prevent="openDetail('temp')">
+        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')" :title="t('weather.card.open')" @click="router.push('/meteo')" @keydown.enter.self.prevent="router.push('/meteo')">
           <template v-for="h in s.hours" :key="h.key">
           <span v-if="h.dayLabel" class="wx-num hw-day">{{ h.dayLabel }}</span>
           <div class="hw-hour">
@@ -124,6 +124,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { LocateFixed, MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
@@ -157,6 +158,7 @@ const { open, toggle } = useAccordion('fishlog.homeWeatherOpen', true)
 const toggleLabel = computed(() => open.value ? t('home.weather.collapse') : t('home.weather.expandLabel', { place: place.value }))
 // Tocco su un riquadro: foglio con l'andamento ora per ora di quella grandezza.
 const detailOpen = ref(false), detail = ref('wind')
+const router = useRouter()
 const openDetail = m => { detail.value = m; detailOpen.value = true }
 const refreshDisabled = computed(() => offline.value || refreshing.value || coolingDown.value)
 const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') : offline.value ? t('home.weather.refreshOffline') : coolingDown.value ? t('home.weather.refreshWait') : t('weather.refresh'))
@@ -196,7 +198,7 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-banner-err { flex-basis: 100%; }
 .hw-banner svg { color: rgb(var(--color-sand-text)); flex: none; }
 .hw-ico { color: rgb(var(--color-ocean-text)); flex: none; }
-.hw-now { display: flex; align-items: center; gap: 14px; border: 0; margin: 0; padding: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+.hw-now { display: flex; align-items: center; gap: 14px; padding: 0; font: inherit; color: inherit; text-decoration: none; cursor: pointer; width: 100%; }
 .hw-now:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 10px; }
 .hw-now-txt { display: block; }
 .hw-temp { margin: 0; display: flex; align-items: baseline; gap: 12px; line-height: 1; color: rgb(var(--color-foam)); }
