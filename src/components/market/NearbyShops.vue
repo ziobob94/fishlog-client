@@ -23,7 +23,10 @@
         <button type="button" class="btn btn-ghost btn-sm" @click="reset"><LocateFixed :size="14" aria-hidden="true" /> {{ t('nearby.change') }}</button>
       </div>
 
-      <p v-if="error" class="nb-err" role="alert">{{ error }} <button v-if="!limited" type="button" class="nb-link" @click="search">{{ t('nearby.retry') }}</button></p>
+      <div v-if="error" class="nb-err" role="alert">
+        <p>{{ error }} <button v-if="!limited" type="button" class="nb-link" @click="search">{{ t('nearby.retry') }}</button></p>
+        <details v-if="errorDetail" class="nb-detail"><summary>{{ t('nearby.technical') }}</summary><code>{{ errorDetail }}</code></details>
+      </div>
 
       <div v-if="!error" ref="mapEl" class="nb-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
 
@@ -58,9 +61,9 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MapPin, LocateFixed, Navigation, Phone, Clock, Star, Store } from 'lucide-vue-next'
 import PlaceInput from '../form/PlaceInput.vue'
-import { loadMap, placesMessage, reportMapError, hasGoogleKey } from '../../utils/places.js'
+import { loadMap, reportMapError, hasGoogleKey, placesStatus } from '../../utils/places.js'
 import api from '../../utils/api.js'
-import { findFishingShops, formatDistance, directionsUrl, telHref, todayHours, SHOP_RADIUS_M } from '../../utils/fishingShops.js'
+import { findFishingShops, classifyPlacesError, formatDistance, directionsUrl, telHref, todayHours, SHOP_RADIUS_M } from '../../utils/fishingShops.js'
 
 // Negozi di pesca ed esche vicino a te (Google Places). La posizione si chiede solo dopo un tocco esplicito.
 const { t } = useI18n()
@@ -72,6 +75,7 @@ const shops = ref([])
 const error = ref('')
 const selected = ref('')
 const limited = ref(false)
+const errorDetail = ref('')
 const mapEl = ref(null)
 let map = null, markers = new Map()
 
@@ -90,8 +94,8 @@ function onPick(p) { if (p?.lat == null) return; origin.value = { lat: p.lat, ln
 function reset() { origin.value = null; shops.value = []; error.value = ''; state.value = 'idle'; map = null; markers = new Map() }
 
 async function search() {
-  state.value = 'loading'; error.value = ''; selected.value = ''
-  if (!hasGoogleKey()) { error.value = t('placeInput.keyMissing'); state.value = 'ready'; return }
+  state.value = 'loading'; error.value = ''; errorDetail.value = ''; selected.value = ''
+  if (!hasGoogleKey()) return fail(new Error('missing-key'))
   try {
     // Via libera dal server: conta la ricerca e applica i limiti impostati dall'admin (429 = limite raggiunto).
     try { await api.post('/places/search') }
@@ -101,7 +105,7 @@ async function search() {
     }
     limited.value = false
     shops.value = await findFishingShops(origin.value)
-  } catch (e) { reportMapError(e); shops.value = []; error.value = placesMessage(t) || t('nearby.error') }
+  } catch (e) { shops.value = []; return fail(e) }
   state.value = 'ready'
   await nextTick()
   if (!error.value) drawMap()
@@ -122,7 +126,16 @@ async function drawMap() {
       markers.set(s.id, m); bounds.extend({ lat: s.lat, lng: s.lng })
     })
     if (shops.value.length) map.fitBounds(bounds, 40)
-  } catch (e) { reportMapError(e); error.value = placesMessage(t) || t('globe.mapError') }
+  } catch (e) { reportMapError(e); fail(e) }
+}
+
+// Messaggio specifico per causa (chiave mancante, dominio non consentito, API non abilitata…) + dettaglio tecnico espandibile.
+function fail(e) {
+  const { kind, detail } = classifyPlacesError(e, placesStatus)
+  console.error('[nearby-shops]', kind, detail)
+  error.value = t(`nearby.err.${kind}`, { origin: location.origin })
+  errorDetail.value = kind === 'missingKey' ? '' : detail
+  state.value = 'ready'
 }
 
 function select(s, fromList) {
@@ -156,6 +169,8 @@ onUnmounted(() => { map = null; markers = new Map() })
 .nb-closed { color: rgb(248 113 113); }
 .nb-actions { @apply flex flex-wrap items-center gap-2 mt-2; }
 .nb-err { @apply text-sm; color: rgb(248 113 113); }
+.nb-detail { @apply mt-2 text-xs text-muted; }
+.nb-detail code { @apply block mt-1 break-words; }
 .nb-link { @apply underline; }
 .nb-credit { @apply text-muted text-xs mt-3 text-center; }
 </style>
