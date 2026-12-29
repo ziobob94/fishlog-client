@@ -1303,6 +1303,18 @@
 		"near": "Vicino a {place}",
 		"change": "Cambia",
 		"retry": "Riprova",
+		"technical": "Dettagli tecnici",
+		"err": {
+			"missingKey": "La ricerca non è configurata: manca la chiave di Google Maps.",
+			"referrer": "Google non consente questo sito ({origin}) con la chiave dell'app. L'amministratore deve aggiungerlo ai referrer HTTP consentiti della chiave.",
+			"apiDisabled": "La Places API (New) non è abilitata nel progetto Google Cloud dell'app. L'amministratore deve abilitarla.",
+			"serviceBlocked": "La chiave di Google non può usare la Places API (New): l'amministratore deve aggiungerla alle API consentite della chiave.",
+			"billing": "Google rifiuta la ricerca perché la fatturazione del progetto non è attiva. L'amministratore deve attivarla.",
+			"quota": "Google ha esaurito la quota delle ricerche. Riprova più tardi.",
+			"invalidKey": "La chiave di Google Maps dell'app non è valida o è scaduta.",
+			"network": "Non riesco a raggiungere Google Maps: controlla la connessione o disattiva l'ad-blocker e riprova.",
+			"unknown": "Non riesco a cercare i negozi adesso. Riprova tra poco."
+		},
 		"limit": "Hai raggiunto il limite di ricerche. Riprova più tardi.",
 		"error": "Non riesco a cercare i negozi adesso, riprova tra poco.",
 		"mapLabel": "Mappa dei negozi di pesca",

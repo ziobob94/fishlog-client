@@ -1,10 +1,28 @@
 // Negozi di pesca ed esche vicino a un punto, con Google Places (stessa chiave e stesso loader delle mappe).
 // Le funzioni pure (distanza, ordinamento, orari, link) sono esportate a parte per poterle testare.
-import { loadGoogle, flagPlacesError, GEO_LANG } from './places.js'
+import { loadGoogle, flagPlacesError, placesStatus, GEO_LANG } from './places.js'
 
 export const SHOP_RADIUS_M = 25000
 const QUERIES = ['negozio di pesca', 'articoli per la pesca esche']
 const FIELDS = ['id', 'displayName', 'location', 'formattedAddress', 'nationalPhoneNumber', 'regularOpeningHours', 'rating', 'userRatingCount', 'googleMapsURI', 'businessStatus']
+
+// Dal messaggio grezzo di Google a un motivo che l'utente (o l'admin) può capire e correggere.
+// Kind: missingKey | referrer | apiDisabled | serviceBlocked | billing | quota | invalidKey | network | unknown.
+export function classifyPlacesError(e, status = {}) {
+  const raw = [status.code, status.detail, e?.message, e?.code, e?.status].filter(Boolean).join(' | ')
+  const detail = raw.slice(0, 240)
+  const m = (re) => re.test(raw)
+  let kind = 'unknown'
+  if (m(/missing-key|MissingKey/i) || status.error === 'missing') kind = 'missingKey'
+  else if (m(/Referer|HTTP_REFERRER/i)) kind = 'referrer'
+  else if (m(/SERVICE_BLOCKED|ApiTargetBlocked|API_KEY_SERVICE|are blocked/i)) kind = 'serviceBlocked'
+  else if (m(/has not been used|is disabled|SERVICE_DISABLED|ApiNotActivated|not enabled/i)) kind = 'apiDisabled'
+  else if (m(/Billing/i)) kind = 'billing'
+  else if (m(/OverQuota|RESOURCE_EXHAUSTED|quota/i)) kind = 'quota'
+  else if (m(/InvalidKey|API_KEY_INVALID|ExpiredKey|API key not valid/i)) kind = 'invalidKey'
+  else if (status.error === 'blocked' || status.error === 'timeout' || m(/Failed to fetch|NetworkError|network/i)) kind = 'network'
+  return { kind, detail }
+}
 
 export function distanceKm(a, b) {
   const rad = d => (d * Math.PI) / 180

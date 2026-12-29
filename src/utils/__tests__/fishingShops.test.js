@@ -18,3 +18,19 @@ describe('fishingShops', () => {
     expect(out.map(s => s.id)).toEqual(['b', 'a'])
   })
 })
+
+import { classifyPlacesError } from '../fishingShops.js'
+describe('classifyPlacesError', () => {
+  const k = (m, st) => classifyPlacesError(new Error(m), st).kind
+  it('riconosce le cause più comuni', () => {
+    expect(k('missing-key')).toBe('missingKey')
+    expect(k('Requests from referer https://x are blocked. API_KEY_HTTP_REFERRER_BLOCKED')).toBe('referrer')
+    expect(k('Requests to this API places.googleapis.com method ... are blocked. API_KEY_SERVICE_BLOCKED')).toBe('serviceBlocked')
+    expect(k('Places API (New) has not been used in project 123 before or it is disabled')).toBe('apiDisabled')
+    expect(k('You must enable Billing on the Google Cloud Project')).toBe('billing')
+    expect(k('API key not valid')).toBe('invalidKey')
+    expect(k('Failed to fetch')).toBe('network')
+    expect(k('boh')).toBe('unknown')
+    expect(k('x', { code: 'RefererNotAllowedMapError' })).toBe('referrer')
+  })
+})
