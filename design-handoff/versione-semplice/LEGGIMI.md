@@ -10,6 +10,7 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 | `componenti/pezzi.css` | Misure di bottoni, elenchi, campi, barra in basso. |
 | `componenti/pesce-*.svg` | 8 pesci disegnati. |
 | `componenti/icone-24px.json` | Tracciati delle icone (viewBox 24, tratto 2.2). Vanno bene anche le equivalenti di lucide già in uso. |
+| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `FASE-1.md` è l'esito della fase 1. |
 | `sorgenti/` | HTML delle schermate: da lì si copiano valori esatti e disegni (mare e barchetta in `A1`, onda sotto l'intestazione in tutte). |
 
 ## Regole
@@ -17,11 +18,11 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 1. Un solo bottone rosso principale per schermata (68 px). Gli altri almeno 48 px.
 2. Ogni icona ha la sua parola accanto. Mai un'icona da sola.
 3. «Indietro» scritto, sempre in alto a sinistra. Fishy sempre in alto a destra (vedi «Scelte confermate»).
-4. Testo base 17 px, mai sotto 15. Numeri in Fraunces, niente JetBrains Mono.
+4. Testo base 17 px, mai sotto 15, sempre in rem così cresce con «Scritte». Fraunces solo per titoli e numeri grandi, da 22 px in su; ore, date e numeri piccoli in Nunito con `font-variant-numeric: tabular-nums`. Niente JetBrains Mono.
 5. Niente gesti obbligatori (trascinare, tenere premuto, scorrere di lato).
 6. I dettagli tecnici (montatura, pressione, direzione precisa del vento) restano, ma un passo più in là e facoltativi. Non eliminare campi.
 7. Ogni parte dell'app ha il suo colore di intestazione (`--b-casa`, `--b-pesca`, `--b-gior`, `--b-pesci`, `--b-amici`, `--b-merc`, `--b-gare`, `--b-io`).
-8. Contrasto almeno 4,5:1. Il colore non è mai l'unico segnale.
+8. Contrasto almeno 4,5:1. Il colore non è mai l'unico segnale. Sul giallo `#f2a900` la scritta è bruna, mai bianca.
 9. Movimento solo con `prefers-reduced-motion: no-preference` e secondo l'opzione «I disegni si muovono?» (come il telefono, sì, no).
 
 ## Scelte confermate
@@ -37,9 +38,13 @@ Confermate dal proprietario dell'app il 29 dicembre 2026: non riproporre alterna
    - Gli stati del bottone di oggi restano su questi bottoni: ascolto, invio, riuscito, errore, numero di richieste in attesa. Un tocco apre `C1` e l'ascolto parte subito.
 2. **«Pesca» serve solo per pescare.** `CreateSheet.vue` non si apre più dal bottone centrale. Tutte le sue voci restano: racconto, storia e uscita insieme da «Racconta qualcosa» (`F2`); annuncio da «Vendi» (`G1`, `G5`); messaggio e chat di gruppo da Messaggi (`F7`); gruppo di pesca da Gruppi (`F10`).
 
+## Intestazione
+
+Prima riga: «Indietro» (o «Menu») con la parola a sinistra, Fishy ultimo a destra, senza fumetto. Seconda riga: titolo intero, mai tagliato, e sotto il sottotitolo. Fondo del colore della sezione e onda in basso. Le altre azioni della pagina stanno sotto l'intestazione, con la parola.
+
 ## Barra in basso
 
-Casa · Giornate · **Pesca** · Amici · Mercatino. «Pesca» apre `B1`, oppure `B3` se c'è una giornata in corso. Oggi il «+» apre `CreateSheet.vue`: le altre voci si spostano dove servono (racconto, storia, evento in Amici `F2`; annuncio in Mercatino `G5`).
+Nascosta nelle pagine con un'azione fissa in basso (`B1`, `B2`, moduli). Casa · Giornate · **Pesca** · Amici · Mercatino. «Pesca» apre `B1`, oppure `B3` se c'è una giornata in corso. Oggi il «+» apre `CreateSheet.vue`: le altre voci si spostano dove servono (racconto, storia, evento in Amici `F2`; annuncio in Mercatino `G5`).
 
 ## Niente si perde
 
@@ -269,7 +274,7 @@ Regola che vale più delle altre: **ogni funzione di oggi resta**. La tabella di
 - Il testo legale, i nomi delle leggi e le regole FIPSAS non si riscrivono: si mostra il testo di oggi. Tra parentesi quadre nei disegni c'è solo il posto dove va.
 - «Tenuti» sono i racconti salvati. Il «Mi piace» diventa un cuore, le reazioni alle risposte sono le 5 di oggi con la parola accanto.
 - Il codice QR in `H14` è un disegno di esempio.
-- Le icone dell'app restano quelle con Fishy robot (`../assets/`).
+- **Fishy è il pesce robot ovunque**: `../vue-starter/Fishy.vue`, animazioni, logo, favicon e icone PWA (`../assets/`). Il pesce vecchio con il galleggiante sparisce nella fase 1.
 
 ## Parole
 
