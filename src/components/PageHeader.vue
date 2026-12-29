@@ -3,7 +3,7 @@
        seconda riga il titolo intero con le altre azioni. Colore della parte dell'app e onda sotto (solo sul telefono). -->
   <header v-if="!compact" class="page-header" :class="[`tone-${toneName}`, { 'page-header-sticky': sticky }]">
     <div class="ph-row1">
-      <button v-if="back" type="button" class="ph-nav" @click="goBack">
+      <button v-if="back" type="button" class="ph-nav ph-back" @click="goBack">
         <component :is="closeIcon ? X : ArrowLeft" :size="22" aria-hidden="true" /><span>{{ t('common.backShort') }}</span>
       </button>
       <button v-else-if="toggleSidebar" type="button" class="ph-nav md:hidden" :aria-label="t('nav.menu')" @click="toggleSidebar">
@@ -92,12 +92,13 @@ function goBack() {
 /* Sul telefono: fascia colorata a tutta larghezza con l'onda */
 @media (max-width: 767px) {
   .page-header:not(.page-header-compact) {
-    background: var(--tone, var(--b-casa)); margin: -1rem -1rem 1rem; padding: 0 1rem 28px 1rem;
+    background: var(--tone, var(--b-casa)); margin: -1rem -1rem 1rem; padding: calc(1rem + env(safe-area-inset-top)) 1rem 28px 1rem;
   }
   .ph-wave { display: block; }
 }
-@media (min-width: 640px) and (max-width: 767px) { .page-header:not(.page-header-compact) { margin: -1rem -1.5rem 1rem; padding-left: 1.5rem; padding-right: 1.5rem; } }
-@media (min-width: 768px) { .ph-row1 { display: none; } .ph-title { font-size: 2.1rem; } }
+@media (min-width: 640px) and (max-width: 767px) { .page-header:not(.page-header-compact) { margin: -1rem -1.5rem 1rem; padding-top: calc(1rem + env(safe-area-inset-top)); padding-left: 1.5rem; padding-right: 1.5rem; } }
+/* Sul computer Fishy e «Menu» stanno nella barra in alto; «Indietro» resta */
+@media (min-width: 768px) { .ph-row1 .ph-fishy { display: none; } .ph-row1:not(:has(.ph-back)) { display: none; } .ph-title { font-size: 2.1rem; } }
 .tone-casa { --tone: var(--b-casa); } .tone-pesca { --tone: var(--b-pesca); } .tone-gior { --tone: var(--b-gior); } .tone-pesci { --tone: var(--b-pesci); }
 .tone-amici { --tone: var(--b-amici); } .tone-merc { --tone: var(--b-merc); } .tone-gare { --tone: var(--b-gare); } .tone-io { --tone: var(--b-io); }
 </style>

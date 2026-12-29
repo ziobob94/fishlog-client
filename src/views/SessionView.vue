@@ -372,6 +372,7 @@ async function doDelete() {
 
 <style scoped>
 .detail { margin: -1rem -1rem 0; }
+.detail .pg-top { padding-top: calc(1rem + env(safe-area-inset-top)); }
 @media (min-width: 640px) { .detail { margin: 0 auto; max-width: 720px; } }
 .state-center { display: flex; flex-direction: column; align-items: center; padding: 4rem 1rem; }
 .pending-banner { @apply bg-sand/10 border border-sand text-sand-text rounded-sm text-sm px-4 py-3 m-4; }

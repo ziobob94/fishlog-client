@@ -36,6 +36,10 @@ def reply(m,p,ong):
     if re.match(r'^/listings/l\d$',p): return next((x for x in LI if x['_id']==p[-2:]),LI[0])
     if re.match(r'^/posts/p\d$',p): return next((x for x in P if x['_id']==p[-2:]),P[0])
     if re.match(r'^/sessions/s\d$',p): return next((x for x in SS+[ONG] if x['_id']==p[-2:]),SS[0])
-    if re.match(r'^/users/u\d/catches',p): return {'data':[],'pagination':pg,'total':0,'species':[]}
-    if re.match(r'^/users/u\d$',p): return {**me,'stats':{'sessions':12,'catches':48,'friends':3}}
+    if re.match(r'^/users/(u\d|me)/catches',p):
+        rec=[{'catchId':x['_id'],'sessionId':'s1','species':x['species'],'weightKg':x['weightKg'],'lengthCm':x['lengthCm'],'location':'Bagno Corallo','date':T+'T07:30:00.000Z','photo':None,'media':[]} for x in C]
+        return {'user':G if '/u2/' in p else me,'data':rec,'record':rec[0],'totals':{'catches':3,'species':3,'maxWeightKg':2.1},'species':[{'species':x['species'],'count':1} for x in C],'total':3,'page':1,'hasMore':False}
+    if p.startswith('/friends/') and 'status' in p: return {'status':'friends','requestId':None}
+    if p.startswith('/friends/') and 'group' in p: return {'data':[{'_id':'g1','name':'Pescatori del molo'}]}
+    if re.match(r'^/users/u\d$',p): return {**(me if p.endswith('u1') else next((x for x in (G,L,S) if x['_id']==p[-2:]),G)),'createdAt':'2025-03-10T00:00:00.000Z','isFriend':True,'friendship':{'status':'accepted'},'friendStatus':'friends','commonGroups':[{'_id':'g1','name':'Pescatori del molo'}],'stats':{'sessionsCount':12,'catchesCount':48,'friendsCount':3,'sessions':12,'catches':48,'friends':3,'topSpecies':[{'species':'Orata','count':6}]},'sessions':SS,'recentSessions':SS,'posts':[]}
     return {}

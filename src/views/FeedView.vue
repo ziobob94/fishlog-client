@@ -388,7 +388,7 @@ import PageHeader from '../components/PageHeader.vue'
   .tag-filter-x { @apply inline-flex items-center justify-center min-w-[48px] min-h-[48px] -my-2 bg-transparent border-none text-ocean-text cursor-pointer; }
   /* Il <main> è overflow-hidden (pagina a scroll interno): senza margine in alto
      il badge della chat (-top-1.5) e il puntino della campanella vengono tagliati. */
-  .feed-page { display: flex; flex-direction: column; min-height: 0; padding-top: 8px; }
+  .feed-page { display: flex; flex-direction: column; min-height: 0; padding-top: 0; }
   .feed-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -1rem; padding: 0 1rem; }
   /* La lista scorre fino al bordo (dietro la barra fissa); il padding finale tiene raggiungibile l'ultimo post. */
   @media (max-width: 767px) { .feed-scroll { padding-bottom: calc(var(--bottom-nav-h) + 1rem + env(safe-area-inset-bottom) * 0.3); } }
