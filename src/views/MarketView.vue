@@ -20,12 +20,16 @@
         class="seg-opt" :class="{ active: tab === 'shops' }" @click="tab = 'shops'"
       >{{ t('market.tabs.shops') }}</button>
       <button
+        type="button" role="tab" :aria-selected="tab === 'nearby'"
+        class="seg-opt" :class="{ active: tab === 'nearby' }" @click="tab = 'nearby'"
+      >{{ t('market.tabs.nearby') }}</button>
+      <button
         type="button" role="tab" :aria-selected="tab === 'ebay'"
         class="seg-opt" :class="{ active: tab === 'ebay' }" @click="tab = 'ebay'"
       >{{ t('market.tabs.ebay') }}</button>
     </div>
 
-    <template v-if="tab !== 'shops'">
+    <template v-if="tab !== 'shops' && tab !== 'nearby'">
       <div class="search-row">
         <div class="search-wrap">
           <Search :size="16" class="search-icon" />
@@ -121,6 +125,9 @@
       <InfiniteSentinel :active="shopsHasMore" :loading="shopsLoadingMore" @trigger="shopsLoadMore" />
     </template>
 
+    <!-- Tab Vicino a te: negozi di pesca ed esche intorno alla posizione (Google Places + mappa). -->
+    <NearbyShops v-else-if="tab === 'nearby'" />
+
     <!-- Tab eBay: annunci dal marketplace eBay IT, con paginazione e filtri
          propri (l'architettura è pronta per aggiungere altre fonti esterne
          in futuro, per ora solo eBay). -->
@@ -172,6 +179,7 @@ import ListingCard         from '../components/market/ListingCard.vue'
 import ListingFilters      from '../components/market/ListingFilters.vue'
 import ExternalListingCard from '../components/market/ExternalListingCard.vue'
 import ShopCard            from '../components/market/ShopCard.vue'
+import NearbyShops         from '../components/market/NearbyShops.vue'
 import InfiniteSentinel    from '../components/InfiniteSentinel.vue'
 import { reverseGeocode } from '../utils/places.js'
 
