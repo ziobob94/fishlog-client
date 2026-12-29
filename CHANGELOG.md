@@ -1,3 +1,10 @@
+# [1.99.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.98.0...client-v1.99.0) (2026-12-29)
+
+
+### Features
+
+* **weather:** storia e dettagli dei venti sulla rosa ([#197](https://github.com/ziobob94/fishlog-client/issues/197)) ([53f39cb](https://github.com/ziobob94/fishlog-client/commit/53f39cb5cb6ded96aede710681642726d10c4a3c))
+
 # [1.98.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.97.1...client-v1.98.0) (2026-12-11)
 
 
