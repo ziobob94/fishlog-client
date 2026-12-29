@@ -26,10 +26,10 @@
         <div class="members-list">
           <div v-for="m in g.members" :key="m._id" class="member-row">
             <RouterLink :to="`/users/${m._id}`" class="member-info">
-              <img v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
+              <img alt="" v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
               <span v-else class="mini-placeholder">{{ initials(m) }}</span>
               <span class="member-name">{{ m.displayName || m.email }}</span>
-              <span v-if="m._id === g.owner?._id" class="badge badge-sand shrink-0" style="font-size:.6rem">{{ t('groups.owner') }}</span>
+              <span v-if="m._id === g.owner?._id" class="badge badge-sand shrink-0" style="font-size:.75rem">{{ t('groups.owner') }}</span>
             </RouterLink>
             <button
               v-if="canRemove(g, m)"
@@ -229,7 +229,7 @@ async function removeMember(g, m) {
 .mini-avatar { @apply w-9 h-9 rounded-full object-cover; }
 .mini-placeholder {
   @apply w-9 h-9 rounded-full border border-ocean text-ocean-text flex items-center
-         justify-center text-[0.65rem] font-bold;
+         justify-center text-xs font-bold;
   background: var(--ocean-glow);
 }
 

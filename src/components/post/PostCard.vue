@@ -128,7 +128,7 @@
 
       <div v-if="showAttendees && attendeesList.length" class="attendees-list">
         <div v-for="a in attendeesList" :key="a._id" class="attendee-row">
-          <img v-if="a.user?.avatar" :src="a.user.avatar" class="mini-avatar" />
+          <img alt="" v-if="a.user?.avatar" :src="a.user.avatar" class="mini-avatar" />
           <span v-else class="mini-placeholder">{{ initials(a.user) }}</span>
           <span class="text-sm attendee-name">{{ a.user?.displayName || a.user?.email }}</span>
           <span v-if="a.guests" class="text-xs text-muted">+{{ a.guests }}</span>
@@ -162,7 +162,7 @@
 
       <div v-if="showResponses && post.responses?.length" class="responses-list">
         <div v-for="r in post.responses" :key="r._id" class="response-row">
-          <img v-if="r.user?.avatar" :src="r.user.avatar" class="mini-avatar clickable" @click="selectedUser = r.user" />
+          <img alt="" v-if="r.user?.avatar" :src="r.user.avatar" class="mini-avatar clickable" @click="selectedUser = r.user" />
           <span v-else class="mini-placeholder clickable" @click="selectedUser = r.user">{{ initials(r.user) }}</span>
           <span class="text-sm">{{ r.message }}</span>
         </div>
@@ -184,7 +184,7 @@
 
     <div v-if="showResponses" class="responses-list">
       <div v-for="r in post.responses" :key="r._id" class="response-row">
-        <img v-if="r.user?.avatar" :src="r.user.avatar" class="mini-avatar clickable" @click="selectedUser = r.user" />
+        <img alt="" v-if="r.user?.avatar" :src="r.user.avatar" class="mini-avatar clickable" @click="selectedUser = r.user" />
         <span v-else class="mini-placeholder clickable" @click="selectedUser = r.user">{{ initials(r.user) }}</span>
         <span class="text-sm">{{ r.message }}</span>
       </div>
@@ -229,7 +229,7 @@
     <Teleport to="body">
       <div v-if="lightboxItem" class="lightbox" @click.self="lightboxItem = null">
         <button class="lightbox-close" @click="lightboxItem = null"><X :size="18" /></button>
-        <img :src="lightboxItem.url" class="lightbox-img" />
+        <img alt="" :src="lightboxItem.url" class="lightbox-img" />
       </div>
     </Teleport>
 
@@ -237,7 +237,7 @@
       <div v-if="selectedUser" class="user-modal-overlay" @click.self="selectedUser = null">
         <div class="user-modal">
           <button class="user-modal-close" @click="selectedUser = null"><X :size="16" /></button>
-          <img v-if="selectedUser.avatar" :src="selectedUser.avatar" class="user-modal-avatar" />
+          <img alt="" v-if="selectedUser.avatar" :src="selectedUser.avatar" class="user-modal-avatar" />
           <span v-else class="mini-placeholder user-modal-avatar">{{ initials(selectedUser) }}</span>
           <h3 class="user-modal-name">{{ selectedUser.displayName || selectedUser.email }}</h3>
           <p v-if="selectedUser.email && selectedUser.displayName" class="text-sm text-muted">{{ selectedUser.email }}</p>
@@ -376,7 +376,7 @@ return toInitials(name)
   }
 
   function formatDate(d) {
-    return d ? new Date(d).toLocaleDateString() : ''
+    return d ? new Date(d).toLocaleDateString('it-IT') : ''
   }
 
   function submitResponse() {
@@ -429,7 +429,7 @@ const featuredCatch = computed(() => {
   .media-scroll::-webkit-scrollbar { display: none; }
   .media-frame { @apply snap-center shrink-0 w-full bg-surface-2 flex items-center justify-center; }
   .media-chip { @apply absolute top-3 text-xs font-bold text-foam px-2.5 py-1 rounded-full pointer-events-none; background: rgb(var(--color-ink) / 0.82); }
-  .media-coords { @apply left-3 font-mono text-[0.7rem] font-medium text-ocean-text; }
+  .media-coords { @apply left-3 font-mono text-xs font-medium text-ocean-text; }
   .media-count { @apply right-3; }
 
   .action-row { @apply flex items-center -ml-1.5 gap-3; }

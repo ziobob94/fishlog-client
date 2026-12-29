@@ -102,15 +102,20 @@ onMounted(() => {
 
 watch(() => auth.isLoggedIn, (loggedIn) => {
   if (!loggedIn) { disconnectWebSocket(); return }
-  syncBadges()
+  syncBadges(true)
   ensureConnected()
 })
 
 // Badge e richieste restano aggiornati anche se il websocket è stato sospeso
 // (app in background, rete assente): risincronizza al ritorno in primo piano,
 // quando torna la rete e ogni 30 s mentre l'app è visibile.
-function syncBadges() {
+let lastBadgeSync = 0
+function syncBadges(force = false) {
   if (!auth.isLoggedIn) return
+  // focus/visibility/online arrivano spesso insieme: al massimo una risincronizzazione ogni 10 s
+  const now = Date.now()
+  if (!force && now - lastBadgeSync < 10000) return
+  lastBadgeSync = now
   notifications.fetchUnreadCount()
   chat.fetchUnreadCount()
   posts.fetchUnreadCount()

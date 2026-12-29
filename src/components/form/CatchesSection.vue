@@ -173,7 +173,7 @@
               <p class="photo-hint">{{ t('catchesSection.photoHint') }}</p>
               <div class="photo-grid">
                 <div v-for="p in pendingFiles.get(i) || []" :key="p.id" class="photo-thumb">
-                  <img v-if="p.file.type.startsWith('image/')" :src="p.url" />
+                  <img alt="" v-if="p.file.type.startsWith('image/')" :src="p.url" />
                   <div v-else class="photo-thumb-video"><Camera :size="20" /></div>
                   <button type="button" class="photo-thumb-remove" @click="removePendingPhoto(i, p.id)"><X :size="12" /></button>
                 </div>
@@ -497,13 +497,13 @@ function confirmRemove() {
 }
 .species-results li:last-child { border-bottom: none; }
 .species-results li:hover { background: var(--ocean-glow); }
-.species-results .scientific { color: var(--text-muted, #6b8fa8); font-size: .72rem; font-style: italic; }
+.species-results .scientific { color: var(--text-muted, #6b8fa8); font-size: .75rem; font-style: italic; }
 .mobile-label { display: none; }
 
 .catches-head {
   background: var(--surface-2, #0d2035);
   cursor: default;
-  font-size: .7rem;
+  font-size: .75rem;
   font-weight: 700;
   letter-spacing: .05em;
   padding: .5rem .75rem;
@@ -539,7 +539,7 @@ function confirmRemove() {
 .row-photo-actions { align-items: center; display: flex; gap: .5rem; position: relative; }
 .row-photo-count {
   background: var(--ocean, #0ea5e9); border-radius: 999px; color: rgb(var(--color-on-primary));
-  font-size: .62rem; font-weight: 700; line-height: 1; padding: .15rem .35rem;
+  font-size: .75rem; font-weight: 700; line-height: 1; padding: .15rem .35rem;
   position: absolute; right: -.4rem; top: -.4rem;
 }
 
@@ -559,12 +559,12 @@ function confirmRemove() {
 .mini-header {
   align-items: center; background: var(--surface, #0a1929); border: none;
   color: var(--text-muted, #6b8fa8); cursor: pointer; display: flex;
-  font-size: .7rem; font-weight: 700; justify-content: space-between;
+  font-size: .75rem; font-weight: 700; justify-content: space-between;
   letter-spacing: .05em; padding: .6rem .75rem; text-transform: uppercase;
   transition: color var(--motion-fast); width: 100%;
 }
 .mini-header:hover { color: var(--foam, #cde); }
-.mini-header .chevron { font-size: .7rem; transition: transform var(--motion-fast); }
+.mini-header .chevron { font-size: .75rem; transition: transform var(--motion-fast); }
 .mini-header .chevron.open { transform: rotate(90deg); }
 
 .photo-panel { padding: .85rem .75rem; }
@@ -641,7 +641,7 @@ function confirmRemove() {
   .catches-head { display: none; }
   .mobile-label {
     display: block; color: var(--text-muted, #6b8fa8);
-    font-size: .68rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    font-size: .75rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
   }
   .catches-row { flex-direction: column; }
   .row-fields {

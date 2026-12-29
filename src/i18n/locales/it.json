@@ -20,7 +20,9 @@
 		"close": "Chiudi",
 		"fileTooLarge": "Il file è troppo grande. Scegli una foto più piccola o un video più corto.",
 		"uploadTimeout": "Caricamento troppo lento. Controlla la connessione e riprova.",
-		"retry": "Riprova"
+		"retry": "Riprova",
+		"confirm": "Conferma",
+		"loadError": "Non riesco a caricare questa pagina. Riprova tra un attimo."
 	},
 	"nav": {
 		"mainNavigation": "Navigazione principale",
@@ -258,7 +260,7 @@
 		},
 		"membersCount": "{n} membri",
 		"owner": "owner",
-		"addMemberPlaceholder": "Email utente da aggiungere...",
+		"addMemberPlaceholder": "Email di chi vuoi aggiungere",
 		"errors": {
 			"userNotFound": "Utente non trovato"
 		},
@@ -440,6 +442,7 @@
 		"newSession": "Nuova uscita",
 		"ongoingTitle": "In corso",
 		"ongoingElapsed": "Uscita in corso · {h} h {m}",
+		"ongoingForgotten": "Uscita ancora aperta da {h} ore: l'hai finita? Toccala per terminarla",
 		"ongoingCatches": "Nessuna cattura | 1 cattura | {n} catture",
 		"historyTitle": "Storico",
 		"zones": {
@@ -536,7 +539,7 @@
 				},
 				"profile": {
 					"title": "Impostazioni",
-					"text": "Credenziali, privacy e impostazioni account"
+					"text": "Aspetto, notifiche, privacy e account"
 				},
 				"stats": {
 					"title": "Statistiche",
@@ -601,12 +604,12 @@
 	"session": {
 		"edit": {
 			"title": "Modifica uscita",
-			"viewSummary": "Riepilogo"
+			"viewSummary": "Guarda il resoconto"
 		},
 		"untitled": "Uscita",
 		"ongoing": {
 			"close": "Chiudi uscita",
-			"closeShort": "Chiudi",
+			"closeShort": "Termina uscita",
 			"edit": "Modifica",
 			"editData": "Modifica dati",
 			"talkToFishy": "Parla con Fishy",
@@ -845,8 +848,8 @@
 	},
 	"sessionForm": {
 		"essential": {
-			"detect": "Rileva luogo e meteo",
-			"detectSub": "Usa la tua posizione per compilare luogo, acqua e meteo.",
+			"detect": "Trova dove sono",
+			"detectSub": "Compiliamo noi luogo e meteo, tu non devi scrivere niente.",
 			"where": "Dove",
 			"detected": "posizione rilevata",
 			"when": "Quando",
@@ -1115,16 +1118,16 @@
 		"useThisPoint": "Usa questo punto",
 		"noGps": "Il dispositivo non fornisce la posizione.",
 		"gpsDenied": "Non riesco a leggere la posizione: controlla i permessi.",
-		"keyMissing": "Google Maps non è configurato: manca la chiave VITE_GOOGLE_MAPS_KEY (dopo averla aggiunta serve rifare il build del client).",
-		"keyRejected": "Google ha rifiutato la chiave: controlla che Maps JavaScript, Places e Geocoding siano abilitati, la fatturazione attiva e il dominio consentito.",
-		"errReferer": "Google rifiuta questo dominio ({origin}): aggiungilo ai referrer HTTP consentiti della chiave (es. {origin}/*) nella Google Cloud Console.",
-		"errApi": "Una delle API non è abilitata o la chiave non può usarla: abilita Maps JavaScript API, Places API (New) e Geocoding API e consentile nelle restrizioni della chiave.",
-		"errBilling": "La fatturazione del progetto Google non è attiva (o la quota è esaurita): attivala nella Cloud Console.",
-		"errInvalid": "La chiave Google non è valida o è scaduta: controlla VITE_GOOGLE_MAPS_KEY e rifai il build.",
-		"errEmpty": "Google ha risposto ma non ha fornito la mappa: di solito la chiave ha restrizioni che non includono questo sito ({origin}). Nei referrer HTTP consentiti metti sia il dominio senza sottodominio (es. fishlog.it/*) sia quello con (*.fishlog.it/*) e controlla che Maps JavaScript, Places (New) e Geocoding siano abilitate. Se è tutto giusto, prova senza ad-blocker.",
-		"errBlocked": "Lo script di Google Maps è bloccato (rete, ad-blocker o Content-Security-Policy del server): consenti maps.googleapis.com e maps.gstatic.com.",
-		"errTimeout": "Google Maps non risponde: controlla la connessione e riprova.",
-		"errInit": "Errore imprevisto nel caricamento di Google Maps: ",
+		"keyMissing": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"keyRejected": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errReferer": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errApi": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errBilling": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errInvalid": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errEmpty": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errBlocked": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
+		"errTimeout": "La mappa ci mette troppo a rispondere. Controlla la connessione e riprova.",
+		"errInit": "La mappa non è disponibile in questo momento. Puoi comunque scrivere il nome del luogo a mano.",
 		"loadFailed": "Non riesco a contattare Google Maps, riprova tra poco.",
 		"noResults": "Nessun luogo trovato."
 	},
@@ -1410,6 +1413,7 @@
 		"save": "Salva preferenze"
 	},
 	"profile": {
+		"more": "Altro",
 		"account": {
 			"title": "Account",
 			"nameLabel": "Nome visualizzato",
@@ -1452,6 +1456,9 @@
 			"hint": "Scegli come vuoi vedere l'app",
 			"light": "Chiaro",
 			"dark": "Scuro",
+			"bigText": "Grandezza del testo",
+			"textNormal": "Normale",
+			"textBig": "Più grande",
 			"motion": "Riduci animazioni",
 			"motionAuto": "Auto",
 			"motionYes": "Sì",
@@ -1692,7 +1699,7 @@
 		"showSeason": "Mostra le specie di stagione",
 		"season": {
 			"title": "In stagione",
-			"indicative": "Dati indicativi: stagionalità stimata, non validata con catture reali.",
+			"indicative": "Sono indicazioni di massima: i pesci fanno quello che vogliono!",
 			"changeMonth": "Mese: {month}. Cambia mese",
 			"pickMonth": "Scegli il mese",
 			"zone": {
@@ -2147,7 +2154,7 @@
 			"loadingFish": "Calcolo la stima…",
 			"fishUnavailable": "Stima non disponibile ora. Riprova più tardi.",
 			"fishNoData": "Non ci sono abbastanza dati per una stima di questo giorno.",
-			"levelOf": "stima indicativa",
+			"levelOf": "secondo i nostri dati",
 			"actLeg": "Attività stimata (più alta = più favorevole)",
 			"actAria": "Attività dei pesci stimata ora per ora, livello {label}. Finestre più favorevoli: {windows}.",
 			"windows": "Finestre più favorevoli",
@@ -2160,7 +2167,7 @@
 				"wind": "Vento",
 				"waterTemp": "Acqua"
 			},
-			"actDisclaimer": "Stima indicativa, calcolata da luce, marea, pressione, vento e temperatura dell'acqua. Non garantisce né esclude catture: contano anche il tuo luogo e la tua tecnica.",
+			"actDisclaimer": "Secondo i nostri dati, in base a luce, marea, vento e temperatura dell'acqua. È un aiuto, non una promessa: contano anche il tuo posto e la tua tecnica.",
 			"species": "Pesci più probabili",
 			"yourCatches": "Tue catture qui: {n}.",
 			"noSpecies": "Nessuna specie spicca per questo giorno.",
@@ -2645,9 +2652,9 @@
 		},
 	"fishAct": {
 		"title": "Attività dei pesci",
-		"tag": "Indicativa",
-		"note": "Stima indicativa, non una garanzia",
-		"placesTag": "Stima pesci indicativa",
+		"tag": "Di massima",
+		"note": "Secondo i nostri dati, non è una promessa",
+		"placesTag": "Secondo i nostri dati",
 		"levels": {
 			"low": "Bassa",
 			"midLow": "Medio-bassa",
@@ -2725,14 +2732,14 @@
 	},
 	"favorites": {
 		"title": "Le mie località",
-		"manage": "Gestisci",
+		"manage": "Modifica elenco",
 		"add": "Aggiungi",
 		"here": "La mia posizione",
 		"hereShort": "Mia posizione",
 		"listLabel": "Le mie località",
 		"viewing": "Stai guardando {name}",
 		"backToHere": "Mia posizione",
-		"emptyTitle": "Salva le tue spiagge",
+		"emptyTitle": "I tuoi posti preferiti",
 		"emptyText": "Aggiungi i posti dove peschi: vedrai vento e onda di tutti con un colpo d'occhio.",
 		"noData": "Dati non disponibili",
 		"dash": "—",

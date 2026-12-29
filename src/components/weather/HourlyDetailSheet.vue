@@ -66,7 +66,7 @@ function extra(r) {
 .hd-bar { height: 8px; border-radius: 999px; background: rgb(var(--color-surface-2)); overflow: hidden; }
 .hd-fill { display: block; height: 100%; border-radius: 999px; background: rgb(var(--color-ocean-text)); }
 .hd-v { font-weight: 700; text-align: right; }
-.hd-v small, .hd-x { font-size: .72rem; font-weight: 400; color: rgb(var(--color-muted)); }
+.hd-v small, .hd-x { font-size: .75rem; font-weight: 400; color: rgb(var(--color-muted)); }
 .hd-close { min-height: 44px; margin-top: 8px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
 .hd-close:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

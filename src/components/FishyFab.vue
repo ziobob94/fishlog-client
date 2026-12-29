@@ -1,6 +1,6 @@
 <template>
   <!-- Fishy, l'assistente vocale: sempre a portata di mano, anche senza uscita in corso. -->
-  <div v-if="visible" class="fab-wrap" :class="{ compact }">
+  <div v-if="visible" class="fab-wrap" :class="{ compact, tucked: tucked && state === 'idle' }">
     <Transition name="fishy-pop">
       <span v-if="state === 'first' && bubbleOn" class="bubble" aria-hidden="true">{{ t('fishy.bubble') }}</span>
     </Transition>
@@ -52,7 +52,7 @@ const { state, queued, elapsedLabel, finish } = useFishyVoice()
 
 // Nascosto dove lo spazio è già di Fishy o dei comandi: pagine senza tab bar (scheda uscita: lì c'è la riga comandi
 // larga), chat a tutta altezza, pagine pubbliche, e mentre il foglio è aperto.
-const visible = computed(() => auth.isLoggedIn && !route.meta.public && !route.meta.hideBottomNav && !route.meta.fullHeight && !sheet.open.value)
+const visible = computed(() => auth.isLoggedIn && !route.meta.public && !route.meta.hideBottomNav && !route.meta.fullHeight && route.name !== 'new-session' && !sheet.open.value)
 const badge = computed(() => queued.value > 0 && (state.value === 'offline' || state.value === 'limit') ? badgeLabel(queued.value) : '')
 // Il fumetto resta solo qualche secondo e sparisce allo scroll: non deve coprire il testo sotto.
 const bubbleOn = ref(true)
@@ -62,6 +62,17 @@ const compact = ref(false) // 40 px dove lo spazio è stretto: schermo sotto i 3
 const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 359px), (max-height: 480px)') : null
 const syncCompact = () => { compact.value = !!mq?.matches }
 
+// Scorrendo verso il basso il pulsante si ritira di lato (resta un lembo da toccare) e non copre più
+// card, tag e pulsanti; risale appena si scorre verso l'alto o si è in cima.
+const tucked = ref(false)
+let lastY = 0
+function onScrollTuck(e) {
+  const el = e.target === document ? document.scrollingElement : e.target
+  const y = el?.scrollTop ?? window.scrollY
+  if (Math.abs(y - lastY) < 12) return
+  tucked.value = y > lastY && y > 80
+  lastY = y
+}
 function onClick() { if (state.value === 'listening') finish(); else sheet.show() }
 
 // Il saltello del successo dura OK_MS e si fa una volta sola: poi il pesce torna a riposo (il bordo resta verde).
@@ -88,14 +99,17 @@ watch(visible, v => {
   helloTimer = setTimeout(() => { helloOn.value = false }, HELLO_MS)
 }, { immediate: true })
 const anim = computed(() => helloOn.value && (state.value === 'idle' || state.value === 'first') ? 'hello' : animState(state.value, okDone.value))
-onMounted(() => { bubbleTimer = setTimeout(hideBubble, 6000); window.addEventListener('scroll', hideBubble, { once: true, passive: true, capture: true }); syncCompact(); mq?.addEventListener?.('change', syncCompact) })
-onBeforeUnmount(() => { clearTimeout(okTimer); clearTimeout(helloTimer); clearTimeout(bubbleTimer); window.removeEventListener('scroll', hideBubble, { capture: true }); mq?.removeEventListener?.('change', syncCompact) })
+onMounted(() => { bubbleTimer = setTimeout(hideBubble, 6000); window.addEventListener('scroll', hideBubble, { once: true, passive: true, capture: true }); window.addEventListener('scroll', onScrollTuck, { passive: true, capture: true }); syncCompact(); mq?.addEventListener?.('change', syncCompact) })
+onBeforeUnmount(() => { clearTimeout(okTimer); clearTimeout(helloTimer); clearTimeout(bubbleTimer); window.removeEventListener('scroll', hideBubble, { capture: true }); window.removeEventListener('scroll', onScrollTuck, { capture: true }); mq?.removeEventListener?.('change', syncCompact) })
 </script>
 
 <style scoped>
 .fab-wrap { position: fixed; right: 16px; z-index: 150; display: flex; align-items: center; gap: 8px; flex-direction: row-reverse;
   bottom: calc(var(--bottom-nav-h) + 16px + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) { .fab-wrap { bottom: 24px; } }
+.fab-wrap { transition: transform var(--motion-base) var(--ease-standard); }
+.fab-wrap.tucked { transform: translateX(calc(100% - 14px)); }
+.fab-wrap.tucked .fab { opacity: .85; }
 .fab { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 50%; cursor: pointer; flex: none;
   display: flex; align-items: center; justify-content: center;
   background: rgb(var(--color-sea-deep)); border: 2px solid rgb(var(--color-ocean));

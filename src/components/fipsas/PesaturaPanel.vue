@@ -219,7 +219,7 @@ button.riga:hover { background: rgb(var(--color-surface-2)); }
 .gara { color: rgb(var(--color-ocean-text)); font-weight: 700; text-align: center; }
 .nome { display: grid; } .nome small { color: rgb(var(--color-muted)); font-size: 12px; }
 .punti { display: grid; justify-items: end; font-size: 18px; font-weight: 700; }
-.posto-tag { font-size: 11px; font-weight: 600; border: 1px solid rgb(var(--color-border-light)); border-radius: 999px; padding: 1px 8px; color: rgb(var(--color-foam)); }
+.posto-tag { font-size: 12px; font-weight: 600; border: 1px solid rgb(var(--color-border-light)); border-radius: 999px; padding: 1px 8px; color: rgb(var(--color-foam)); }
 .posto-tag.top { border-color: rgb(var(--color-success)); color: rgb(var(--color-success-text)); }
 .foglio { display: grid; gap: 12px; padding: 4px 4px 12px; }
 .campo { display: grid; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); }
@@ -230,6 +230,6 @@ button.riga:hover { background: rgb(var(--color-surface-2)); }
 .stepper input, .grande { min-height: 56px; text-align: center; font-size: 28px; font-weight: 700; }
 .riepilogo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .riepilogo div { background: rgb(var(--color-surface-2)); border-radius: 12px; padding: 8px 10px; display: grid; }
-.riepilogo span { font-size: 11px; text-transform: uppercase; color: rgb(var(--color-muted)); } .riepilogo b { font-size: 22px; }
+.riepilogo span { font-size: 12px; text-transform: uppercase; color: rgb(var(--color-muted)); } .riepilogo b { font-size: 22px; }
 .state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
 </style>
