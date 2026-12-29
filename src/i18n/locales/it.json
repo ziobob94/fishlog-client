@@ -1304,6 +1304,7 @@
 		"change": "Cambia",
 		"retry": "Riprova",
 		"technical": "Dettagli tecnici",
+		"mapError": "La mappa non si carica, ma l'elenco qui sotto è completo.",
 		"err": {
 			"missingKey": "La ricerca non è configurata: manca la chiave di Google Maps.",
 			"referrer": "Google non consente questo sito ({origin}) con la chiave dell'app. L'amministratore deve aggiungerlo ai referrer HTTP consentiti della chiave.",
