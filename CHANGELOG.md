@@ -1,3 +1,10 @@
+## [1.100.1](https://github.com/ziobob94/fishlog-client/compare/client-v1.100.0...client-v1.100.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* correzioni dal report QA (contrasto, traduzioni, 429, banner cookie, Fishy, tono, testo grande) ([#199](https://github.com/ziobob94/fishlog-client/issues/199)) ([d6f04bf](https://github.com/ziobob94/fishlog-client/commit/d6f04bfb4fec7886d6641305bd8d480879713fd3))
+
 # [1.100.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.99.0...client-v1.100.0) (2026-12-29)
 
 
