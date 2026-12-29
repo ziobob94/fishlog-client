@@ -1,3 +1,10 @@
+# [1.100.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.99.0...client-v1.100.0) (2026-12-29)
+
+
+### Features
+
+* **meteo:** il tap su ore e riquadri apre la pagina di dettaglio meteo invece del modale ([#198](https://github.com/ziobob94/fishlog-client/issues/198)) ([57a40e1](https://github.com/ziobob94/fishlog-client/commit/57a40e183a85ecd30fd42c12acbee56411a7b5c1))
+
 # [1.99.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.98.0...client-v1.99.0) (2026-12-29)
 
 
