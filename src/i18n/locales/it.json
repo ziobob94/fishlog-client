@@ -1933,6 +1933,19 @@
 			"calm": "Calmo",
 			"from": "da"
 		},
+		"rose": {
+			"info": "Storia della rosa dei venti",
+			"historyIcon": "Storia della rosa dei venti",
+			"historyTitle": "La storia della rosa dei venti",
+			"backToWinds": "Torna ai venti",
+			"now": "È il vento di adesso",
+			"character": "Carattere",
+			"fishing": "Per la pesca",
+			"origin": "Storia del nome",
+			"showOrigin": "Mostra la storia di questo vento",
+			"others": "Altri venti",
+			"open": "Dettagli del vento {name}"
+		},
 		"pressure": {
 			"falling": "In calo",
 			"fallingStrong": "In forte calo",
