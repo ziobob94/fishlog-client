@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { distanceKm, formatDistance, directionsUrl, telHref, todayHours, mergeShops } from '../fishingShops.js'
+import { isFishingShop, distanceKm, formatDistance, directionsUrl, telHref, todayHours, mergeShops } from '../fishingShops.js'
 
 describe('fishingShops', () => {
   it('distanza haversine', () => { expect(distanceKm({ lat: 41.9, lng: 12.5 }, { lat: 41.9, lng: 12.5 })).toBe(0); expect(distanceKm({ lat: 0, lng: 0 }, { lat: 0, lng: 1 })).toBeCloseTo(111.19, 1) })
@@ -14,7 +14,7 @@ describe('fishingShops', () => {
   })
   it('unisce, scarta doppioni e chiusi, ordina per distanza', () => {
     const o = { lat: 0, lng: 0 }
-    const out = mergeShops([[{ id: 'a', lat: 0, lng: 0.1 }, { id: 'b', lat: 0, lng: 0.05 }, { id: 'c', lat: 0, lng: 0.01, status: 'CLOSED_PERMANENTLY' }], [{ id: 'a', lat: 0, lng: 0.1 }, { id: 'far', lat: 0, lng: 5 }]], o)
+    const out = mergeShops([[{ id: 'a', name: 'Pesca Sport', lat: 0, lng: 0.1 }, { id: 'b', name: 'Fishing Shop', lat: 0, lng: 0.05 }, { id: 'c', name: 'Pesca', lat: 0, lng: 0.01, status: 'CLOSED_PERMANENTLY' }], [{ id: 'a', name: 'Pesca Sport', lat: 0, lng: 0.1 }, { id: 'far', name: 'Pesca', lat: 0, lng: 5 }, { id: 'x', name: 'Supermercato', lat: 0, lng: 0.02 }]], o)
     expect(out.map(s => s.id)).toEqual(['b', 'a'])
   })
 })
@@ -32,5 +32,20 @@ describe('classifyPlacesError', () => {
     expect(k('Failed to fetch')).toBe('network')
     expect(k('boh')).toBe('unknown')
     expect(k('x', { code: 'RefererNotAllowedMapError' })).toBe('referrer')
+  })
+})
+
+describe('isFishingShop', () => {
+  const sp = { primaryType: 'sporting_goods_store' }
+  it('tiene i negozi di pesca', () => {
+    for (const n of ['Pesca Sport', 'Il Mondo della Pesca', 'Fishing Planet', 'Esche Vive Rossi', 'Carp Tackle Italia', 'Armeria e Pesca Verdi', 'Mulinelli & Canne']) expect(isFishingShop({ name: n })).toBe(true)
+  })
+  it('scarta luoghi non pertinenti', () => {
+    for (const n of ['Risparmio & Qualità', 'Armeria & Pet Shop', 'Lago Elena Lavello', 'Supermercato Coop']) expect(isFishingShop({ name: n, ...sp })).toBe(false)
+    expect(isFishingShop({ name: 'Da Mario', types: ['restaurant'], primaryType: 'restaurant' })).toBe(false)
+  })
+  it('senza parole di pesca serve la categoria articoli sportivi', () => {
+    expect(isFishingShop({ name: 'Da Mario Sport', ...sp })).toBe(true)
+    expect(isFishingShop({ name: 'Da Mario', primaryType: 'store' })).toBe(false)
   })
 })

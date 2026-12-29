@@ -3,8 +3,8 @@
 import { loadGoogle, flagPlacesError, placesStatus, GEO_LANG } from './places.js'
 
 export const SHOP_RADIUS_M = 25000
-const QUERIES = ['negozio di pesca', 'articoli per la pesca esche']
-const FIELDS = ['id', 'displayName', 'location', 'formattedAddress', 'nationalPhoneNumber', 'regularOpeningHours', 'rating', 'userRatingCount', 'googleMapsURI', 'businessStatus']
+const QUERIES = ['negozio articoli da pesca', 'esche e attrezzatura per la pesca', 'fishing tackle shop']
+const FIELDS = ['id', 'types', 'primaryType', 'displayName', 'location', 'formattedAddress', 'nationalPhoneNumber', 'regularOpeningHours', 'rating', 'userRatingCount', 'googleMapsURI', 'businessStatus']
 
 // Dal messaggio grezzo di Google a un motivo che l'utente (o l'admin) può capire e correggere.
 // Kind: missingKey | referrer | apiDisabled | serviceBlocked | billing | quota | invalidKey | network | unknown.
@@ -22,6 +22,21 @@ export function classifyPlacesError(e, status = {}) {
   else if (m(/InvalidKey|API_KEY_INVALID|ExpiredKey|API key not valid/i)) kind = 'invalidKey'
   else if (status.error === 'blocked' || status.error === 'timeout' || m(/Failed to fetch|NetworkError|network/i)) kind = 'network'
   return { kind, detail }
+}
+
+// Solo negozi di articoli da pesca ed esche: Google restituisce anche laghi, armerie, pet shop, supermercati.
+// Nome con parole di pesca → sì (anche «Armeria e Pesca»). Altrimenti, solo se Google lo classifica come negozio di articoli sportivi
+// e il nome non ha parole da scartare.
+const FISHING_RE = /\b(pesc\w*|fishing|fish shop|esch\w*|tackle|cann[ae]\b|mulinell\w*|angler|anglers|bait|carp|carpfishing|surf ?casting|spinning|pescasport)/i
+const EXCLUDE_RE = /\b(lago|laghetto|lake|stagno|fiume|river|supermerc\w*|risparmio|pet|animali|armeri\w*|caccia|ferramenta|abbigliamento|tabacch\w*|bar|ristorante|pizzeria|hotel|camping|b&b)\b/i
+const EXCLUDE_TYPES = new Set(['natural_feature', 'park', 'lodging', 'restaurant', 'cafe', 'bar', 'pet_store', 'supermarket', 'grocery_store', 'campground', 'tourist_attraction', 'hardware_store'])
+export function isFishingShop(s) {
+  const name = s?.name || ''
+  if (FISHING_RE.test(name)) return true
+  if (EXCLUDE_RE.test(name)) return false
+  const types = [s?.primaryType, ...(s?.types || [])].filter(Boolean)
+  if (types.some(t => EXCLUDE_TYPES.has(t))) return false
+  return s?.primaryType === 'sporting_goods_store'
 }
 
 export function distanceKm(a, b) {
@@ -53,7 +68,7 @@ export function todayHours(descriptions, date = new Date()) {
 export function mergeShops(lists, origin, maxKm = SHOP_RADIUS_M / 1000) {
   const byId = new Map()
   for (const s of lists.flat()) {
-    if (!s?.id || s.lat == null || s.lng == null || s.status === 'CLOSED_PERMANENTLY') continue
+    if (!s?.id || s.lat == null || s.lng == null || s.status === 'CLOSED_PERMANENTLY' || !isFishingShop(s)) continue
     if (!byId.has(s.id)) byId.set(s.id, { ...s, km: distanceKm(origin, s) })
   }
   return [...byId.values()].filter(s => s.km <= maxKm).sort((a, b) => a.km - b.km)
@@ -64,7 +79,7 @@ function toShop(p) {
     id: p.id, name: p.displayName || '', address: p.formattedAddress || '',
     lat: p.location.lat(), lng: p.location.lng(),
     phone: p.nationalPhoneNumber || '', hours: p.regularOpeningHours?.weekdayDescriptions || [],
-    rating: p.rating ?? null, ratings: p.userRatingCount ?? 0, mapsUrl: p.googleMapsURI || '', status: p.businessStatus || '',
+    primaryType: p.primaryType || '', types: p.types || [], rating: p.rating ?? null, ratings: p.userRatingCount ?? 0, mapsUrl: p.googleMapsURI || '', status: p.businessStatus || '',
     openNow: null, _place: p
   }
 }
