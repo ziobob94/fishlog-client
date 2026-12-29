@@ -1942,6 +1942,7 @@
 		},
 		"rose": {
 			"info": "Storia della rosa dei venti",
+			"infoLabel": "Storia",
 			"historyIcon": "Storia della rosa dei venti",
 			"historyTitle": "La storia della rosa dei venti",
 			"backToWinds": "Torna ai venti",
