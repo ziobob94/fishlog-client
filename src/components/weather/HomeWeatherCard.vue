@@ -70,7 +70,7 @@
 
       <div id="hw-more" class="hw-more m-collapse" :class="{ 'is-open': open }" :inert="!open || undefined">
         <div class="hw-more-in m-collapse-in">
-        <button type="button" class="hw-now m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('temp')">
+        <button type="button" class="hw-now m-press" :title="t('home.weather.detail.hint')" @click="goDetail()">
           <WeatherIcon :code="s.wmo" :is-day="s.isDay" :size="56" class="hw-ico" />
           <span class="hw-now-txt">
             <span class="hw-temp"><span class="wx-num">{{ fmt(s.temp) }}</span><span class="hw-deg">°</span>
@@ -79,7 +79,7 @@
           </span>
         </button>
 
-        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')" :title="t('home.weather.detail.hint')" aria-haspopup="dialog" @click="openDetail('temp')" @keydown.enter.self.prevent="openDetail('temp')">
+        <div class="hw-hours" role="group" tabindex="0" :aria-label="t('home.weather.next')" :title="t('home.weather.detail.hint')" @click="goDetail()" @keydown.enter.self.prevent="goDetail()">
           <template v-for="h in s.hours" :key="h.key">
           <span v-if="h.dayLabel" class="wx-num hw-day">{{ h.dayLabel }}</span>
           <div class="hw-hour">
@@ -93,28 +93,27 @@
         </div>
 
         <div class="hw-grid" role="group" :aria-label="t('home.weather.detail.group')">
-          <button type="button" class="hw-tile m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('wind')">
+          <button type="button" class="hw-tile m-press" :title="t('home.weather.detail.hint')" @click="goDetail()">
             <span class="hw-dt"><WeatherIcon name="vento" :size="14" plain /> {{ t('weather.now.wind') }}</span>
             <span class="hw-dd"><span class="wx-num hw-v">{{ fmt(s.wind.speed) }}</span> <small>km/h</small>
               <small class="hw-sub2"><template v-if="s.wind.info.calm">{{ t('weather.wind.calm') }}</template><template v-else-if="s.wind.info.from">{{ t('weather.wind.from') }} <abbr :title="s.wind.info.name">{{ s.wind.info.abbr }}</abbr></template><template v-if="s.wind.gust != null"> · {{ t('home.weather.gust', { n: fmt(s.wind.gust) }) }}</template></small></span>
           </button>
-          <button type="button" class="hw-tile m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('pressure')">
+          <button type="button" class="hw-tile m-press" :title="t('home.weather.detail.hint')" @click="goDetail()">
             <span class="hw-dt"><WeatherIcon name="pressione" :size="14" plain /> {{ t('weather.now.pressure') }}</span>
             <span class="hw-dd"><span class="wx-num hw-v">{{ fmt(s.pressure.value) }}</span> <small>hPa</small>
               <small v-if="pressWord" class="hw-sub2" :class="`hw-pt-${s.pressure.state.key}`">{{ pressWord }}</small></span>
           </button>
-          <button v-if="s.wave" type="button" class="hw-tile m-press" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('wave')">
+          <button v-if="s.wave" type="button" class="hw-tile m-press" :title="t('home.weather.detail.hint')" @click="goDetail()">
             <span class="hw-dt"><WeatherIcon name="onda" :size="14" plain /> {{ t('weather.sea.wave') }}</span>
             <span class="hw-dd"><span class="wx-num hw-v">{{ fmt(s.wave.height, 1) }}</span> <small>m</small>
               <small class="hw-sub2">{{ t('home.weather.period', { n: fmt(s.wave.period) }) }}</small></span>
           </button>
-          <button type="button" class="hw-tile m-press" :class="{ 'hw-wide': !s.wave }" aria-haspopup="dialog" :title="t('home.weather.detail.hint')" @click="openDetail('rain')">
+          <button type="button" class="hw-tile m-press" :class="{ 'hw-wide': !s.wave }" :title="t('home.weather.detail.hint')" @click="goDetail()">
             <span class="hw-dt"><WeatherIcon name="pioggia-prob" :size="14" plain /> {{ t('weather.now.rain') }}</span>
             <span class="hw-dd"><span class="wx-num hw-v">{{ fmt(s.rain.prob) }}%</span>
               <small class="hw-sub2">{{ t('home.weather.expectedMm', { mm: fmt(s.rain.mm, 1) }) }}</small></span>
           </button>
         </div>
-        <HourlyDetailSheet v-model="detailOpen" :metric="detail" :view="s.raw" />
         </div>
       </div>
     </template>
@@ -124,10 +123,10 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { LocateFixed, MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronDown } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
-import HourlyDetailSheet from './HourlyDetailSheet.vue'
 import { wmoLabel } from '../weather-icons.js'
 import { fmt, MISSING } from '../../utils/weather.js'
 import { useAccordion } from '../../composables/useAccordion.js'
@@ -155,9 +154,9 @@ const pressWord = computed(() => {
 // Accordion: chiusa = badge di una riga; aperta = riepilogo completo. Parte aperta e ricorda la scelta sul dispositivo.
 const { open, toggle } = useAccordion('fishlog.homeWeatherOpen', true)
 const toggleLabel = computed(() => open.value ? t('home.weather.collapse') : t('home.weather.expandLabel', { place: place.value }))
-// Tocco su un riquadro: foglio con l'andamento ora per ora di quella grandezza.
-const detailOpen = ref(false), detail = ref('wind')
-const openDetail = m => { detail.value = m; detailOpen.value = true }
+// Tocco su ora/riquadro: pagina di dettaglio del meteo (niente modale).
+const router = useRouter()
+const goDetail = () => router.push('/meteo')
 const refreshDisabled = computed(() => offline.value || refreshing.value || coolingDown.value)
 const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') : offline.value ? t('home.weather.refreshOffline') : coolingDown.value ? t('home.weather.refreshWait') : t('weather.refresh'))
 </script>
