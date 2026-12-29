@@ -1,108 +1,152 @@
 <template>
   <div class="home">
-    <!-- Uscita in corso: in cima, solo se attiva. Riprendi con un tocco. -->
-    <RouterLink v-if="sessions.ongoing" :to="{ path: `/session/${sessions.ongoing._id}/edit`, hash: '#section-catches' }" class="ongoing-panel">
-      <span class="pulse-dot" aria-hidden="true"></span>
-      <span class="ongoing-text">
-        <span class="ongoing-eyebrow">{{ forgotten ? t('home.ongoingForgotten', { h: elapsed.h }) : t('home.ongoingElapsed', { h: elapsed.h, m: elapsed.m }) }}</span>
-        <span class="ongoing-name">{{ sessions.ongoing.title || sessions.ongoing.location?.name || t('session.untitled') }}</span>
-        <span class="ongoing-meta">{{ t('home.ongoingCatches', ongoingCatches) }}</span>
-      </span>
-      <span class="btn-sand">{{ t('sessions.resume') }}</span>
-    </RouterLink>
+    <!-- Senza rete (M1): lo diciamo in cima, con quante cose aspettano di partire -->
+    <p v-if="!online" class="off-bar" role="status"><WifiOff :size="26" aria-hidden="true" /> <span><b>{{ t('home.offline.title') }}</b> {{ t('home.offline.queue', { n: queued }, queued) }}</span></p>
+    <HomeHero />
 
-    <!-- Mobile: una colonna. Desktop: a sinistra «adesso» e le località, a destra le pescate. -->
     <div class="home-grid">
       <div class="home-col">
+        <!-- Giornata in corso: si riprende con un tocco (A2). Altrimenti il bottone grande e Fishy che saluta (A1). -->
+        <section v-if="sessions.ongoing" class="ongoing" :aria-label="t('nav.ongoingSession')">
+          <div class="on-top">
+            <span class="on-thumb" aria-hidden="true"><Fish :size="34" /></span>
+            <span class="on-txt">
+              <span class="on-eyebrow">{{ forgotten ? t('home.ongoingForgotten', { h: elapsed.h }) : t('home.fishingFor', { time: spanText }) }}</span>
+              <span class="on-name">{{ sessions.ongoing.title || sessions.ongoing.location?.name || t('session.untitled') }}</span>
+              <span class="on-sum">{{ t('home.ongoingSummary', { fish: t('home.catchesCount', ongoingCatches), kg: totalKgLabel(sessions.ongoing.catches) }) }}</span>
+            </span>
+          </div>
+          <RouterLink :to="{ path: `/session/${sessions.ongoing._id}/edit`, hash: '#section-catches' }" class="btn btn-main on-resume m-press"><FishIcon /> {{ t('home.resumeFish') }}</RouterLink>
+          <FishyAsk />
+        </section>
+        <template v-else>
+          <RouterLink to="/new" class="btn btn-main m-press"><FishIcon /> {{ t('home.start') }}</RouterLink>
+          <section class="fishy-card" :aria-label="t('fishy.title')">
+            <div class="fc-top">
+              <FishyAnimated state="idle" :size="76" class="fc-fish" />
+              <p class="fc-say">{{ hello }}</p>
+            </div>
+            <FishyAsk />
+          </section>
+        </template>
+
         <HomeNowCard />
-        <FavoritePlaces />
       </div>
+
       <div class="home-col">
-        <!-- Accordion «Le tue pescate» (mappamondo): chiuso o aperto, ricorda la scelta -->
-        <GlobeCard />
+        <nav class="tiles" :aria-label="t('home.quick.title')">
+          <RouterLink v-for="q in tiles" :key="q.key" :to="q.to" class="tile m-press" :style="{ background: `var(--b-${q.tone})` }">
+            <span class="tile-o" aria-hidden="true"><component :is="q.icon" :size="24" /></span>
+            <span class="tile-t">{{ t(`home.tiles.${q.key}`) }}</span>
+          </RouterLink>
+        </nav>
+
+        <!-- Richieste di amicizia: compare solo quando ce ne sono -->
+        <RouterLink v-if="pending" to="/friends" class="req m-press" :aria-label="t('home.quick.friendsRequests', { n: pending })">
+          <UserPlus :size="22" aria-hidden="true" />
+          <span>{{ t('home.quick.friendsRequests', { n: pending }) }}</span>
+          <span class="badge badge-danger" aria-hidden="true">{{ pending }}</span>
+        </RouterLink>
+
+        <button type="button" class="btn btn-secondary see-all m-press" @click="toggleSidebar && toggleSidebar()"><LayoutGrid :size="22" aria-hidden="true" /> {{ t('home.tiles.all') }}</button>
       </div>
     </div>
-
-    <!-- Una sola riga di scorciatoie: il resto è nel menu. -->
-    <nav class="shortcuts" :aria-label="t('home.quick.title')">
-      <RouterLink v-for="q in visibleShortcuts" :key="q.to" :to="q.to" class="shortcut m-press" :aria-label="q.key === 'friends' && pending ? t('home.quick.friendsRequests', { n: pending }) : undefined">
-        <component :is="q.icon" :size="20" aria-hidden="true" />
-        <span class="shortcut-t">{{ t(`home.quick.${q.key}`) }}</span>
-        <span v-if="q.key === 'friends' && pending" class="badge badge-danger" aria-hidden="true">{{ pending }}</span>
-      </RouterLink>
-    </nav>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, inject, onMounted, onBeforeUnmount, h } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BookOpen, BarChart3, Trophy, Flag, UserPlus } from 'lucide-vue-next'
+import { WifiOff, Fish, Globe, MapPin, BookOpen, Trophy, Flag, UserPlus, LayoutGrid } from 'lucide-vue-next'
 import { useSessionStore } from '../stores/sessions.js'
-import { elapsedLabel } from '../utils/sessionTime.js'
+import { elapsedLabel, totalKgLabel } from '../utils/sessionTime.js'
 import { useFriendStore } from '../stores/friends.js'
+import { useAuthStore } from '../stores/auth.js'
+import { useWeatherStore } from '../stores/weather.js'
+import { useOnline } from '../composables/useOnline.js'
+import { useFishyVoice } from '../composables/useFishyVoice.js'
+import { spanParts } from '../utils/home.js'
+import { waveHeightToSeaState } from '../utils/sea.js'
+import HomeHero from '../components/HomeHero.vue'
 import HomeNowCard from '../components/HomeNowCard.vue'
-import GlobeCard from '../components/GlobeCard.vue'
-import FavoritePlaces from '../components/favorites/FavoritePlaces.vue'
+import FishyAsk from '../components/FishyAsk.vue'
+import FishyAnimated from '../components/FishyAnimated.vue'
 
 const { t } = useI18n()
 const friends = useFriendStore()
 const sessions = useSessionStore()
+const auth = useAuthStore()
+const weather = useWeatherStore()
+const online = useOnline()
+const { queued } = useFishyVoice()
+const toggleSidebar = inject('toggleSidebar', null)
 const pending = computed(() => friends.pendingCount)
 
-// Durata dell'uscita in corso: si aggiorna ogni 30 secondi
+// Il pesce del bottone «Pesca» (stesso disegno della barra in basso)
+const FishIcon = () => h('svg', { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [h('path', { d: 'M3 12c3-5 8-6 12-3l5.5-3v12L15 15c-4 3-9 2-12-3zM8 11.2h.01' })])
+
+// Durata della giornata in corso: si aggiorna ogni 30 secondi
 const now = ref(Date.now())
 let tick = null
 onMounted(() => { tick = setInterval(() => { now.value = Date.now() }, 30000) })
 onBeforeUnmount(() => clearInterval(tick))
 const elapsed = computed(() => {
-  const [h, m] = elapsedLabel(sessions.ongoing, now.value).split(':')
-  return { h: Number(h), m: m }
+  const [hh, m] = elapsedLabel(sessions.ongoing, now.value).split(':')
+  return { h: Number(hh), m: Number(m) }
 })
 // Più di 12 ore: probabilmente si è dimenticato di terminarla, lo diciamo con garbo
 const forgotten = computed(() => elapsed.value.h >= 12)
+const spanText = computed(() => { const p = spanParts(elapsed.value.h, elapsed.value.m); return t(`home.${p.key}`, p.n) })
 const ongoingCatches = computed(() => sessions.ongoing?.catches?.length || 0)
 
-const shortcuts = [
-  { key: 'species',     to: '/species',    icon: BookOpen },
-  { key: 'stats',       to: '/stats',      icon: BarChart3 },
-  { key: 'leaderboard', to: '/classifica', icon: Trophy },
-  { key: 'gare',        to: '/gare',       icon: Flag },
-  { key: 'friends',     to: '/friends',    icon: UserPlus }
+const firstName = computed(() => String(auth.user?.displayName || auth.user?.email || '').split(/[\s@]/)[0])
+const hello = computed(() => {
+  const k = waveHeightToSeaState(weather.data?.marine?.available ? weather.data.marine.waveHeight : null)
+  return k ? t('home.fishyHello', { name: firstName.value, sea: t(`sea.state.${k}`).toLowerCase() }) : t('home.fishyHelloNoSea', { name: firstName.value })
+})
+
+const tiles = [
+  { key: 'fish',        to: '/stats',           icon: Fish,     tone: 'pesci' },
+  { key: 'where',       to: '/dove-ho-pescato', icon: Globe,    tone: 'pesca' },
+  { key: 'places',      to: '/posti',           icon: MapPin,   tone: 'casa' },
+  { key: 'species',     to: '/species',         icon: BookOpen, tone: 'gior' },
+  { key: 'leaderboard', to: '/classifica',      icon: Trophy,   tone: 'merc' },
+  { key: 'gare',        to: '/gare',            icon: Flag,     tone: 'gare' }
 ]
-// «Amici» compare solo quando ci sono richieste in attesa
-const visibleShortcuts = computed(() => shortcuts.filter(q => q.key !== 'friends' || pending.value > 0))
 </script>
 
 <style scoped>
-/* Spazio in fondo: il pulsante di Fishy (56 px fisso a 16 px sopra la tab bar) non copre l'ultimo contenuto. */
 @media (max-width: 767px) { .home { padding-bottom: calc(16px + var(--bottom-nav-h) + env(safe-area-inset-bottom)); } }
-
-.home-grid { display: grid; gap: 16px; margin-bottom: 16px; }
+.off-bar { display: flex; align-items: center; gap: 12px; margin: -16px -16px 0; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--sunb); color: var(--fg); font-weight: 600; line-height: 1.3; }
+.off-bar b { display: block; font-weight: 800; }
+.off-bar svg { flex: none; }
+@media (min-width: 640px) { .off-bar { margin: -16px -24px 0; } }
+@media (min-width: 768px) { .off-bar { margin: 0 0 16px; border-radius: 20px; } }
+.off-bar + .hh { margin-top: 0; }
+.home-grid { display: grid; gap: 16px; margin-top: 16px; }
 .home-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (min-width: 768px) { .home-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } }
-.home-col :deep(.globe-card) { margin-bottom: 0; }
-.home-col :deep(.fp) { margin-bottom: 0; }
 
-.ongoing-panel {
-  @apply flex items-center gap-3 p-4 mb-4 rounded-xl border border-sand no-underline text-foam;
-  background: rgb(var(--color-sand) / 0.1);
-}
-.ongoing-panel:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.ongoing-text { @apply flex flex-col min-w-0 flex-1; }
-.ongoing-eyebrow { @apply text-xs font-bold uppercase text-sand-text; letter-spacing: 0.08em; }
-.ongoing-name { @apply font-bold truncate; }
-.ongoing-meta { @apply text-xs text-muted; }
-.btn-sand { @apply inline-flex items-center justify-center min-h-[48px] px-5 rounded-xl bg-sand text-on-sand font-bold shrink-0; }
-.pulse-dot { @apply inline-flex h-3 w-3 rounded-full bg-sand shrink-0; }
+.btn-main { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; padding: 10px 18px; line-height: 1.15; text-align: center; }
+.fishy-card { display: grid; gap: 10px; padding: 12px 12px 14px; border-radius: 26px; background: var(--b-pesca); }
+.fc-top { display: flex; align-items: center; gap: 10px; }
+.fc-fish { flex: none; }
+.fc-say { margin: 0; font-size: 1.06rem; font-weight: 800; line-height: 1.3; color: var(--fg); min-width: 0; overflow-wrap: break-word; }
 
-.shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
-.shortcut {
-  @apply relative flex flex-col items-center justify-center gap-1 min-h-[64px] px-2 py-2 rounded-xl border border-border bg-surface
-         text-foam text-xs font-bold no-underline text-center transition-colors duration-base;
-}
-.shortcut svg { @apply text-ocean-text; }
-.shortcut:hover { @apply border-ocean; }
-.shortcut:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.shortcut .badge { position: absolute; top: 4px; right: 6px; }
+.ongoing { display: grid; gap: 10px; padding: 14px; border-radius: 26px; background: var(--b-pesca); border: 3px solid var(--sun); }
+.on-top { display: flex; align-items: center; gap: 12px; }
+.on-thumb { width: 64px; height: 64px; border-radius: 18px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--b-casa); color: var(--ac); }
+.on-txt { display: flex; flex-direction: column; min-width: 0; color: var(--fg); }
+.on-eyebrow { font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+.on-name { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 1.1; overflow-wrap: break-word; }
+.on-sum { font-weight: 800; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 110px; padding: 14px; border-radius: 24px; color: var(--fg); text-decoration: none; }
+.tile:focus-visible, .req:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.tile-o { width: 48px; height: 48px; border-radius: 50%; background: var(--sf); display: flex; align-items: center; justify-content: center; }
+.tile-t { font-weight: 800; font-size: 1.06rem; line-height: 1.2; overflow-wrap: break-word; }
+.req { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; border-radius: 20px; background: var(--sf); border: 2px solid var(--bd2); color: var(--fg); font-weight: 800; text-decoration: none; }
+.req span:nth-of-type(1) { flex: 1; }
+.see-all { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; border-radius: 20px; font-size: 1.06rem; font-weight: 800; }
 </style>

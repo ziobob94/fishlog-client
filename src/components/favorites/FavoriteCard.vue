@@ -69,7 +69,7 @@ const label = computed(() => {
 .fc-star { color: rgb(var(--color-sand)); flex: none; }
 .fc-pin { color: rgb(var(--color-ocean-text)); flex: none; }
 .fc-main { display: flex; align-items: center; gap: 8px; }
-.fc-temp { font-size: 1.6rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.fc-temp { font-size: 1.6rem; font-weight: 700; line-height: 1;  }
 .fc :deep(.wx-wind-tx) { display: none; }
 .fc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); min-height: 20px; }
 .fc-wind, .fc-wave { display: inline-flex; align-items: center; gap: 3px; }

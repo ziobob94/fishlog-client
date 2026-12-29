@@ -1,7 +1,7 @@
 <template>
   <!-- «Attività dei pesci»: sotto il meteo, sopra «Le mie località». Stima indicativa (livello 1-5 per l'ora corrente del luogo). -->
-  <section v-if="place && state !== 'hidden'" class="fa" :class="{ 'fa-embedded': embedded }" aria-labelledby="fa-title" :aria-busy="state === 'loading' ? 'true' : undefined">
-    <div class="fa-head">
+  <section v-if="place && state !== 'hidden'" class="fa" :class="{ 'fa-embedded': embedded, 'fa-compact': compact, 'fa-summary': summary }" aria-labelledby="fa-title" :aria-busy="state === 'loading' ? 'true' : undefined">
+    <div v-if="!compact && !summary" class="fa-head">
       <h2 id="fa-title" class="fa-title">{{ t('fishAct.title') }}</h2>
       <p v-if="!embedded" class="fa-note">{{ t('fishAct.note') }}</p>
     </div>
@@ -20,7 +20,17 @@
     </div>
 
     <template v-else>
-      <button type="button" class="fa-main m-press" aria-haspopup="dialog" @click="open = true">
+      <div v-if="summary" class="fa-sum">
+        <h2 class="fa-sum-h">{{ t('fishAct.question') }} {{ simpleWord }}</h2>
+        <FishMeter :level="rec.level" fish />
+        <p class="fa-sum-p">{{ bestText }}</p>
+        <RouterLink to="/meteo/pesci" class="fa-why m-press">{{ t('fishAct.why') }} <ChevronRight :size="20" aria-hidden="true" /></RouterLink>
+      </div>
+      <button v-else-if="compact" type="button" class="fa-line m-press" aria-haspopup="dialog" :aria-label="`${t('fishAct.question')} ${simpleWord}. ${t('fishAct.title')}`" @click="open = true">
+        <span class="fa-q">{{ t('fishAct.question') }} {{ simpleWord }}</span>
+        <FishMeter :level="rec.level" fish />
+      </button>
+      <button v-else type="button" class="fa-main m-press" aria-haspopup="dialog" @click="open = true">
         <span class="fa-level">
           <span class="fa-word">{{ word }}</span>
           <FishMeter :level="rec.level" />
@@ -38,7 +48,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RefreshCw, WifiOff, Clock } from 'lucide-vue-next'
+import { RefreshCw, WifiOff, Clock, ChevronRight } from 'lucide-vue-next'
 import FishMeter from './FishMeter.vue'
 import FishFactors from './FishFactors.vue'
 import FishActivitySheet from './FishActivitySheet.vue'
@@ -49,7 +59,7 @@ import { activityState, levelKey, clock } from '../../utils/fishActivity.js'
 import '../../assets/weather.css'
 
 // embedded: senza riquadro proprio (la nota «Indicativa» è nascosta). Nella Home è una scheda a sé.
-defineProps({ embedded: { type: Boolean, default: false } })
+defineProps({ embedded: { type: Boolean, default: false }, compact: { type: Boolean, default: false }, summary: { type: Boolean, default: false } }) // compact: una riga («I pesci? Così così» e i pesciolini) che apre il foglio
 const SEL = 'sel'
 const { t } = useI18n()
 const fish = useFishActivityStore()
@@ -70,6 +80,12 @@ const state = computed(() => activityState({ rec: rec.value, loading: fish.loadi
 const failed = ref(false)
 const key = computed(() => levelKey(rec.value?.level))
 const word = computed(() => t(`fishAct.levels.${key.value}`))
+const bestText = computed(() => {
+  const w = rec.value?.nextWindow
+  if (!w) return t('fishAct.windowNone')
+  return w.now ? t('fishAct.bestNow', { to: w.to }) : t('fishAct.bestWindow', { from: w.from, to: w.to })
+})
+const simpleWord = computed(() => t(`fishAct.simple.${key.value}`))
 const nextText = computed(() => {
   const w = rec.value?.nextWindow
   if (!w) return t('fishAct.windowNone')
@@ -111,4 +127,15 @@ watch(online, on => { if (on) refresh() })
 .fa-missing-p { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fa-retry { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid rgb(var(--color-border-light)); border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
 .fa-retry:disabled { opacity: .45; cursor: not-allowed; }
+.fa-compact { padding: 0; border: 0; background: none; border-radius: 0; }
+.fa-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; background: none; color: rgb(var(--color-foam)); font: inherit; text-align: left; cursor: pointer; }
+.fa-line:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: -3px; }
+.fa-q { font-weight: 800; }
+.fa-compact .fa-missing, .fa-compact .fa-sk, .fa-compact .fa-stale { padding: 8px 16px; }
+.fa-summary { padding: 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); }
+.fa-sum { display: grid; gap: 10px; justify-items: start; }
+.fa-sum-h { margin: 0; font-size: 1.5rem; line-height: 1.15; }
+.fa-sum-p { margin: 0; font-size: 1.06rem; line-height: 1.35; }
+.fa-why { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; color: rgb(var(--color-ocean-text)); font-weight: 800; text-decoration: none; }
+.fa-why:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
 </style>

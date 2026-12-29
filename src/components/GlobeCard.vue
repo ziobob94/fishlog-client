@@ -287,19 +287,20 @@ onBeforeUnmount(() => { resizeObs?.disconnect(); spotMarkers.forEach(m => m.setM
 .globe-head-h { @apply m-0; font: inherit; }
 .globe-head { @apply flex w-full items-center justify-between gap-3 min-h-[48px] bg-transparent border-none p-0 text-left text-foam cursor-pointer rounded-lg; font: inherit; }
 .globe-head:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 4px; }
-.globe-head-txt { @apply flex flex-col min-w-0; }
-.globe-eyebrow { @apply text-xs font-bold uppercase text-ocean-text; letter-spacing: 0.14em; }
-.globe-title { @apply text-xl mt-1 font-display font-bold; }
+.globe-head-txt { @apply flex flex-col min-w-0 flex-1; }
+.globe-eyebrow { @apply text-sm font-bold text-ocean-text; }
+.globe-title { @apply text-xl mt-1 font-display font-bold break-words; }
 .globe-sum { @apply text-sm text-muted mt-0.5; }
 .globe-chev { @apply flex-none; transition: transform var(--motion-base) var(--ease-standard); }
 .globe-chev.is-open { transform: rotate(180deg); }
 .globe-body.is-open { @apply mt-3; }
 .globe-body-in { display: grid; gap: 12px; }
-.globe-stage { @apply relative rounded-xl overflow-hidden mx-auto w-full; max-width: 560px; height: 380px; background: rgb(var(--color-ink)); }
+.globe-stage { @apply relative rounded-xl overflow-hidden mx-auto w-full min-w-0; max-width: 560px; height: 380px; background: rgb(var(--color-ink)); }
 .globe-map { @apply absolute inset-0; }
 .globe-fallback { @apply absolute inset-x-3 bottom-3 rounded-lg bg-surface/95 border border-border p-3 text-sm text-muted; }
+.globe-card, .globe-body, .globe-body-in, .globe-fallback { min-width: 0; overflow-wrap: anywhere; }
 
-.globe-toolbar { @apply flex items-center justify-center gap-2; }
+.globe-toolbar { @apply flex items-center justify-center gap-2 flex-wrap; }
 .globe-btn {
   @apply flex items-center justify-center w-12 h-12 rounded-xl bg-surface-2 border border-border text-foam cursor-pointer;
 }

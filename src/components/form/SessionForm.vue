@@ -398,6 +398,7 @@
   import BottomSheet from '../motion/BottomSheet.vue'
   import { useOnline } from '../../composables/useOnline.js'
   import { useUnsavedGuard } from '../../composables/useUnsavedGuard.js'
+  import { waveHeightToSeaState } from '../../utils/sea.js'
   import { sessionMinutes } from '../../utils/sessionTime.js'
   import { useToast } from '../../composables/useToast.js'
   import { confirmDialog } from '../../composables/useConfirm.js'
@@ -664,15 +665,6 @@
       'Ponente (W)', 'Maestrale-Ponente (WNW)', 'Maestrale (NW)', 'Tramontana-Maestrale (NNW)',
     ]
     return dirs[Math.round(deg / 22.5) % 16]
-  }
-
-  function waveHeightToSeaState(h) {
-    if (h == null) return ''
-    if (h <= 0.1) return 'piatto'
-    if (h <= 0.5) return 'poco_mosso'
-    if (h <= 1.25) return 'mosso'
-    if (h <= 2.5) return 'molto_mosso'
-    return 'agitato'
   }
 
   // ─── GPS ──────────────────────────────────────────────────────────────────────

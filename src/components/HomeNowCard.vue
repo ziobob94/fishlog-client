@@ -1,11 +1,9 @@
 <template>
-  <!-- «Adesso»: scheda meteo del luogo mostrato e, subito sotto, la scheda separata «Attività dei pesci». -->
-  <div class="now-wrap">
+  <!-- «Adesso»: com'è il mare (un tocco apre «Che tempo fa») e, sotto, «I pesci?» con il foglio dell'attività. -->
   <section class="now" :aria-label="t('home.now.label')">
     <HomeWeatherCard embedded />
+    <FishActivityCard compact embedded />
   </section>
-  <FishActivityCard />
-  </div>
 </template>
 
 <script setup>
@@ -17,6 +15,6 @@ const { t } = useI18n()
 </script>
 
 <style scoped>
-.now-wrap { display: grid; gap: 12px; min-width: 0; }
-.now { display: grid; gap: 12px; min-width: 0; padding: 12px 16px 14px; border-radius: 24px 24px 24px 8px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border)); }
+.now { display: block; min-width: 0; border-radius: 24px; background: rgb(var(--color-surface)); border: 2px solid rgb(var(--color-border)); overflow: hidden; }
+.now > * + * { border-top: 2px solid rgb(var(--color-border)); }
 </style>

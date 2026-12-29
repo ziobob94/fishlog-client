@@ -21,6 +21,7 @@
         </RouterLink>
       </div>
     </div>
+    <p v-if="subtitle" class="ph-sub">{{ subtitle }}</p>
     <svg class="ph-wave" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10C30 1 60 1 100 9s80 12 120 4 70-12 110-4 40 4 60 1v12H0Z" fill="var(--bg)" /></svg>
   </header>
   <!-- Intestazione di flusso (moduli e conferme, senza barra in basso): niente Fishy -->
@@ -49,6 +50,7 @@ import FishyButton from './FishyButton.vue'
 // sostituisce la barra con il logo (che resta solo nella Home).
 const props = defineProps({
   title: { type: String, default: '' },
+  subtitle: { type: String, default: '' },     // sotto il titolo, una riga che dice cosa c'è
   back: { type: [Boolean, String], default: false },   // true = indietro, stringa = rotta
   closeIcon: { type: Boolean, default: false },
   bell: { type: Boolean, default: false },
@@ -78,6 +80,7 @@ function goBack() {
 .ph-row2 { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px; }
 .ph-title { @apply min-w-0 text-foam; flex: 1 1 9rem; font-size: 1.85rem; line-height: 1.1; overflow-wrap: break-word; }
 :root[data-text='large'] .ph-title:not(.ph-title-compact), :root[data-text='xlarge'] .ph-title:not(.ph-title-compact) { flex-basis: 100%; }
+.ph-sub { margin: 4px 0 0; font-weight: 700; color: rgb(var(--color-foam)); overflow-wrap: break-word; }
 .ph-title-compact { font-size: 1.3rem; }
 .ph-actions { @apply flex items-center gap-1 ml-auto; flex-wrap: wrap; justify-content: flex-end; }
 .ph-nav { @apply flex items-center gap-1.5 min-h-[48px] -ml-1 pl-2.5 pr-3.5 rounded-full cursor-pointer text-foam font-extrabold; background: var(--sf); border: 2px solid var(--bd2); font-size: 1.05rem; }

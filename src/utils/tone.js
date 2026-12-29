@@ -1,6 +1,6 @@
 // Colore di intestazione di ogni parte dell'app (--b-casa, --b-pesca, ...), dal percorso della pagina.
 export function toneOf(path = '') {
-  if (path === '/' || path.startsWith('/meteo')) return 'casa'
+  if (path === '/' || path.startsWith('/meteo') || path === '/posti' || path === '/dove-ho-pescato') return 'casa'
   if (path === '/new') return 'pesca'
   if (path.startsWith('/session') || path.startsWith('/sessions')) return 'gior'
   if (path.startsWith('/stats') || path.startsWith('/species') || path.startsWith('/classifica') || path.startsWith('/utenti')) return 'pesci'

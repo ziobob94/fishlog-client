@@ -1,6 +1,6 @@
 <template>
   <div class="wx-page">
-    <PageHeader :title="title" back="/meteo" />
+    <PageHeader :title="title" back="/meteo/giorni" />
 
     <!-- Stati senza dettaglio -->
     <section v-if="state === 'loading'" aria-live="polite"><WeatherSkeleton /></section>
@@ -32,6 +32,8 @@
       </div>
       <div v-if="offline" class="wx-banner" role="status"><WifiOff :size="18" aria-hidden="true" style="flex:none;margin-top:2px" />
         <span><b>{{ t('weather.day.offlineBanner') }}</b> {{ t('weather.day.savedAt', { time: updated }) }}</span></div>
+
+      <StayBanner :values="{ windSpeed: day.windSpeed, windGust: day.windGust, waveHeight: day.waveHeightMax }" />
 
       <StaggerList class="wx-page">
         <!-- Riepilogo -->
@@ -193,6 +195,7 @@ import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { WifiOff, CloudOff, MapPin, CalendarX, Info, Waves, Fish, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import StayBanner from '../components/weather/StayBanner.vue'
 import PageHeader from '../components/PageHeader.vue'
 import StaggerList from '../components/motion/StaggerList.vue'
 import WeatherIcon from '../components/WeatherIcon.vue'
@@ -264,8 +267,8 @@ watch(date, () => { fish.value = { loading: false, data: null, failed: false }; 
 const DayNav = defineComponent({
   props: { prev: String, next: String, bottom: Boolean },
   setup: p => () => h('div', { class: p.bottom ? 'wx-dnav wx-dnav-b' : 'wx-dnav' }, [
-    p.prev ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.prev } }, class: 'wx-icon-btn m-press', 'aria-label': t('weather.day.prev'), replace: true }, () => [h(ChevronLeft, { size: 18 }), p.bottom ? ` ${t('weather.day.prev')}` : null]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronLeft, { size: 18 })]),
-    p.next ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.next } }, class: 'wx-icon-btn m-press', 'aria-label': t('weather.day.next'), replace: true }, () => [p.bottom ? `${t('weather.day.next')} ` : null, h(ChevronRight, { size: 18 })]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronRight, { size: 18 })]),
+    p.prev ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.prev } }, class: p.bottom ? 'wx-icon-btn has-word m-press' : 'wx-icon-btn m-press', 'aria-label': t('weather.day.prev'), replace: true }, () => [h(ChevronLeft, { size: 18 }), p.bottom ? ` ${t('weather.day.prev')}` : null]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronLeft, { size: 18 })]),
+    p.next ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.next } }, class: p.bottom ? 'wx-icon-btn has-word m-press' : 'wx-icon-btn m-press', 'aria-label': t('weather.day.next'), replace: true }, () => [p.bottom ? `${t('weather.day.next')} ` : null, h(ChevronRight, { size: 18 })]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronRight, { size: 18 })]),
   ]),
 })
 </script>

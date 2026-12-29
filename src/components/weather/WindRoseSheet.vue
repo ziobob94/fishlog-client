@@ -53,7 +53,7 @@ watch(() => [props.wind, props.modelValue], () => { showHistory.value = false })
 .wrs-sub, .wrs section p { margin: 0; font-size: .9rem; line-height: 1.45; }
 .wrs-sub { color: rgb(var(--color-muted)); }
 .wrs-now { margin: 0; font-size: 0.9rem; font-weight: 800; color: rgb(var(--color-ocean-text)); }
-.wrs section h3 { margin: 6px 0 2px; font-size: 0.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--color-ocean-text)); }
+.wrs section h3 { margin: 6px 0 2px; font-size: 0.9rem; font-weight: 800;   color: rgb(var(--color-ocean-text)); }
 .wrs-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .wrs-hist li { display: grid; gap: 2px; font-size: .9rem; line-height: 1.45; }
 .wrs-hist span { color: rgb(var(--color-muted)); }

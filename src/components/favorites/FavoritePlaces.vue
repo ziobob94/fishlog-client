@@ -1,6 +1,6 @@
 <template>
   <!-- «Le mie località»: fila di schede sotto la card meteo. Tocco = la card meteo grande mostra quel posto. -->
-  <section class="fp" :aria-label="t('favorites.title')">
+  <section class="fp" :class="{ 'fp-list': list }" :aria-label="t('favorites.title')">
     <div class="fp-head">
       <h2 class="fp-title">{{ t('favorites.title') }}</h2>
       <button type="button" class="fp-manage m-press" :disabled="!fav.count" @click="manageOpen = true">{{ t('favorites.manage') }}</button>
@@ -29,6 +29,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { WifiOff } from 'lucide-vue-next'
 import FavoriteCard from './FavoriteCard.vue'
 import FavoritesManageSheet from './FavoritesManageSheet.vue'
@@ -48,7 +49,12 @@ const offline = computed(() => !online.value || fav.cardsStatus === 'offline')
 const manageOpen = ref(false), addOpen = ref(false), rail = ref(null)
 const clock = ms => new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', hour12: false })
 
-const { activeId, view: pick, goHere } = usePlaceView()
+const props = defineProps({ list: { type: Boolean, default: false }, goWeather: { type: Boolean, default: false } }) // list: una colonna; goWeather: il tocco apre «Che tempo fa»
+const router = useRouter()
+const place = usePlaceView()
+const { activeId } = place
+const pick = async p => { await place.view(p); if (props.goWeather) router.push('/meteo') }
+const goHere = async () => { await place.goHere(); if (props.goWeather) router.push('/meteo') }
 const cardFor = id => fav.cards[id] || null
 const fishFor = id => fishAct.records[id] || null
 // Attività dei pesci di tutte le schede: una sola chiamata batch (cache 15 min lato server).
@@ -93,4 +99,6 @@ function onKey(e) {
 .fp-empty { padding: 4px 4px 0; }
 .fp-empty-t { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 2px; }
 .fp-empty p { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
+.fp-list .fp-rail { flex-direction: column; overflow: visible; margin: 0; padding: 4px 0 8px; }
+.fp-list .fp-item, .fp-list .fp-item > :deep(*) { width: 100%; }
 </style>

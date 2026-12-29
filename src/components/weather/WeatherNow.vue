@@ -1,7 +1,7 @@
 <template>
   <section class="wx-block" aria-labelledby="wx-now-h">
     <h2 id="wx-now-h" class="wx-h">{{ t('weather.now.title') }}</h2>
-    <div class="wx-now-top">
+    <div v-if="!hideTop" class="wx-now-top">
       <WeatherIcon :code="rowWmo(c)" :is-day="c.isDay !== false" :size="56" class="wx-ocean" />
       <div>
         <p class="wx-big" :aria-label="c.temp == null ? t('weather.missing') : undefined">{{ fmt(c.temp) }}<span class="wx-unit">°C</span></p>
@@ -35,7 +35,7 @@ import WeatherIcon from '../WeatherIcon.vue'
 import WindArrow from './WindArrow.vue'
 import WindRose from './WindRose.vue'
 import { fmt, fmtSigned, rowWmo, rowLabel, uvLabel, pressureState } from '../../utils/weather.js'
-const props = defineProps({ view: { type: Object, required: true } })
+const props = defineProps({ view: { type: Object, required: true }, hideTop: Boolean }) // hideTop: temperatura già mostrata in cima alla pagina
 const { t } = useI18n()
 const c = computed(() => props.view.current)
 const f = computed(() => props.view.fishing)

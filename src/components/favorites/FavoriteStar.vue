@@ -1,7 +1,15 @@
 <template>
   <!-- Stella per salvare o togliere un posto dalle preferite: stesso componente nella Home e nell'header del Meteo.
        Al limite (e se il posto non è già salvato) è disattivata (aria-disabled) e dice perché. -->
-  <span class="fs-wrap">
+  <div v-if="asSwitch" class="fs-sw">
+    <div class="fs-sw-t"><b>{{ t('weather.mineQ') }}</b><span>{{ t('weather.mineSub') }}</span></div>
+    <div class="fs-sw-seg" role="group" :aria-label="t('weather.mineQ')">
+      <button type="button" class="m-press" :class="{ on: saved }" :aria-pressed="saved ? 'true' : 'false'" :aria-label="`${t('weather.yes')}: ${t('favorites.save', { name })}`" :aria-disabled="(!saved && blocked) || undefined" @click="!saved && onClick()">{{ t('weather.yes') }}</button>
+      <button type="button" class="m-press" :class="{ on: !saved }" :aria-pressed="!saved ? 'true' : 'false'" :aria-label="`${t('weather.no')}: ${t('favorites.unsave', { name })}`" @click="saved && onClick()">{{ t('weather.no') }}</button>
+    </div>
+    <span :id="msgId + 's'" class="fs-msg" :hidden="!blocked || undefined">{{ t('favorites.limit', { n: MAX }) }}</span>
+  </div>
+  <span v-else class="fs-wrap">
     <button type="button" class="fs-btn m-press" :class="{ 'is-on': saved }" :aria-pressed="saved ? 'true' : 'false'" :aria-disabled="blocked || undefined"
       :aria-describedby="blocked ? msgId : undefined" :aria-label="saved ? t('favorites.unsave', { name }) : t('favorites.save', { name })" :title="saved ? t('favorites.unsave', { name }) : t('favorites.save', { name })" @click="onClick">
       <Star :size="22" aria-hidden="true" :fill="saved ? 'currentColor' : 'none'" />
@@ -18,7 +26,7 @@ import { useFavoritesStore } from '../../stores/favorites.js'
 import { useFavoriteActions } from '../../composables/useFavoriteActions.js'
 import { MAX_FAVORITES as MAX } from '../../utils/favorites.js'
 
-const props = defineProps({ place: { type: Object, default: null }, showMessage: Boolean })   // place: { name, lat, lon|lng }
+const props = defineProps({ place: { type: Object, default: null }, showMessage: Boolean, asSwitch: Boolean })   // place: { name, lat, lon|lng }
 const { t } = useI18n()
 const fav = useFavoritesStore()
 const { toggle, report } = useFavoriteActions()
@@ -41,4 +49,14 @@ function onClick() {
 .fs-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .fs-msg { font-size: 0.9rem; font-weight: 600; color: rgb(var(--color-sand-text)); }
 .fs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fs-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); }
+.fs-sw-t { display: flex; flex-direction: column; min-width: 0; flex: 1 1 10rem; }
+.fs-sw-t b { font-size: 1.12rem; font-weight: 800; }
+.fs-sw-t span { color: rgb(var(--color-muted)); font-weight: 600; }
+.fs-sw-seg { display: inline-flex; border-radius: 24px; border: 2px solid var(--bd2); overflow: hidden; }
+.fs-sw-seg button { min-width: 64px; min-height: 52px; padding: 0 18px; border: 0; background: var(--sf); color: var(--fg); font: inherit; font-weight: 900; cursor: pointer; }
+.fs-sw-seg button.on { background: var(--fg); color: var(--bg); }
+.fs-sw-seg button[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
+.fs-sw-seg button:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: -3px; }
+.fs-sw .fs-msg { flex-basis: 100%; }
 </style>

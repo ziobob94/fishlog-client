@@ -60,7 +60,7 @@ function extra(r) {
 .hd-title { font-family: var(--font-display); font-size: 1.3rem; margin: 0; }
 .hd-sub { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.hd-day { margin-top: 8px; font-size: 0.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--color-ocean-text)); }
+.hd-day { margin-top: 8px; font-size: 0.9rem; font-weight: 800;   color: rgb(var(--color-ocean-text)); }
 .hd-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 64px; align-items: center; gap: 10px; min-height: 32px; font-size: 0.9rem; }
 .hd-t { color: rgb(var(--color-muted)); font-size: 0.9rem; }
 .hd-bar { height: 8px; border-radius: 999px; background: rgb(var(--color-surface-2)); overflow: hidden; }
