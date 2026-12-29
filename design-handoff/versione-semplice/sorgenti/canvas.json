@@ -1,0 +1,998 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-29T16:08:45Z"
+ },
+ "title": "FishLog, la versione semplice",
+ "launch": {
+  "view": "canvas",
+  "page": "inizio"
+ },
+ "pages": [
+  {
+   "id": "inizio",
+   "name": "Inizia da qui"
+  },
+  {
+   "id": "A",
+   "name": "A · Casa e mare"
+  },
+  {
+   "id": "B",
+   "name": "B · A pesca"
+  },
+  {
+   "id": "C",
+   "name": "C · Fishy"
+  },
+  {
+   "id": "D",
+   "name": "D · Le mie giornate"
+  },
+  {
+   "id": "E",
+   "name": "E · I miei pesci"
+  },
+  {
+   "id": "F",
+   "name": "F · Amici"
+  },
+  {
+   "id": "G",
+   "name": "G · Mercatino"
+  },
+  {
+   "id": "H",
+   "name": "H · Gare"
+  },
+  {
+   "id": "I",
+   "name": "I · Io e impostazioni"
+  },
+  {
+   "id": "L",
+   "name": "L · Sera e scritte grandi"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1500,
+   "h": 1556,
+   "title": "Tutte le schermate",
+   "page": "inizio",
+   "is_interactive": true
+  },
+  "Colori-e-pezzi.dc.html": {
+   "x": 1580,
+   "y": 0,
+   "w": 1500,
+   "h": 1490,
+   "title": "Colori, scritte, bottoni",
+   "page": "inizio"
+  },
+  "Parole-e-regole.dc.html": {
+   "x": 3160,
+   "y": 0,
+   "w": 1500,
+   "h": 990,
+   "title": "Parole e regole",
+   "page": "inizio"
+  },
+  "A1-Casa.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 930,
+   "title": "A1 · Casa",
+   "page": "A",
+   "is_interactive": true
+  },
+  "A2-Casa-mentre-peschi.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 951,
+   "title": "A2 · Casa, mentre peschi",
+   "page": "A",
+   "is_interactive": true
+  },
+  "A3-Che-tempo-fa.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1539,
+   "title": "A3 · Che tempo fa",
+   "page": "A",
+   "is_interactive": true
+  },
+  "A4-Il-tempo-di-domani.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1119,
+   "title": "A4 · Il tempo di domani",
+   "page": "A",
+   "is_interactive": true
+  },
+  "A5-I-miei-posti.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1097,
+   "title": "A5 · I miei posti",
+   "page": "A",
+   "is_interactive": true
+  },
+  "B1-Dove-peschi.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 905,
+   "title": "B1 · Dove peschi?",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B2-Appena-iniziato.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "B2 · Appena iniziato",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B3-Giornata-in-corso.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 881,
+   "title": "B3 · Giornata in corso",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B4-Che-pesce-hai-preso.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "B4 · Che pesce hai preso?",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B5-Cerca-un-pesce.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "B5 · Cerca un pesce",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B6-Quanto-e-grande.dc.html": {
+   "x": 0,
+   "y": 1065,
+   "w": 390,
+   "h": 891,
+   "title": "B6 · Quanto è grande?",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B7-Bravo.dc.html": {
+   "x": 470,
+   "y": 1065,
+   "w": 390,
+   "h": 854,
+   "title": "B7 · Bravo!",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B8-Altri-particolari.dc.html": {
+   "x": 940,
+   "y": 1065,
+   "w": 390,
+   "h": 926,
+   "title": "B8 · Altri particolari",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B9-Com-e-andata.dc.html": {
+   "x": 1410,
+   "y": 1065,
+   "w": 390,
+   "h": 976,
+   "title": "B9 · Com'è andata?",
+   "page": "B",
+   "is_interactive": true
+  },
+  "B10-Bella-giornata.dc.html": {
+   "x": 1880,
+   "y": 1065,
+   "w": 390,
+   "h": 848,
+   "title": "B10 · Bella giornata!",
+   "page": "B",
+   "is_interactive": true
+  },
+  "C1-Ti-ascolto.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 989,
+   "title": "C1 · Ti ascolto",
+   "page": "C",
+   "is_interactive": true
+  },
+  "C2-Ci-penso.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "C2 · Ci penso",
+   "page": "C",
+   "is_interactive": true
+  },
+  "C3-Fatto.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 942,
+   "title": "C3 · Fatto!",
+   "page": "C",
+   "is_interactive": true
+  },
+  "C4-Non-ho-capito.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "C4 · Non ho capito",
+   "page": "C",
+   "is_interactive": true
+  },
+  "C5-Scrivimi-qui.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 997,
+   "title": "C5 · Scrivimi qui",
+   "page": "C",
+   "is_interactive": true
+  },
+  "C6-Senza-internet.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "C6 · Senza internet",
+   "page": "C",
+   "is_interactive": true
+  },
+  "D1-Le-mie-giornate.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1077,
+   "title": "D1 · Le mie giornate",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D2-Una-giornata.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1550,
+   "title": "D2 · Una giornata",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D3-Un-pesce.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1171,
+   "title": "D3 · Un pesce",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D4-Cambia-i-dati.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 913,
+   "title": "D4 · Cambia i dati",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D5-Quando-e-dove.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1081,
+   "title": "D5 · Quando e dove",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D6-Mare-e-tempo.dc.html": {
+   "x": 0,
+   "y": 1710,
+   "w": 390,
+   "h": 1010,
+   "title": "D6 · Mare e tempo",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D7-Chi-la-vede.dc.html": {
+   "x": 470,
+   "y": 1710,
+   "w": 390,
+   "h": 848,
+   "title": "D7 · Chi la vede?",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D8-Manda-la-giornata.dc.html": {
+   "x": 940,
+   "y": 1710,
+   "w": 390,
+   "h": 903,
+   "title": "D8 · Manda la giornata",
+   "page": "D",
+   "is_interactive": true
+  },
+  "D9-Cancello.dc.html": {
+   "x": 1410,
+   "y": 1710,
+   "w": 390,
+   "h": 913,
+   "title": "D9 · Cancello?",
+   "page": "D",
+   "is_interactive": true
+  },
+  "E1-I-miei-pesci.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1215,
+   "title": "E1 · I miei pesci",
+   "page": "E",
+   "is_interactive": true
+  },
+  "E2-I-miei-numeri.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1002,
+   "title": "E2 · I miei numeri",
+   "page": "E",
+   "is_interactive": true
+  },
+  "E3-Pesci-del-mare.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1110,
+   "title": "E3 · Pesci del mare",
+   "page": "E",
+   "is_interactive": true
+  },
+  "E4-La-spigola.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1166,
+   "title": "E4 · La spigola",
+   "page": "E",
+   "is_interactive": true
+  },
+  "E5-Classifica.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 984,
+   "title": "E5 · Classifica",
+   "page": "E",
+   "is_interactive": true
+  },
+  "E6-Dove-ho-pescato.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 974,
+   "title": "E6 · Dove ho pescato",
+   "page": "E",
+   "is_interactive": true
+  },
+  "F1-Amici.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1308,
+   "title": "F1 · Amici",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F2-Cosa-vuoi-raccontare.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "F2 · Cosa vuoi raccontare?",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F3-Il-tuo-racconto.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 850,
+   "title": "F3 · Il tuo racconto",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F4-Le-risposte.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "F4 · Le risposte",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F5-La-storia-di-Giulia.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "F5 · La storia di Giulia",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F6-La-tua-storia.dc.html": {
+   "x": 0,
+   "y": 1468,
+   "w": 390,
+   "h": 905,
+   "title": "F6 · La tua storia",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F7-Messaggi.dc.html": {
+   "x": 470,
+   "y": 1468,
+   "w": 390,
+   "h": 848,
+   "title": "F7 · Messaggi",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F8-Parlo-con-Luca.dc.html": {
+   "x": 940,
+   "y": 1468,
+   "w": 390,
+   "h": 856,
+   "title": "F8 · Parlo con Luca",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F9-I-miei-amici.dc.html": {
+   "x": 1410,
+   "y": 1468,
+   "w": 390,
+   "h": 896,
+   "title": "F9 · I miei amici",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F10-Gruppi.dc.html": {
+   "x": 1880,
+   "y": 1468,
+   "w": 390,
+   "h": 848,
+   "title": "F10 · Gruppi",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F11-A-pesca-insieme.dc.html": {
+   "x": 0,
+   "y": 2533,
+   "w": 390,
+   "h": 937,
+   "title": "F11 · A pesca insieme",
+   "page": "F",
+   "is_interactive": true
+  },
+  "F12-Il-profilo-di-Giulia.dc.html": {
+   "x": 470,
+   "y": 2533,
+   "w": 390,
+   "h": 971,
+   "title": "F12 · Il profilo di Giulia",
+   "page": "F",
+   "is_interactive": true
+  },
+  "G1-Mercatino.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1163,
+   "title": "G1 · Mercatino",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G2-Un-annuncio.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 980,
+   "title": "G2 · Un annuncio",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G3-Negozi-vicini.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1175,
+   "title": "G3 · Negozi vicini",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G4-Un-negozio.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 870,
+   "title": "G4 · Un negozio",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G5-Vendi-che-cosa.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "G5 · Vendi: che cosa?",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G6-Vendi-quanto-costa.dc.html": {
+   "x": 0,
+   "y": 1335,
+   "w": 390,
+   "h": 848,
+   "title": "G6 · Vendi: quanto costa?",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G7-Vendi-va-bene-cosi.dc.html": {
+   "x": 470,
+   "y": 1335,
+   "w": 390,
+   "h": 848,
+   "title": "G7 · Vendi: va bene così?",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G8-Quello-che-vendo.dc.html": {
+   "x": 940,
+   "y": 1335,
+   "w": 390,
+   "h": 848,
+   "title": "G8 · Quello che vendo",
+   "page": "G",
+   "is_interactive": true
+  },
+  "G9-Registra-il-negozio.dc.html": {
+   "x": 1410,
+   "y": 1335,
+   "w": 390,
+   "h": 1063,
+   "title": "G9 · Registra il negozio",
+   "page": "G",
+   "is_interactive": true
+  },
+  "H1-Gare.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "H1 · Gare",
+   "page": "H",
+   "is_interactive": true
+  },
+  "H2-Una-gara-passo-per-passo.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "H2 · Una gara, passo per passo",
+   "page": "H",
+   "is_interactive": true
+  },
+  "H3-Chi-partecipa.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1013,
+   "title": "H3 · Chi partecipa",
+   "page": "H",
+   "is_interactive": true
+  },
+  "H4-Sorteggio-dei-posti.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1116,
+   "title": "H4 · Sorteggio dei posti",
+   "page": "H",
+   "is_interactive": true
+  },
+  "H5-Pesatura.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 980,
+   "title": "H5 · Pesatura",
+   "page": "H",
+   "is_interactive": true
+  },
+  "H6-Classifica-della-gara.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 975,
+   "title": "H6 · Classifica della gara",
+   "page": "H",
+   "is_interactive": true
+  },
+  "I1-Il-mio-profilo.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1103,
+   "title": "I1 · Il mio profilo",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I2-Scritte-e-colori.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 920,
+   "title": "I2 · Scritte e colori",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I3-Avvisi.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 972,
+   "title": "I3 · Avvisi",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I4-Chi-vede-le-mie-cose.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "I4 · Chi vede le mie cose",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I5-I-miei-dati.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 854,
+   "title": "I5 · I miei dati",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I6-Entra.dc.html": {
+   "x": 0,
+   "y": 1263,
+   "w": 390,
+   "h": 1045,
+   "title": "I6 · Entra",
+   "page": "I",
+   "is_interactive": true
+  },
+  "I7-Crea-il-tuo-profilo.dc.html": {
+   "x": 470,
+   "y": 1263,
+   "w": 390,
+   "h": 868,
+   "title": "I7 · Crea il tuo profilo",
+   "page": "I",
+   "is_interactive": true
+  },
+  "L1-Sera-Casa.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 930,
+   "title": "L1 · Sera: Casa",
+   "page": "L"
+  },
+  "L2-Sera-Casa-mentre-peschi.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 951,
+   "title": "L2 · Sera: Casa, mentre peschi",
+   "page": "L"
+  },
+  "L3-Sera-Giornata-in-corso.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 881,
+   "title": "L3 · Sera: Giornata in corso",
+   "page": "L"
+  },
+  "L4-Sera-Che-pesce-hai-preso.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 848,
+   "title": "L4 · Sera: Che pesce hai preso?",
+   "page": "L"
+  },
+  "L5-Sera-Ti-ascolto.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 989,
+   "title": "L5 · Sera: Ti ascolto",
+   "page": "L"
+  },
+  "L6-Sera-Una-giornata.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 1550,
+   "title": "L6 · Sera: Una giornata",
+   "page": "L"
+  },
+  "L7-Sera-Amici.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 1308,
+   "title": "L7 · Sera: Amici",
+   "page": "L"
+  },
+  "L8-Sera-Mercatino.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 1163,
+   "title": "L8 · Sera: Mercatino",
+   "page": "L"
+  },
+  "L9-Grandi-Casa.dc.html": {
+   "x": 0,
+   "y": 1710,
+   "w": 390,
+   "h": 1210,
+   "title": "L9 · Scritte grandi: Casa",
+   "page": "L"
+  },
+  "L10-Grandi-Giornata-in-corso.dc.html": {
+   "x": 470,
+   "y": 1710,
+   "w": 390,
+   "h": 1091,
+   "title": "L10 · Scritte grandi: Giornata in corso",
+   "page": "L"
+  },
+  "L11-Grandi-Quanto-e-grande.dc.html": {
+   "x": 940,
+   "y": 1710,
+   "w": 390,
+   "h": 1112,
+   "title": "L11 · Scritte grandi: Quanto è grande?",
+   "page": "L"
+  },
+  "L12-Grandi-Ti-ascolto.dc.html": {
+   "x": 1410,
+   "y": 1710,
+   "w": 390,
+   "h": 1183,
+   "title": "L12 · Scritte grandi: Ti ascolto",
+   "page": "L"
+  },
+  "L13-Grandi-Scritte-e-colori.dc.html": {
+   "x": 1880,
+   "y": 1710,
+   "w": 390,
+   "h": 1152,
+   "title": "L13 · Scritte grandi: Scritte e colori",
+   "page": "L"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Colori-e-pezzi.dc.html",
+  "Parole-e-regole.dc.html",
+  "A1-Casa.dc.html",
+  "A2-Casa-mentre-peschi.dc.html",
+  "A3-Che-tempo-fa.dc.html",
+  "A4-Il-tempo-di-domani.dc.html",
+  "A5-I-miei-posti.dc.html",
+  "B1-Dove-peschi.dc.html",
+  "B2-Appena-iniziato.dc.html",
+  "B3-Giornata-in-corso.dc.html",
+  "B4-Che-pesce-hai-preso.dc.html",
+  "B5-Cerca-un-pesce.dc.html",
+  "B6-Quanto-e-grande.dc.html",
+  "B7-Bravo.dc.html",
+  "B8-Altri-particolari.dc.html",
+  "B9-Com-e-andata.dc.html",
+  "B10-Bella-giornata.dc.html",
+  "C1-Ti-ascolto.dc.html",
+  "C2-Ci-penso.dc.html",
+  "C3-Fatto.dc.html",
+  "C4-Non-ho-capito.dc.html",
+  "C5-Scrivimi-qui.dc.html",
+  "C6-Senza-internet.dc.html",
+  "D1-Le-mie-giornate.dc.html",
+  "D2-Una-giornata.dc.html",
+  "D3-Un-pesce.dc.html",
+  "D4-Cambia-i-dati.dc.html",
+  "D5-Quando-e-dove.dc.html",
+  "D6-Mare-e-tempo.dc.html",
+  "D7-Chi-la-vede.dc.html",
+  "D8-Manda-la-giornata.dc.html",
+  "D9-Cancello.dc.html",
+  "E1-I-miei-pesci.dc.html",
+  "E2-I-miei-numeri.dc.html",
+  "E3-Pesci-del-mare.dc.html",
+  "E4-La-spigola.dc.html",
+  "E5-Classifica.dc.html",
+  "E6-Dove-ho-pescato.dc.html",
+  "F1-Amici.dc.html",
+  "F2-Cosa-vuoi-raccontare.dc.html",
+  "F3-Il-tuo-racconto.dc.html",
+  "F4-Le-risposte.dc.html",
+  "F5-La-storia-di-Giulia.dc.html",
+  "F6-La-tua-storia.dc.html",
+  "F7-Messaggi.dc.html",
+  "F8-Parlo-con-Luca.dc.html",
+  "F9-I-miei-amici.dc.html",
+  "F10-Gruppi.dc.html",
+  "F11-A-pesca-insieme.dc.html",
+  "F12-Il-profilo-di-Giulia.dc.html",
+  "G1-Mercatino.dc.html",
+  "G2-Un-annuncio.dc.html",
+  "G3-Negozi-vicini.dc.html",
+  "G4-Un-negozio.dc.html",
+  "G5-Vendi-che-cosa.dc.html",
+  "G6-Vendi-quanto-costa.dc.html",
+  "G7-Vendi-va-bene-cosi.dc.html",
+  "G8-Quello-che-vendo.dc.html",
+  "G9-Registra-il-negozio.dc.html",
+  "H1-Gare.dc.html",
+  "H2-Una-gara-passo-per-passo.dc.html",
+  "H3-Chi-partecipa.dc.html",
+  "H4-Sorteggio-dei-posti.dc.html",
+  "H5-Pesatura.dc.html",
+  "H6-Classifica-della-gara.dc.html",
+  "I1-Il-mio-profilo.dc.html",
+  "I2-Scritte-e-colori.dc.html",
+  "I3-Avvisi.dc.html",
+  "I4-Chi-vede-le-mie-cose.dc.html",
+  "I5-I-miei-dati.dc.html",
+  "I6-Entra.dc.html",
+  "I7-Crea-il-tuo-profilo.dc.html",
+  "L1-Sera-Casa.dc.html",
+  "L2-Sera-Casa-mentre-peschi.dc.html",
+  "L3-Sera-Giornata-in-corso.dc.html",
+  "L4-Sera-Che-pesce-hai-preso.dc.html",
+  "L5-Sera-Ti-ascolto.dc.html",
+  "L6-Sera-Una-giornata.dc.html",
+  "L7-Sera-Amici.dc.html",
+  "L8-Sera-Mercatino.dc.html",
+  "L9-Grandi-Casa.dc.html",
+  "L10-Grandi-Giornata-in-corso.dc.html",
+  "L11-Grandi-Quanto-e-grande.dc.html",
+  "L12-Grandi-Ti-ascolto.dc.html",
+  "L13-Grandi-Scritte-e-colori.dc.html"
+ ],
+ "notes": {
+  "t-inizio": {
+   "x": 0,
+   "y": -250,
+   "text": "Inizia da qui",
+   "kind": "title1",
+   "maxW": 4660,
+   "page": "inizio"
+  },
+  "t-A": {
+   "x": 0,
+   "y": -250,
+   "text": "A · Casa e mare",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "A"
+  },
+  "t-B": {
+   "x": 0,
+   "y": -250,
+   "text": "B · A pesca",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "B"
+  },
+  "t-C": {
+   "x": 0,
+   "y": -250,
+   "text": "C · Fishy",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "C"
+  },
+  "t-D": {
+   "x": 0,
+   "y": -250,
+   "text": "D · Le mie giornate",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "D"
+  },
+  "t-E": {
+   "x": 0,
+   "y": -250,
+   "text": "E · I miei pesci",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "E"
+  },
+  "t-F": {
+   "x": 0,
+   "y": -250,
+   "text": "F · Amici",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "F"
+  },
+  "t-G": {
+   "x": 0,
+   "y": -250,
+   "text": "G · Mercatino",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "G"
+  },
+  "t-H": {
+   "x": 0,
+   "y": -250,
+   "text": "H · Gare",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "H"
+  },
+  "t-I": {
+   "x": 0,
+   "y": -250,
+   "text": "I · Io e impostazioni",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "I"
+  },
+  "t-L": {
+   "x": 0,
+   "y": -250,
+   "text": "L · Sera e scritte grandi",
+   "kind": "title1",
+   "maxW": 3680,
+   "page": "L"
+  }
+ },
+ "designSystems": []
+}

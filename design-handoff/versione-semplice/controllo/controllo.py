@@ -1,0 +1,74 @@
+"""Fotografa l'app vera con dati finti e la mette accanto ai disegni.
+
+  pip install playwright pillow && playwright install chromium
+  npm run build && npx vite preview --port 4601 --strictPort &
+  python3 controllo.py --porta 4601 --uscita /tmp/fase1
+  python3 controllo.py --porta 4601 --uscita /tmp/fase1 --modi light,dark,light+large,light+xlarge --pagine casa,amici
+
+Per ogni pagina: foto a 390 px, foto accanto al disegno (coppia-*.png) e rapporto.json con
+testi sotto 15 px, bottoni sotto 48 px, icone senza parola, contrasto sotto 4,5, scorrimento di lato, errori JS.
+Il server non serve: le chiamate /api rispondono con dati_finti.py. Aggiungere lì le risposte che mancano.
+Falsi allarmi noti: scritte sopra un indicatore che scorre (es. «Cerca un luogo») e la chiave Google Maps assente.
+"""
+import argparse, json, os
+from urllib.parse import urlparse
+from PIL import Image
+from playwright.sync_api import sync_playwright
+from dati_finti import reply, me
+
+QUI = os.path.dirname(os.path.abspath(__file__)); DIS = os.path.join(QUI, '..', 'schermate')
+# nome: (percorso, giornata in corso, disegno)
+PAGINE = {
+ 'casa': ('/', 0, 'A1-Casa'), 'casa-in-corso': ('/', 1, 'A2-Casa-mentre-peschi'), 'meteo': ('/meteo', 0, 'A3-Che-tempo-fa'),
+ 'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0', 1, 'B6-Quanto-e-grande'),
+ 'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
+ 'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
+ 'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
+ 'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),
+ 'impostazioni': ('/profile', 0, 'I2-Scritte-e-colori'), 'profilo': ('/board', 0, 'I8-Il-mio-profilo'), 'dati': ('/profile/edit', 0, 'I5-Foto-nome-e-luogo'), 'avvisi': ('/notifications', 0, 'I3-Avvisi'), 'gestione': ('/admin', 0, 'N1-Menu'),
+}
+a = argparse.ArgumentParser(); a.add_argument('--porta', default='4601'); a.add_argument('--uscita', default='controllo-uscita'); a.add_argument('--modi', default='light,dark'); a.add_argument('--pagine', default=''); a.add_argument('--larghezza', type=int, default=390)
+a.add_argument('--font', default=os.environ.get('FONT_LOCALI', ''), help='node_modules/@fontsource-variable, se Google Fonts non si raggiunge')
+A = a.parse_args(); os.makedirs(A.uscita, exist_ok=True)
+nomi = A.pagine.split(',') if A.pagine else list(PAGINE)
+CSS = '@font-face{font-family:Fraunces;src:url(https://fonts.gstatic.com/fr.woff2);font-weight:100 900}@font-face{font-family:Nunito;src:url(https://fonts.gstatic.com/nu.woff2);font-weight:200 1000}'
+FONT = {'/fr.woff2': 'fraunces/files/fraunces-latin-full-normal.woff2', '/nu.woff2': 'nunito/files/nunito-latin-wght-normal.woff2'}
+CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+
+def coppia(foto, disegno, out):
+    if not os.path.exists(disegno): return
+    d, f = Image.open(disegno).convert('RGB'), Image.open(foto).convert('RGB')
+    h = max(d.height, f.height); c = Image.new('RGB', (d.width + f.width + 24, h), (90, 90, 90)); c.paste(d, (0, 0)); c.paste(f, (d.width + 24, 0)); c.save(out)
+
+rap = {}
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for modo in A.modi.split(','):
+        tema, _, testo = modo.partition('+')
+        for corso in (0, 1):
+            lista = [n for n in nomi if PAGINE[n][1] == corso]
+            if not lista: continue
+            c = b.new_context(viewport={'width': A.larghezza, 'height': 844}, is_mobile=A.larghezza < 700, has_touch=A.larghezza < 700, locale='it-IT', timezone_id='Europe/Rome', reduced_motion='reduce', service_workers='block')
+            ls = {'fl_token': 'x', 'fl_user': json.dumps(me), 'fishlog_theme': tema, 'fishlog_storage_notice_dismissed': '1', 'fishlog_weather_place': json.dumps({'name': 'Senigallia', 'lat': 43.72, 'lng': 13.22, 'mode': 'search'})}
+            if testo: ls['fishlog_text_size'] = testo
+            c.add_init_script(f'for(const [k,v] of Object.entries({json.dumps(ls)}))localStorage.setItem(k,v)')
+            def rete(r):
+                u = urlparse(r.request.url); h = u.hostname or ''
+                if u.path.startswith('/api'):
+                    if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=CORS)
+                    return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(reply(r.request.method, u.path[4:], corso)))
+                if h == 'localhost': return r.continue_()
+                if 'googleapis' in h and '/css' in u.path: return r.fulfill(status=200, content_type='text/css', body=CSS) if A.font else r.continue_()
+                if A.font and u.path in FONT: return r.fulfill(status=200, content_type='font/woff2', headers=CORS, body=open(os.path.join(A.font, FONT[u.path]), 'rb').read())
+                return r.continue_() if 'gstatic' in h else r.abort()
+            c.route('**/*', rete)
+            for n in lista:
+                g = c.new_page(); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
+                g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
+                x = g.evaluate(open(os.path.join(QUI, 'verifiche.js')).read()); x['errori'] = err; rap[f'{modo}/{n}'] = x
+                foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto); g.screenshot(path=foto.replace('.png', '-intera.png'), full_page=True); g.close()
+                coppia(foto.replace('.png', '-intera.png'), f'{DIS}/{PAGINE[n][2]}.png', f'{A.uscita}/coppia-{modo}-{n}.png')
+            c.close()
+    b.close()
+json.dump(rap, open(f'{A.uscita}/rapporto.json', 'w'), ensure_ascii=False, indent=1)
+for k, x in rap.items(): print(k, '| di lato', x['ov'], '| sotto 15 px', len(x['small']), '| sotto 48 px', len(x['tap']), '| icone mute', len(x['icon']), '| contrasto', x['con'][:3], '| errori', x['errori'][:1])
