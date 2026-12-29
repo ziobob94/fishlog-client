@@ -422,20 +422,20 @@ const featuredCatch = computed(() => {
   .more-btn { @apply flex items-center justify-center w-11 h-11 -mr-2 bg-transparent border-none text-muted cursor-pointer hover:text-foam; }
   .more-menu { @apply absolute right-0 top-11 z-20 min-w-[170px] flex flex-col bg-surface-2 border border-border rounded-xl p-1.5 shadow-lg; }
   .more-menu button { @apply flex items-center gap-2 text-left text-sm font-semibold px-3 min-h-[44px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
-  .more-menu button.danger { @apply text-danger; }
+  .more-menu button.danger { @apply text-danger-text; }
 
   .post-media { @apply relative -mx-4 sm:mx-0; }
   .media-scroll { @apply flex overflow-x-auto snap-x snap-mandatory; scrollbar-width: none; }
   .media-scroll::-webkit-scrollbar { display: none; }
   .media-frame { @apply snap-center shrink-0 w-full bg-surface-2 flex items-center justify-center; }
   .media-chip { @apply absolute top-3 text-xs font-bold text-foam px-2.5 py-1 rounded-full pointer-events-none; background: rgb(var(--color-ink) / 0.82); }
-  .media-coords { @apply left-3 font-mono text-[0.7rem] font-medium text-ocean-text; }
+  .media-coords { @apply left-3 font-mono text-[0.9rem] font-medium text-ocean-text; }
   .media-count { @apply right-3; }
 
   .action-row { @apply flex items-center -ml-1.5 gap-3; }
   .act-btn { @apply flex items-center justify-center w-11 h-11 bg-transparent border-none text-foam cursor-pointer; }
   .act-btn.act-count { @apply w-auto min-w-[44px] gap-1 pl-2.5 pr-0.5; }
-  .act-n { @apply text-[13px] font-medium leading-none; min-width: 1ch; font-variant-numeric: tabular-nums; }
+  .act-n { @apply text-[15px] font-medium leading-none; min-width: 1ch; font-variant-numeric: tabular-nums; }
   .act-btn.liked, .act-btn.saved { @apply text-sand-text; }
 
   .post-text { @apply flex flex-col gap-1.5; }
@@ -490,7 +490,7 @@ const featuredCatch = computed(() => {
     @apply font-semibold text-base mt-1;
   }
 
-  .catch-pill { @apply inline-block rounded-full px-3 py-1.5 text-[0.8rem] font-extrabold bg-sand; color: #1a1204; }
+  .catch-pill { @apply inline-block rounded-full px-3 py-1.5 text-[0.9rem] font-extrabold bg-sand; color: #1a1204; }
   .linked-session { @apply flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-2xl border border-border bg-surface no-underline text-foam; }
   .linked-ico { @apply w-10 h-10 shrink-0 rounded-lg bg-surface-2 text-ocean-text flex items-center justify-center; }
   .linked-text { @apply flex flex-col min-w-0; }
@@ -642,11 +642,11 @@ const featuredCatch = computed(() => {
   }
 
   .like-btn.liked {
-    @apply text-danger bg-danger/10;
+    @apply text-danger-text bg-danger/10;
   }
 
   .delete-btn {
-    @apply flex items-center justify-center w-9 h-9 rounded-full bg-transparent border-none text-muted cursor-pointer hover:text-danger hover:bg-danger/10 transition-colors;
+    @apply flex items-center justify-center w-9 h-9 rounded-full bg-transparent border-none text-muted cursor-pointer hover:text-danger-text hover:bg-danger/10 transition-colors;
   }
 
   .ml-auto {

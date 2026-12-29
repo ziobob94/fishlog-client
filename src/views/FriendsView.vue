@@ -203,7 +203,7 @@ async function removeFriend(f) {
 
 .icon-btn {
   @apply flex items-center justify-center w-11 h-11 rounded-lg text-muted bg-transparent border-none
-         cursor-pointer hover:bg-surface-2 hover:text-danger transition-colors shrink-0;
+         cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
 }
 .member-text { @apply flex flex-col leading-tight min-w-0; }
 .member-name { @apply truncate font-bold; }

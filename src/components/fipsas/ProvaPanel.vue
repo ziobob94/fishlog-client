@@ -127,9 +127,9 @@ const rimuovi = (g) => salvaGiudici(giudici.value.filter((x) => x._id !== g._id)
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 12px; color: rgb(var(--color-muted)); }
+.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); }
 .f input { min-height: 44px; }
-.regole { font-size: 13px; color: rgb(var(--color-muted)); display: grid; gap: 4px; list-style: disc; padding-left: 18px; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.regole { font-size: 15px; color: rgb(var(--color-muted)); display: grid; gap: 4px; list-style: disc; padding-left: 18px; }
+.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .avviso ul { list-style: disc; padding-left: 18px; margin-top: 4px; color: rgb(var(--color-muted)); }
 </style>

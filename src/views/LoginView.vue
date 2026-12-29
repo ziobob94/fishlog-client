@@ -113,7 +113,7 @@ async function handleLogin() {
 }
 .divider::before, .divider::after { content: ''; @apply flex-1 h-px bg-border; }
 .error-msg {
-  @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2 mb-3;
+  @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-sm px-3 py-2 mb-3;
 }
 .auth-switch { @apply text-muted text-sm text-center mt-5; }
 .forgot-link { @apply text-right text-xs; }

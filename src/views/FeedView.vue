@@ -408,7 +408,7 @@ import PageHeader from '../components/PageHeader.vue'
   .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    @apply inline-flex items-center shrink-0 min-h-[44px] px-3 rounded-full border border-border bg-surface text-foam text-[0.8125rem] font-semibold cursor-pointer whitespace-nowrap;
+    @apply inline-flex items-center shrink-0 min-h-[44px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
   }
   .chip.active { @apply bg-ocean border-ocean text-on-primary; }
 
@@ -417,7 +417,7 @@ import PageHeader from '../components/PageHeader.vue'
   }
   .ph-icon.active { @apply text-ocean-text border-ocean; }
   .ph-count {
-    @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-[0.65rem] font-bold inline-flex items-center justify-center;
+    @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-[0.9rem] font-bold inline-flex items-center justify-center;
   }
 
   .section-separator {

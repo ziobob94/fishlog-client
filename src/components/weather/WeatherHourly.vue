@@ -70,24 +70,24 @@ function onKey(e) {
 
 <style scoped>
 .wx-hours { gap: 0; padding: 0; margin: 0; border: 1px solid rgb(var(--color-border)); border-radius: 16px; background: rgb(var(--color-surface-2)); }
-.wx-hours :deep(.wx-hour) { width: 62px; min-height: 0; border-radius: 0; background: transparent; border-right: 1px solid rgb(var(--color-border)); padding: 12px 0; gap: 7px; font-size: .8rem; }
+.wx-hours :deep(.wx-hour) { width: 62px; min-height: 0; border-radius: 0; background: transparent; border-right: 1px solid rgb(var(--color-border)); padding: 12px 0; gap: 7px; font-size: 0.9rem; }
 .wx-hours :deep(.wx-hour:last-child) { border-right: 0; }
 .wx-hours :deep(.wx-hour) > .wx-num, .wx-hours :deep(.wx-hour) > span { line-height: 20px; }
 .wx-hours :deep(.wx-hour-lab) { align-items: center; align-content: start; }
-.wx-hours :deep(.wx-hour-lab) { width: 72px; font-size: .64rem; }
-.wx-hour-lab { font-weight: 800; color: rgb(var(--color-muted)); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; position: sticky; left: 0; z-index: 1; background: rgb(var(--color-surface-2)) !important; }
+.wx-hours :deep(.wx-hour-lab) { width: 72px; font-size: 0.9rem; }
+.wx-hour-lab { font-weight: 800; color: rgb(var(--color-muted)); font-size: 0.9rem; letter-spacing: .08em; text-transform: uppercase; position: sticky; left: 0; z-index: 1; background: rgb(var(--color-surface-2)) !important; }
 .wx-hour-now { background: rgb(var(--color-surface)) !important; }
 .wx-hour-wind :deep(.wx-wind-tx) { display: none; }
 .wx-hour-wind :deep(svg) { width: 18px; height: 18px; }
 .wx-dy-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .wx-seg button[aria-checked='true'] { background: rgb(var(--color-ocean)); color: rgb(var(--color-on-primary)); }
 .wx-hour-day { width: 52px; align-content: center; gap: 2px; background: transparent; border: 1px dashed rgb(var(--color-border)); }
-.wx-hday { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgb(var(--color-muted)); }
+.wx-hday { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgb(var(--color-muted)); }
 .wx-hdnum { font-size: 1.1rem; font-weight: 700; }
 .wx-hours :deep(.wx-hour) { position: relative; }
 .wx-hours :deep(.wx-hour-hassun) { z-index: 1; }
 .wx-hsunrow { display: block; height: 34px; width: 100%; }
 .wx-hsunbar { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: rgb(var(--color-sand-text)); border-radius: 1px; pointer-events: none; }
-.wx-hsunlab { position: absolute; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; line-height: 16px; font-size: .72rem; font-weight: 700; color: rgb(var(--color-sand-text)); background: rgb(var(--color-surface-2)); padding: 0 2px; border-radius: 6px; }
+.wx-hsunlab { position: absolute; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; line-height: 16px; font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-sand-text)); background: rgb(var(--color-surface-2)); padding: 0 2px; border-radius: 6px; }
 .wx-hour-now .wx-hsunlab { background: rgb(var(--color-surface)); }
 </style>

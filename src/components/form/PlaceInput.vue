@@ -168,7 +168,7 @@ onBeforeUnmount(() => { clearTimeout(timer); window.visualViewport?.removeEventL
 .place-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: rgb(var(--color-ocean-text)); flex: none; }
 .place-tx { display: flex; flex-direction: column; min-width: 0; }
 .place-tx strong { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.place-tx small { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-tx small { font-size: 15px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .place-msg { margin-top: 6px; }
 .map-sheet { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
 .map-title { font-size: 20px; font-weight: 800; margin: 4px 0 0; color: var(--foam); }

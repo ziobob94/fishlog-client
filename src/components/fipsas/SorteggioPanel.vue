@@ -59,7 +59,7 @@ async function rifai() {
 </script>
 
 <style scoped>
-.avviso { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.avviso { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 .avviso.ok { border-color: rgb(var(--color-success)); background: rgb(var(--color-success) / .1); }
-.legenda { font-size: 12px; color: rgb(var(--color-muted)); }
+.legenda { font-size: 15px; color: rgb(var(--color-muted)); }
 </style>

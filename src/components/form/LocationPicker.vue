@@ -123,7 +123,7 @@ onUnmounted(() => { clearTimeout(searchTimer); map = null; marker = null })
 .results button {
   @apply block w-full text-left text-sm px-3 py-2.5 min-h-[44px] bg-transparent border-none text-foam cursor-pointer hover:bg-surface;
 }
-.picker-hint { font-size: 0.75rem; color: rgb(var(--color-muted)); }
+.picker-hint { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .picker-error { @apply text-danger-text text-sm; }
 .map-picker {
   height: 300px;

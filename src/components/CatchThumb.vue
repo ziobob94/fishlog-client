@@ -33,5 +33,5 @@ const count = computed(() => visibleMedia(props.media).length)
 .catch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ct-video { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
 .ct-count { position: absolute; right: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 10px;
-  background: rgb(11 22 35 / .78); color: #f1f5f9; font-size: 11px; line-height: 1.2; }
+  background: rgb(11 22 35 / .78); color: #f1f5f9; font-size: 15px; line-height: 1.2; }
 </style>

@@ -84,13 +84,13 @@ function onKey(e) {
 .fp-manage { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
 .fp-manage:disabled { opacity: .4; cursor: not-allowed; }
 .fp-manage:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.fp-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); font-size: .88rem; font-weight: 600; }
+.fp-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); font-size: 0.9rem; font-weight: 600; }
 .fp-banner svg { color: rgb(var(--color-sand-text)); flex: none; }
-.fp-stale { margin: 0; font-size: .78rem; font-variant-numeric: tabular-nums; color: rgb(var(--color-muted)); }
+.fp-stale { margin: 0; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: rgb(var(--color-muted)); }
 .fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fp-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 16px; padding: 4px 16px 8px; margin: 0 -16px; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .fp-item { flex: none; display: flex; }
 .fp-empty { padding: 4px 4px 0; }
 .fp-empty-t { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 2px; }
-.fp-empty p { margin: 0; font-size: .88rem; color: rgb(var(--color-muted)); }
+.fp-empty p { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 </style>

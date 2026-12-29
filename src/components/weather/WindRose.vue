@@ -60,19 +60,19 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-ring-in { stroke-dasharray: 2 3; }
 .wr-tick { stroke: rgb(var(--color-muted)); stroke-width: 1; }
 .wr-tick-main { stroke-width: 1.6; }
-.wr-lbl { font-size: 9px; font-weight: 700; fill: rgb(var(--color-muted)); }
+.wr-lbl { font-size: 15px; font-weight: 700; fill: rgb(var(--color-muted)); }
 .wr-info { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; border: 0; background: none; color: rgb(var(--color-muted)); display: grid; place-items: center; cursor: pointer; }
 .wr-hit { cursor: pointer; outline: none; }
 .wr-hit:focus-visible circle { stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
 .wr-info:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); border-radius: 12px; }
-.wr-lbl-sm { font-size: 7px; font-weight: 600; }
+.wr-lbl-sm { font-size: 15px; font-weight: 600; }
 .wr-lbl-on { fill: rgb(var(--color-ocean-text)); }
 .wr-lbl-n { fill: rgb(var(--color-foam)); }
 .wr-needle { transform-origin: 0 0; transition: transform .4s ease; }
 .wr-arrow { fill: rgb(var(--color-ocean-text)); }
 .wr-hub { fill: rgb(var(--color-surface-2)); stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
 .wr-calm { fill: rgb(var(--color-ocean-text)); }
-.wr-cap { font-size: .85rem; color: rgb(var(--color-muted)); }
+.wr-cap { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .wr-cap { text-align: center; }
 .wr-wind { font-weight: 700; color: rgb(var(--color-ocean-text)); }
 .wr-cap abbr { text-decoration: none; font-weight: 700; color: rgb(var(--color-foam)); }

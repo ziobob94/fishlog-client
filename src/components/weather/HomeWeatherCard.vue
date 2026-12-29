@@ -179,9 +179,9 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-pin { flex: none; }
 .hw-badge-txt { flex: 1 1 0; min-width: 0; display: grid; line-height: 1.2; }
 .hw-badge-cond { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hw-badge-sub { font-size: .75rem; color: rgb(var(--color-muted)); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.hw-badge-sub { font-size: 0.9rem; color: rgb(var(--color-muted)); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .hw-badge-stale { color: rgb(var(--color-sand-text)); font-weight: 700; }
-.hw-badge-press { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 700; color: rgb(var(--color-muted)); }
+.hw-badge-press { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-muted)); }
 .hw-badge-press.hw-pt-steady { font-weight: 600; }
 @media (max-width: 380px) { .hw-badge-press { display: none; } }
 .hw-chev { flex: none; margin-left: auto; transition: transform var(--motion-base) var(--ease-standard); }
@@ -190,9 +190,9 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-more.is-open { margin-top: 0; }
 .hw-more-in { display: grid; gap: 12px; }
 .hw-temp-s { flex: none; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: rgb(var(--color-foam)); }
-.hw-upd { font-size: .75rem; color: rgb(var(--color-muted)); }
-.hw-stale { justify-self: start; font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
-.hw-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); color: rgb(var(--color-foam)); font-size: .88rem; font-weight: 600; }
+.hw-upd { font-size: 0.9rem; color: rgb(var(--color-muted)); }
+.hw-stale { justify-self: start; font-size: 0.9rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
+.hw-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); color: rgb(var(--color-foam)); font-size: 0.9rem; font-weight: 600; }
 .hw-banner-err { flex-basis: 100%; }
 .hw-banner svg { color: rgb(var(--color-sand-text)); flex: none; }
 .hw-ico { color: rgb(var(--color-ocean-text)); flex: none; }
@@ -202,13 +202,13 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-temp { margin: 0; display: flex; align-items: baseline; gap: 12px; line-height: 1; color: rgb(var(--color-foam)); }
 .hw-temp .wx-num { font-size: 2.75rem; font-weight: 700; letter-spacing: -.02em; }
 .hw-deg { font-family: var(--font-mono); font-size: 2.2rem; margin-left: -8px; }
-.hw-feels { font-size: .8rem; color: rgb(var(--color-muted)); }
+.hw-feels { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hw-cond { display: block; margin: 6px 0 0; font-weight: 700; color: rgb(var(--color-foam)); }
 .hw-hours { --n: 5; cursor: pointer; display: flex; gap: 4px; padding: 10px 6px; border-radius: 14px; background: rgb(var(--color-surface-2)); overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; scroll-padding-inline: 6px; scrollbar-width: none; }
 .hw-hours::-webkit-scrollbar { display: none; }
 .hw-hours:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-hour { flex: 0 0 calc((100% - (var(--n) - 1) * 4px) / var(--n)); scroll-snap-align: start; }
-.hw-day { flex: none; scroll-snap-align: start; writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; padding-inline: 4px; border-right: 1px solid rgb(var(--color-border)); font-size: .72rem; font-weight: 700; color: rgb(var(--color-ocean-text)); white-space: nowrap; }
+.hw-day { flex: none; scroll-snap-align: start; writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; padding-inline: 4px; border-right: 1px solid rgb(var(--color-border)); font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-ocean-text)); white-space: nowrap; }
 @media (min-width: 768px) {
   .hw-more-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'now tiles' 'hours hours'; column-gap: 20px; align-items: center; }
   .hw-hours { --n: 8; }
@@ -216,21 +216,21 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
   .hw-grid .hw-wide { grid-column: auto; }
   .hw-now { grid-area: now; } .hw-grid { grid-area: tiles; } .hw-hours { grid-area: hours; }
 }
-.hw-hour { display: grid; justify-items: center; gap: 4px; font-size: .78rem; min-width: 0; }
-.hw-h-t { font-size: .72rem; color: rgb(var(--color-muted)); }
+.hw-hour { display: grid; justify-items: center; gap: 4px; font-size: 0.9rem; min-width: 0; }
+.hw-h-t { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hw-h-v { font-weight: 700; color: rgb(var(--color-foam)); }
 .hw-h-w { color: rgb(var(--color-ocean-text)); }
 .hw-h-w :deep(.wx-wind-tx) { display: none; }
 .hw-h-w :deep(svg) { width: 14px; height: 14px; }
-.hw-h-wv { font-size: .72rem; color: rgb(var(--color-muted)); }
+.hw-h-wv { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .hw-tile { background: rgb(var(--color-surface-2)); border-radius: 14px; padding: 12px; min-width: 0; border: 0; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: block; width: 100%; }
 .hw-tile:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-wide { grid-column: span 2; }
-.hw-dt { display: flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--color-muted)); }
+.hw-dt { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--color-muted)); }
 .hw-dd { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: rgb(var(--color-foam)); }
 .hw-v { font-size: 1.5rem; font-weight: 700; }
-.hw-tile small { font-size: .78rem; color: rgb(var(--color-muted)); }
+.hw-tile small { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hw-tile abbr { text-decoration: none; font-weight: 700; color: rgb(var(--color-foam)); }
 .hw-sub2 { flex-basis: 100%; }
 .hw-pt-falling { color: rgb(var(--color-sand-text)) !important; font-weight: 700; }
@@ -246,7 +246,5 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-cta, .hw-retry { width: 100%; text-decoration: none; }
 .hw-sk { display: grid; gap: 12px; }
 
-/* Tema chiaro: il bianco su ocean (3 130 195) dà 4,2:1, sotto AA; qui si usa ocean-dark (≈ 6:1). */
-:root[data-theme='light'] .hw-cta, :root[data-theme='light'] .hw-retry { background: rgb(var(--color-ocean-dark)); }
 :root[data-theme='light'] .hw-pt-falling { color: rgb(146 64 14) !important; }
 </style>

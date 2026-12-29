@@ -67,11 +67,11 @@ async function share() {
 .stat:active { background: var(--ocean-glow); }
 .stat:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .num { font-size: 20px; color: var(--foam); line-height: 1.2; }
-.lbl { font-size: 13px; color: var(--text-muted); }
+.lbl { font-size: 15px; color: var(--text-muted); }
 .name { margin: 14px 0 0; font-size: 16px; font-weight: 800; color: var(--foam); }
 .bio { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--foam); white-space: pre-line; }
-.loc { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
-.coords { font-size: 12px; }
+.loc { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--text-muted); }
+.coords { font-size: 15px; }
 .actions { display: flex; gap: 10px; margin-top: 14px; }
 .edit { flex: 1; text-decoration: none; }
 </style>

@@ -56,7 +56,7 @@ function logout() { auth.logout(); window.location.assign('/login') }
 .ic.danger { color: rgb(var(--color-danger-text)); }
 .tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .tx strong { font-size: 16px; font-weight: 700; }
-.tx small { font-size: 13px; color: var(--text-muted); }
+.tx small { font-size: 15px; color: var(--text-muted); }
 .go { color: var(--text-muted); flex: none; }
 .sep { border: 0; border-top: 1px solid var(--border); margin: 2px 0; }
 .opt.out strong { color: rgb(var(--color-danger-text)); }

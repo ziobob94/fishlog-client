@@ -74,7 +74,7 @@ const visibleShortcuts = computed(() => shortcuts.filter(q => q.key !== 'friends
 
 <style scoped>
 /* Spazio in fondo: il pulsante di Fishy (56 px fisso a 16 px sopra la tab bar) non copre l'ultimo contenuto. */
-@media (max-width: 767px) { .home { padding-bottom: calc(56px + 16px + var(--bottom-nav-h) + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { .home { padding-bottom: calc(16px + var(--bottom-nav-h) + env(safe-area-inset-bottom)); } }
 
 .home-grid { display: grid; gap: 16px; margin-bottom: 16px; }
 .home-col { display: grid; gap: 16px; align-content: start; min-width: 0; }

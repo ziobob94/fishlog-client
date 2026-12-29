@@ -161,7 +161,7 @@ textarea.field { @apply py-3; }
 }
 .photo img { @apply w-full h-full object-cover; }
 .photo.cover { @apply border-ocean border-2; }
-.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-primary text-[0.7rem] font-extrabold px-2 py-0.5; }
+.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-primary text-[0.9rem] font-extrabold px-2 py-0.5; }
 .photo-add {
   @apply flex flex-col items-center justify-center gap-1 border-2 border-dashed border-border bg-transparent text-ocean-text text-xs font-bold cursor-pointer;
 }
@@ -182,7 +182,7 @@ textarea.field { @apply py-3; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 
 .form-row { @apply grid gap-3; grid-template-columns: 1fr; }
-.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
+.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 
 .cta-bar { @apply fixed left-0 right-0 bottom-0 z-20 px-4 py-3 bg-surface border-t border-border; }
 .cta { @apply w-full min-h-[48px] max-w-[1100px] mx-auto; display: flex; }

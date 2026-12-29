@@ -82,7 +82,7 @@ function update(key, value) {
 .chip-row { @apply flex gap-1.5 overflow-x-auto pb-0.5; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
 .chip-btn {
-  @apply shrink-0 inline-flex items-center min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.8125rem] font-semibold cursor-pointer transition-colors;
+  @apply shrink-0 inline-flex items-center min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer transition-colors;
 }
 .chip-btn:hover { @apply border-ocean; }
 .chip-btn.active { @apply bg-ocean border-ocean text-on-primary; }

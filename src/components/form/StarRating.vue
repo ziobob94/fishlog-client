@@ -37,5 +37,5 @@ function onKey(e, n) {
 .star:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .word { display: flex; flex-direction: column; align-items: center; min-height: 44px; margin: 0; }
 .word strong { font-size: 20px; font-weight: 800; color: var(--foam); }
-.word small { color: var(--text-muted); font-size: 13px; }
+.word small { color: var(--text-muted); font-size: 15px; }
 </style>

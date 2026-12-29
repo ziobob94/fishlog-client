@@ -85,12 +85,12 @@ onMounted(() => { if (props.session.shareToken) create() })
 <style scoped>
 .dialog-overlay { @apply fixed inset-0 z-[1000] bg-black/60 flex items-center justify-center; }
 .dialog { @apply max-w-sm w-[90%]; display: flex; flex-direction: column; gap: 12px; }
-.info-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--foam); }
+.info-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--foam); }
 .row { display: flex; gap: 10px; }
 .row > * { flex: 1; }
-.link-box { min-height: 48px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--surface-2); color: var(--foam); padding: 0 12px; font-size: 13px; width: 100%; box-sizing: border-box; }
+.link-box { min-height: 48px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--surface-2); color: var(--foam); padding: 0 12px; font-size: 15px; width: 100%; box-sizing: border-box; }
 .revoke { min-height: 48px; border-radius: 14px; background: transparent; border: 1px solid #7f1d1d; color: rgb(var(--color-danger-text)); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-.hint { font-size: 13px; color: var(--text-muted); margin: 0; }
-.err { color: rgb(var(--color-danger-text)); font-size: 14px; margin: 0; }
+.hint { font-size: 15px; color: var(--text-muted); margin: 0; }
+.err { color: rgb(var(--color-danger-text)); font-size: 15px; margin: 0; }
 .fl-btn1:focus-visible, .fl-btn2:focus-visible, .revoke:focus-visible, .link-box:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

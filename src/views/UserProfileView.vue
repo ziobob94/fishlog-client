@@ -15,7 +15,7 @@
         <span v-else class="avatar-placeholder">{{ initials }}</span>
         <div>
           <h2>{{ user.displayName || t('session.untitled') }}</h2>
-          <p class="text-muted" style="font-size:.85rem">{{ t('friends.profile.memberSince', { date: memberSince }) }}</p>
+          <p class="text-muted" style="font-size:0.9rem">{{ t('friends.profile.memberSince', { date: memberSince }) }}</p>
         </div>
       </div>
 
@@ -173,7 +173,7 @@ async function onRemove() {
 
 .icon-btn {
   @apply flex items-center justify-center w-11 h-11 rounded-lg text-muted bg-transparent border-none
-         cursor-pointer hover:bg-surface-2 hover:text-danger transition-colors shrink-0;
+         cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
 }
 
 .common-groups { @apply flex flex-wrap gap-2; }
@@ -182,6 +182,6 @@ async function onRemove() {
 a.pstat:active { background: var(--ocean-glow); }
 a.pstat:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .pstat-n { @apply text-lg font-bold text-foam; }
-.pstat-l { @apply text-[0.7rem] uppercase text-muted; letter-spacing: 0.14em; }
+.pstat-l { @apply text-[0.9rem] uppercase text-muted; letter-spacing: 0.14em; }
 .profile-posts { @apply flex flex-col gap-5 mt-3; }
 </style>

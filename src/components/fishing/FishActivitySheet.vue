@@ -89,8 +89,8 @@ watch(() => props.modelValue, async open => {
 .fs-word { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; }
 .fs-n { color: rgb(var(--color-muted)); }
 .fs-advice, .fs-p { margin: 0; font-size: .95rem; line-height: 1.45; }
-.fs-stale, .fs-muted { margin: 0; font-size: .85rem; color: rgb(var(--color-muted)); }
-.fs-h { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--color-muted)); margin: 10px 0 0; }
+.fs-stale, .fs-muted { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
+.fs-h { font-size: 0.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--color-muted)); margin: 10px 0 0; }
 .fs-factors { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .fs-fname { display: block; font-weight: 800; }
 .fs-ftext { display: block; font-size: .9rem; line-height: 1.4; color: rgb(var(--color-muted)); }

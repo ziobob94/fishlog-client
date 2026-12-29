@@ -32,7 +32,7 @@
               <img v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
               <span v-else class="mini-placeholder">{{ initials(m) }}</span>
               <span class="member-name">{{ m.displayName || m.email }}</span>
-              <span v-if="m._id === group.owner" class="badge badge-sand shrink-0" style="font-size:.6rem">{{ t('chat.group.owner') }}</span>
+              <span v-if="m._id === group.owner" class="badge badge-sand shrink-0" style="font-size:0.9rem">{{ t('chat.group.owner') }}</span>
             </div>
             <button
               v-if="group.isOwner && m._id !== auth.user?._id"
@@ -191,7 +191,7 @@ return toInitials(n)
   }
 
   .error-banner {
-    @apply bg-danger/10 border border-danger rounded-sm text-danger px-4 py-3 mb-4 inline-flex items-center gap-2 shrink-0;
+    @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4 inline-flex items-center gap-2 shrink-0;
   }
 
   .icon-btn {

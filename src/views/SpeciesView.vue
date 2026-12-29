@@ -297,11 +297,11 @@ h3 > svg {
 }
 
 .legal-card-danger h3 > svg {
-  @apply text-danger;
+  @apply text-danger-text;
 }
 
 .legal-protected-banner {
-  @apply bg-danger/10 border border-danger text-danger rounded-sm px-3 py-2.5 text-sm font-semibold mt-2;
+  @apply bg-danger/10 border border-danger text-danger-text rounded-sm px-3 py-2.5 text-sm font-semibold mt-2;
 }
 
 .legal-rule {
@@ -333,7 +333,7 @@ h3 > svg {
 }
 
 .legal-disclaimer {
-  @apply text-[0.7rem] text-muted italic mt-3 pt-2 border-t border-border;
+  @apply text-[0.9rem] text-muted italic mt-3 pt-2 border-t border-border;
 }
 
 .gear-filters {
@@ -358,7 +358,7 @@ h3 > svg {
 }
 
 .calendar-count {
-  @apply text-[0.65rem] text-muted h-3;
+  @apply text-[0.9rem] text-muted h-3;
 }
 
 .calendar-bar {
@@ -371,7 +371,7 @@ h3 > svg {
 }
 
 .calendar-month {
-  @apply text-[0.6rem] text-muted;
+  @apply text-[0.9rem] text-muted;
 }
 
 .calendar-month-now {

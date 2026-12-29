@@ -39,7 +39,8 @@
     </div>
 
     <AppBottomNav v-if="showBottomNav" />
-    <FishyFab />
+    <FishyButton v-if="route.meta.fishyFloat" floating />
+    <CreateSheet :open="createSheet.open.value" @close="createSheet.hide()" />
     <FishySheet />
     <ToastHost />
     <ConfirmHost />
@@ -56,7 +57,9 @@ import AppTopbar  from './layout/AppTopbar.vue'
 import AppBottomNav from './layout/AppBottomNav.vue'
 import ConfirmHost from './components/ConfirmHost.vue'
 import ToastHost from './components/motion/ToastHost.vue'
-import FishyFab from './components/FishyFab.vue'
+import FishyButton from './components/FishyButton.vue'
+import CreateSheet from './components/CreateSheet.vue'
+import { useCreateSheet } from './composables/useCreateSheet.js'
 import FishySheet from './components/FishySheet.vue'
 import PageTransition from './components/motion/PageTransition.vue'
 import LegalFooter from './components/LegalFooter.vue'
@@ -70,6 +73,7 @@ import { useNotificationStore } from './stores/notifications.js'
 import { connectWebSocket, disconnectWebSocket, ensureConnected } from './services/ws.js'
 
 const route = useRoute()
+const createSheet = useCreateSheet()
 
 const isPublicRoute = computed(() => !!route.meta.public)
 const isFullHeight  = computed(() => !!route.meta.fullHeight)
