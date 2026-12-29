@@ -1,6 +1,5 @@
 <template>
   <figure class="wr">
-    <button type="button" class="wr-info m-press" :aria-label="t('weather.rose.info')" :title="t('weather.rose.info')" @click="openHistory"><Info :size="16" aria-hidden="true" /><span>{{ t('weather.rose.infoLabel') }}</span></button>
     <svg viewBox="-60 -60 120 120" class="wr-svg" role="img" :aria-label="label">
       <circle r="46" class="wr-ring" />
       <circle r="30" class="wr-ring wr-ring-in" />
@@ -23,6 +22,7 @@
       <span v-else-if="info.from">{{ t('weather.wind.from') }} <abbr :title="info.name">{{ info.abbr }}</abbr> · <b class="wr-wind">{{ info.wind }}</b> · <span class="wx-num">{{ info.deg }}°</span></span>
       <span v-else>{{ MISSING }}</span>
     </figcaption>
+    <button type="button" class="wr-info m-press" :aria-label="t('weather.rose.info')" :title="t('weather.rose.info')" @click="openHistory"><Info :size="16" aria-hidden="true" /><span>{{ t('weather.rose.infoLabel') }}</span></button>
     <WindRoseSheet v-model="open" :mode="mode" :wind="sel" :current="sel === info.abbr" @select="openWind" @history="mode = 'history'" />
   </figure>
 </template>
@@ -60,8 +60,7 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-ring-in { stroke-dasharray: 2 3; }
 .wr-tick { stroke: rgb(var(--color-muted)); stroke-width: 1; }
 .wr-tick-main { stroke-width: 1.6; }
-.wr-info { position: absolute; top: -4px; right: -4px; min-height: 36px; padding: 0 12px 0 10px; gap: 6px; border: 1px solid rgb(var(--color-ocean-text) / .45); border-radius: 999px; background: rgb(var(--color-ocean-text) / .14); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; }
-.wr-info::before { content: ""; position: absolute; inset: -4px; }
+.wr-info { margin-top: 4px; min-height: 44px; padding: 0 12px 0 10px; gap: 6px; border: 1px solid rgb(var(--color-ocean-text) / .45); border-radius: 999px; background: rgb(var(--color-ocean-text) / .14); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; }
 .wr-lbl { font-size: 12px; font-weight: 700; fill: rgb(var(--color-muted)); }
 .wr-hit { cursor: pointer; outline: none; }
 .wr-hit:focus-visible circle { stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
