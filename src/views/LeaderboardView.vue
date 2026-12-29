@@ -11,6 +11,11 @@
 
     <div v-if="loading" class="state-center"><div class="m-spinner"></div></div>
 
+    <div v-else-if="loadError" class="state-center" role="alert">
+      <p class="text-muted">{{ t('common.loadError') }}</p>
+      <button type="button" class="btn btn-primary mt-2" @click="load">{{ t('common.retry') }}</button>
+    </div>
+
     <p v-else-if="!rows.length" class="text-muted text-sm py-6 text-center">{{ t('leaderboard.empty') }}</p>
 
     <template v-else>
@@ -69,6 +74,7 @@ const PERIODS = ['week', 'month', 'all']
 const period = ref('week')
 const rows = ref([])
 const loading = ref(true)
+const loadError = ref(false)
 const podium = computed(() => {
   const r = rows.value
   if (r.length < 3) return []
@@ -82,8 +88,11 @@ function initials(name) {
 
 async function load() {
   loading.value = true
+  loadError.value = false
   try {
     rows.value = await sessions.fetchLeaderboard(period.value)
+  } catch {
+    loadError.value = true
   } finally {
     loading.value = false
   }
@@ -156,7 +165,7 @@ watch(period, load, { immediate: true })
 }
 
 .you-badge {
-  @apply text-[0.65rem] font-bold uppercase tracking-wide bg-ocean text-on-primary rounded-full px-1.5 py-0.5;
+  @apply text-xs font-bold uppercase tracking-wide bg-ocean text-on-primary rounded-full px-1.5 py-0.5;
 }
 
 .leaderboard-meta {

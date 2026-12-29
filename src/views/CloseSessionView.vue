@@ -123,7 +123,7 @@ const groups = ref([])
 const metaLine = computed(() => {
   const c = session.value?.location?.coords
   const d = session.value?.date ? new Date(session.value.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
-  return [c?.lat && c?.lng ? `${Number(c.lat).toFixed(2)}°N · ${Number(c.lng).toFixed(2)}°E` : '', d].filter(Boolean).join(' · ')
+  return [d].filter(Boolean).join(' · ')
 })
 const totalKg = computed(() => totalKgLabel(session.value?.catches))
 const hours = computed(() => elapsedLabel(session.value))

@@ -135,7 +135,7 @@
   .audio-wave { @apply flex items-center gap-[2px] h-7 cursor-pointer; touch-action: none; }
   .audio-wave span { @apply w-[2px] rounded-full bg-ocean-text/50; }
   .audio-wave span.played { @apply bg-ocean-text; }
-  .audio-time { @apply font-mono text-[0.7rem] text-muted; grid-column: 1; }
+  .audio-time { @apply font-mono text-xs text-muted; grid-column: 1; }
   .audio-tools { @apply flex items-center gap-1 justify-end; grid-column: 2; }
-  .audio-chip { @apply flex items-center justify-center min-w-[28px] h-6 px-1.5 rounded-full bg-black/10 text-ocean-text border-none text-[0.7rem] font-mono cursor-pointer disabled:opacity-50; }
+  .audio-chip { @apply flex items-center justify-center min-w-[28px] h-6 px-1.5 rounded-full bg-black/10 text-ocean-text border-none text-xs font-mono cursor-pointer disabled:opacity-50; }
 </style>

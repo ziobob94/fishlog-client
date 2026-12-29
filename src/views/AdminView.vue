@@ -32,7 +32,7 @@
             <tr v-for="u in users" :key="u._id">
               <td>
                 <div class="user-cell">
-                  <img v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
+                  <img alt="" v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
                   <span>{{ u.displayName }}</span>
                 </div>
               </td>

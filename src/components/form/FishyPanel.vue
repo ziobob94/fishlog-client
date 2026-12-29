@@ -350,7 +350,7 @@ async function useExample(ex) { typing.value = true; typed.value = ex; await nex
 .card-l { font-size: 12px; color: var(--text-muted); }
 .card-x { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 .hint { margin: 0; text-align: center; font-size: 12px; color: var(--text-muted); }
-.badge { align-self: flex-start; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; border: 1px solid rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
+.badge { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; border: 1px solid rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
 .notice.dashed { border-style: dashed; border-color: var(--border); }
 .heard { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .chip.pos { border-color: rgb(var(--color-ocean)); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; gap: 6px; }

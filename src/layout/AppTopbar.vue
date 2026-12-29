@@ -235,7 +235,7 @@ const statusTitle = computed(() => {
 }
 .topbar-avatar img { @apply w-full h-full object-cover; }
 .notif-dot {
-  @apply absolute -top-1 -right-1 bg-danger text-white text-[0.65rem] font-bold rounded-full px-1.5 py-0.5 leading-none;
+  @apply absolute -top-1 -right-1 bg-danger text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none;
 }
 .notif-panel {
   @apply fixed right-3 max-h-96 overflow-y-auto z-[110] p-0;

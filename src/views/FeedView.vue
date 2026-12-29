@@ -417,7 +417,7 @@ import PageHeader from '../components/PageHeader.vue'
   }
   .ph-icon.active { @apply text-ocean-text border-ocean; }
   .ph-count {
-    @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-[0.65rem] font-bold inline-flex items-center justify-center;
+    @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-xs font-bold inline-flex items-center justify-center;
   }
 
   .section-separator {

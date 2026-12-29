@@ -105,7 +105,7 @@ const startLabel = computed(() => fmtClock(sessionStart(props.session)))
 const subline = computed(() => {
   const c = props.session.location?.coords
   const tech = props.session.technique ? props.session.technique.charAt(0).toUpperCase() + props.session.technique.slice(1) : ''
-  return [c?.lat && c?.lng ? `${Number(c.lat).toFixed(2)}°N · ${Number(c.lng).toFixed(2)}°E` : '', tech].filter(Boolean).join(' · ')
+  return [tech].filter(Boolean).join(' · ')
 })
 
 function measures(c) {
