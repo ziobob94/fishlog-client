@@ -84,13 +84,13 @@ async function endDrag() {
 <style scoped>
 .fm { display: grid; gap: 10px; }
 .fm-title { font-family: var(--font-display); font-size: 1.25rem; margin: 4px 0 0; }
-.fm-hint { margin: 0; font-size: .88rem; color: rgb(var(--color-muted)); }
+.fm-hint { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .fm-row { height: 56px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid rgb(var(--color-border-light)); }
 .fm-row.is-drag { background: rgb(var(--color-surface-2)); border-radius: 12px; }
 .fm-locked { color: rgb(var(--color-muted)); gap: 8px; }
-.fm-lock-tx { font-size: .75rem; }
+.fm-lock-tx { font-size: 0.9rem; }
 .fm-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: rgb(var(--color-foam)); }
 .fm-locked .fm-name { flex: 0 1 auto; color: inherit; }
 .fm-handle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; color: rgb(var(--color-muted)); cursor: grab; touch-action: none; }

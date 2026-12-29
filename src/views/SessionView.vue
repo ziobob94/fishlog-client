@@ -378,34 +378,34 @@ async function doDelete() {
 .hero-back { left: 14px; }
 .hero-edit { right: 14px; }
 .hero-share { right: 66px; }
-.hero-count { position: absolute; left: 14px; bottom: 14px; font-size: 12px; padding: 5px 10px; border-radius: 12px; background: rgb(var(--color-ink) / .75); color: var(--foam); }
+.hero-count { position: absolute; left: 14px; bottom: 14px; font-size: 15px; padding: 5px 10px; border-radius: 12px; background: rgb(var(--color-ink) / .75); color: var(--foam); }
 .hero-ticks { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 10px; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(241,245,249,.85) 0 2px, transparent 2px 10px); }
 .hero-major { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 18px; pointer-events: none; background: repeating-linear-gradient(90deg, rgb(var(--color-sand-text)) 0 2px, transparent 2px 50px); }
 
 .d-body { position: relative; padding: 16px 16px 8.5rem; display: flex; flex-direction: column; gap: 14px; }
 .d-stamp { position: absolute; right: 18px; bottom: 36px; z-index: 2; background: rgb(var(--color-ink) / .55); }
 .d-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.d-date { font-size: 13px; color: var(--text-muted); }
+.d-date { font-size: 15px; color: var(--text-muted); }
 .stars { color: rgb(var(--color-sand-text)); letter-spacing: 2px; }
 .d-title { font-size: 30px; line-height: 1.1; margin: 0; color: var(--foam); }
 .d-place { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--text-muted); margin: 0; }
-.coords-pill { align-self: flex-start; border: 1px solid rgb(var(--color-ocean-text) / .4); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: rgb(var(--color-ocean-text)); margin: 0; }
+.coords-pill { align-self: flex-start; border: 1px solid rgb(var(--color-ocean-text) / .4); border-radius: 999px; padding: 4px 12px; font-size: 15px; color: rgb(var(--color-ocean-text)); margin: 0; }
 
 .d-stats { display: grid; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
 .d-stats > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .d-stats > div + div { border-left: 1px solid var(--border); }
-.st-lab { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.st-lab { font-size: 15px; color: var(--text-muted); font-weight: 600; }
 .st-val { font-size: 34px; line-height: 1; letter-spacing: -.04em; color: var(--foam); }
 .st-val.amber { color: rgb(var(--color-sand-text)); }
-.st-val small { font-size: 13px; letter-spacing: 0; color: var(--text-muted); font-weight: 500; }
+.st-val small { font-size: 15px; letter-spacing: 0; color: var(--text-muted); font-weight: 500; }
 
 .d-sec { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 .cond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cond { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.c-lab { font-size: 13px; color: var(--text-muted); }
+.c-lab { font-size: 15px; color: var(--text-muted); }
 .c-val { font-size: 16px; font-weight: 700; color: var(--foam); overflow-wrap: anywhere; }
 
-.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px; padding: 4px 6px 4px 14px; margin-bottom: 12px; color: var(--foam); font-weight: 600; font-size: 14px; }
+.undo-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px; padding: 4px 6px 4px 14px; margin-bottom: 12px; color: var(--foam); font-weight: 600; font-size: 15px; }
 .undo-btn { background: none; border: 0; color: rgb(var(--color-ocean-text)); font-weight: 800; cursor: pointer; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; }
 .undo-btn:focus-visible, .catch-head:focus-visible, .add-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .catch-head { text-decoration: none; box-sizing: border-box; }
@@ -418,16 +418,16 @@ async function doDelete() {
 .catch-list { display: flex; flex-direction: column; gap: 10px; }
 .catch { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
 .catch-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: none; border: 0; color: var(--foam); text-align: left; cursor: pointer; min-height: 64px; }
-.time-chip { flex: none; background: rgba(14, 165, 233, .16); color: rgb(var(--color-ocean-text)); border-radius: 10px; padding: 8px 8px; font-size: 13px; }
+.time-chip { flex: none; background: rgba(14, 165, 233, .16); color: rgb(var(--color-ocean-text)); border-radius: 10px; padding: 8px 8px; font-size: 15px; }
 .catch-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .catch-name { font-size: 16px; font-weight: 700; }
-.catch-time { font-size: 12px; color: rgb(var(--color-ocean-text)); }
-.catch-sum { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.catch-time { font-size: 15px; color: rgb(var(--color-ocean-text)); }
+.catch-sum { font-size: 15px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chev { color: var(--text-muted); flex: none; transition: transform var(--motion-fast); }
 .catch.open .chev, .chev.flip { transform: rotate(180deg); }
 .catch-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .catch-body > * { width: 100%; }
-.species-link { color: rgb(var(--color-ocean-text)); font-weight: 700; text-decoration: none; font-size: 14px; }
+.species-link { color: rgb(var(--color-ocean-text)); font-weight: 700; text-decoration: none; font-size: 15px; }
 .info-grid.sm { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 
 .d-map { border-radius: 24px 24px 24px 8px; overflow: hidden; }

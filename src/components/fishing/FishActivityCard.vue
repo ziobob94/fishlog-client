@@ -93,22 +93,22 @@ watch(online, on => { if (on) refresh() })
 .fa { display: grid; gap: 8px; margin: 0; padding: 12px 16px 14px; border-radius: 24px 24px 24px 8px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border)); }
 .fa.fa-embedded { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid rgb(var(--color-border)); border-radius: 0; background: none; }
 .fa-head { display: grid; gap: 2px; }
-.fa-note { margin: 0; font-size: .8rem; color: rgb(var(--color-muted)); }
+.fa-note { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fa-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
 .fa-main { display: grid; gap: 10px; width: 100%; min-height: 44px; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 14px; cursor: pointer; }
 .fa-main:focus-visible, .fa-retry:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 4px; }
 .fa-level { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .fa-word { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
 .fa-advice { font-size: 1rem; line-height: 1.4; font-weight: 600; color: rgb(var(--color-foam)); }
-.fa-next { display: flex; align-items: flex-start; gap: 6px; margin-top: 2px; font-size: .88rem; line-height: 1.35; color: rgb(var(--color-muted)); font-variant-numeric: tabular-nums; }
+.fa-next { display: flex; align-items: flex-start; gap: 6px; margin-top: 2px; font-size: 0.9rem; line-height: 1.35; color: rgb(var(--color-muted)); font-variant-numeric: tabular-nums; }
 .fa-next svg { flex: none; margin-top: 2px; }
 .fa-next-k { font-weight: 700; }
-.fa-stale { display: flex; align-items: center; gap: 6px; margin: 0; font-size: .8rem; color: rgb(var(--color-muted)); }
+.fa-stale { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fa-sk { display: grid; gap: 10px; }
 .fa-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 .fa-missing { display: grid; gap: 6px; justify-items: start; }
 .fa-missing-t { margin: 0; font-weight: 800; }
-.fa-missing-p { margin: 0; font-size: .88rem; color: rgb(var(--color-muted)); }
+.fa-missing-p { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fa-retry { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid rgb(var(--color-border-light)); border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
 .fa-retry:disabled { opacity: .45; cursor: not-allowed; }
 </style>

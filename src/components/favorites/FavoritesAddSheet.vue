@@ -60,12 +60,12 @@ async function saveCurrent() {
 <style scoped>
 .fa { display: grid; gap: 12px; }
 .fa-title { font-family: var(--font-display); font-size: 1.25rem; margin: 4px 0 0; }
-.fa-label { font-size: .85rem; font-weight: 700; color: rgb(var(--color-muted)); }
+.fa-label { font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-muted)); }
 .fa-row { display: flex; align-items: center; gap: 8px; }
 .fa-name, .fa-here { flex: 1; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 14px; border: 1px solid rgb(var(--color-border)); background: rgb(var(--color-surface-2)); color: rgb(var(--color-foam)); font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
 .fa-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fa-here:disabled { opacity: .5; cursor: not-allowed; }
 .fa-name:focus-visible, .fa-here:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.fa-hint { margin: 0; font-size: .85rem; color: rgb(var(--color-muted)); }
+.fa-hint { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .fa-limit { margin: 0; font-weight: 700; font-size: .9rem; color: rgb(var(--color-sand-text)); }
 </style>

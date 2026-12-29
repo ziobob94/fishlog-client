@@ -66,6 +66,6 @@ button.opt { width: 100%; text-align: left; cursor: pointer; font: inherit; }
 .ic.slate { background: rgba(148, 163, 184, .18); color: var(--foam); }
 .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .tx strong { font-size: 16px; font-weight: 700; }
-.tx small { font-size: 13px; color: var(--text-muted); }
+.tx small { font-size: 15px; color: var(--text-muted); }
 .go { color: var(--text-muted); flex: none; }
 </style>

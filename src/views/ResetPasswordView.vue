@@ -63,7 +63,7 @@ async function handleSubmit() {
 .auth-page  { @apply flex items-center justify-center min-h-[80vh]; }
 .auth-card  { @apply max-w-sm w-full p-8; }
 .auth-logo  { @apply text-2xl font-extrabold mb-1; }
-.error-msg  { @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2 mb-3; }
+.error-msg  { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-sm px-3 py-2 mb-3; }
 .success-msg { @apply bg-success/10 border border-success rounded-sm text-success text-sm px-3 py-2; }
 .auth-switch { @apply text-muted text-sm text-center mt-5; }
 </style>

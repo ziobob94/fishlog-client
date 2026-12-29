@@ -38,8 +38,8 @@ const aria = computed(() => t('fishAct.chartAria', { windows: windowsText(props.
 <style scoped>
 .fh { margin: 0; }
 .fh-svg { width: 100%; height: auto; display: block; }
-.fh-t { font-family: var(--font-mono); font-size: 12px; fill: rgb(var(--color-muted)); }
-.fh-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .75rem; color: rgb(var(--color-muted)); margin-top: 6px; }
+.fh-t { font-family: var(--font-mono); font-size: 15px; fill: rgb(var(--color-muted)); }
+.fh-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; color: rgb(var(--color-muted)); margin-top: 6px; }
 .fh-leg span { display: inline-flex; align-items: center; gap: 6px; }
 .k { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
 .k-bar { background: rgb(var(--color-ocean-text)); opacity: .6; }

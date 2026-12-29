@@ -95,7 +95,7 @@ function save() { submit(false) }
 }
 .category-check input { width: auto; }
 
-.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
+.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 
 .dialog-actions { @apply flex justify-end gap-2 mt-4; }
 </style>

@@ -297,11 +297,11 @@ h3 > svg {
 }
 
 .legal-card-danger h3 > svg {
-  @apply text-danger;
+  @apply text-danger-text;
 }
 
 .legal-protected-banner {
-  @apply bg-danger/10 border border-danger text-danger rounded-sm px-3 py-2.5 text-sm font-semibold mt-2;
+  @apply bg-danger/10 border border-danger text-danger-text rounded-sm px-3 py-2.5 text-sm font-semibold mt-2;
 }
 
 .legal-rule {

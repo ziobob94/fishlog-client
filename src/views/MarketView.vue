@@ -318,7 +318,7 @@ onMounted(() => {
 .market-title { @apply text-3xl font-bold text-foam; }
 
 .segmented { @apply flex gap-0.5 p-0.5 mb-2 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[36px] rounded-full bg-transparent border-none text-[0.8125rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
+.seg-opt { @apply flex-1 min-h-[36px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 
 .search-row { @apply flex items-center gap-1.5 mb-2; }
@@ -336,7 +336,7 @@ onMounted(() => {
 .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  @apply inline-flex items-center gap-1.5 shrink-0 min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.8125rem] font-semibold cursor-pointer whitespace-nowrap;
+  @apply inline-flex items-center gap-1.5 shrink-0 min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
 }
 .chip-on { @apply bg-ocean border-ocean text-on-primary; }
 .active-filters { @apply flex flex-wrap items-center gap-2 mb-3; }
@@ -365,5 +365,5 @@ onMounted(() => {
 }
 
 .external-admin-hint { @apply text-muted; }
-.external-admin-error { @apply text-danger; }
+.external-admin-error { @apply text-danger-text; }
 </style>

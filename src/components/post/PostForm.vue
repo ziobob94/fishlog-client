@@ -248,7 +248,7 @@ async function submit() {
 .chip-sand { @apply border-sand text-sand-text; background: rgb(var(--color-sand) / 0.15); }
 .sr-only { @apply absolute w-px h-px overflow-hidden; clip: rect(0 0 0 0); }
 .event-fields { @apply flex flex-col gap-2; }
-.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
+.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 textarea, input:not([type=file]):not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--foam); font-size: 16px; padding: .8rem 1rem; outline: none; }
 textarea { min-height: 96px; resize: none; }
 

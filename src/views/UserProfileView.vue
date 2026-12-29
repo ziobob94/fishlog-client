@@ -15,7 +15,7 @@
         <span v-else class="avatar-placeholder">{{ initials }}</span>
         <div>
           <h2>{{ user.displayName || t('session.untitled') }}</h2>
-          <p class="text-muted" style="font-size:.85rem">{{ t('friends.profile.memberSince', { date: memberSince }) }}</p>
+          <p class="text-muted" style="font-size:0.9rem">{{ t('friends.profile.memberSince', { date: memberSince }) }}</p>
         </div>
       </div>
 
@@ -173,7 +173,7 @@ async function onRemove() {
 
 .icon-btn {
   @apply flex items-center justify-center w-11 h-11 rounded-lg text-muted bg-transparent border-none
-         cursor-pointer hover:bg-surface-2 hover:text-danger transition-colors shrink-0;
+         cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
 }
 
 .common-groups { @apply flex flex-wrap gap-2; }

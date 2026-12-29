@@ -29,8 +29,19 @@ export default {
       transitionTimingFunction: { enter: 'var(--ease-enter)', exit: 'var(--ease-exit)', standard: 'var(--ease-standard)', spring: 'var(--ease-spring)' },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
-        sans:    ['Manrope', 'system-ui', 'sans-serif'],
-        mono:    ['JetBrains Mono', 'monospace'],
+        sans:    ['Nunito', 'system-ui', 'sans-serif'],
+        // Versione semplice: niente JetBrains Mono, i numeri sono in Fraunces.
+        mono:    ['Fraunces', 'Georgia', 'serif'],
+      },
+      // Testo mai sotto 15 px (con la scritta normale da 17 px: 0.9rem = 15,3 px)
+      fontSize: {
+        xs:   ['0.9rem', { lineHeight: '1.3' }],
+        sm:   ['0.95rem', { lineHeight: '1.35' }],
+        base: ['1rem', { lineHeight: '1.4' }],
+        lg:   ['1.15rem', { lineHeight: '1.35' }],
+        xl:   ['1.3rem', { lineHeight: '1.3' }],
+        '2xl': ['1.6rem', { lineHeight: '1.2' }],
+        '3xl': ['1.9rem', { lineHeight: '1.15' }],
       },
       borderRadius: {
         sm: '12px',

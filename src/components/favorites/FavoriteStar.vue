@@ -39,6 +39,6 @@ function onClick() {
 .fs-btn.is-on { color: rgb(var(--color-sand)); }
 .fs-btn[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
 .fs-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.fs-msg { font-size: .8rem; font-weight: 600; color: rgb(var(--color-sand-text)); }
+.fs-msg { font-size: 0.9rem; font-weight: 600; color: rgb(var(--color-sand-text)); }
 .fs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

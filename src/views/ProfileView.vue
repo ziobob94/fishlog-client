@@ -85,16 +85,17 @@
         <p class="text-muted text-sm mb-3">{{ t('profile.appearance.hint') }}</p>
         <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.title')">
           <button type="button" role="radio" :aria-checked="theme.mode === 'dark'" class="theme-opt" :class="{ active: theme.mode === 'dark' }" @click="theme.setMode('dark')">
-            <Moon :size="15" /> {{ t('profile.appearance.dark') }}
+            <Moon :size="18" /> {{ t('profile.appearance.dark') }}
           </button>
           <button type="button" role="radio" :aria-checked="theme.mode === 'light'" class="theme-opt" :class="{ active: theme.mode === 'light' }" @click="theme.setMode('light')">
-            <Sun :size="15" /> {{ t('profile.appearance.light') }}
+            <Sun :size="18" /> {{ t('profile.appearance.light') }}
           </button>
         </div>
-        <p class="text-muted text-sm mt-4 mb-2">{{ t('profile.appearance.bigText') }}</p>
-        <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.bigText')">
-          <button type="button" role="radio" :aria-checked="!theme.bigText" class="theme-opt" :class="{ active: !theme.bigText }" @click="theme.setBigText(false)">{{ t('profile.appearance.textNormal') }}</button>
-          <button type="button" role="radio" :aria-checked="theme.bigText" class="theme-opt" :class="{ active: theme.bigText }" @click="theme.setBigText(true)">{{ t('profile.appearance.textBig') }}</button>
+        <p class="text-muted text-sm mt-4 mb-2">{{ t('profile.appearance.textSize') }}</p>
+        <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.textSize')">
+          <button v-for="o in TEXT_OPTIONS" :key="o.value" type="button" role="radio" :aria-checked="theme.textSize === o.value" class="theme-opt" :class="{ active: theme.textSize === o.value }" @click="theme.setTextSize(o.value)">
+            {{ t(o.label) }}
+          </button>
         </div>
         <p class="text-muted text-sm mt-4 mb-2">{{ t('profile.appearance.motion') }}</p>
         <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.motion')">
@@ -286,6 +287,11 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Sun, Moon, Pencil, ChevronRight } from 'lucide-vue-next'
+const TEXT_OPTIONS = [
+  { value: 'normal', label: 'profile.appearance.textNormal' },
+  { value: 'large', label: 'profile.appearance.textLarge' },
+  { value: 'xlarge', label: 'profile.appearance.textXLarge' }
+]
 import { useAuthStore } from '../stores/auth.js'
 import { useFeaturesStore } from '../stores/features.js'
 import { useMarketStore } from '../stores/market.js'
@@ -539,7 +545,7 @@ async function doDeleteAccount() {
 .profile-grid { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 
 .theme-toggle { @apply flex gap-1 p-1 bg-surface-2 border border-border rounded-xl; }
-.theme-opt { @apply flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
+.theme-opt { @apply flex-1 inline-flex items-center justify-center gap-1.5 min-h-[48px] rounded-lg bg-transparent border-none text-sm font-extrabold text-foam cursor-pointer; }
 .theme-opt.active { @apply bg-ocean text-on-primary; }
 
 .identity { @apply flex items-center gap-4 mb-5; }
@@ -553,7 +559,7 @@ async function doDeleteAccount() {
 .more-links { @apply flex flex-col mt-4 rounded-xl border border-border bg-surface overflow-hidden; }
 .more-link { @apply flex items-center justify-between px-4 min-h-[52px] text-foam font-bold no-underline border-b border-border; }
 .more-link:last-child { @apply border-b-0; }
-.logout-btn { @apply w-full min-h-[48px] mt-4 rounded-xl border border-danger text-danger bg-transparent font-bold cursor-pointer; }
+.logout-btn { @apply w-full min-h-[48px] mt-4 rounded-xl border border-danger text-danger-text bg-transparent font-bold cursor-pointer; }
 .avatar { @apply w-[104px] h-[104px] rounded-full object-cover border-2 border-ocean; }
 .avatar-placeholder {
   @apply w-[104px] h-[104px] rounded-full border-2 border-ocean text-ocean-text flex items-center
@@ -565,7 +571,7 @@ async function doDeleteAccount() {
 .credential-block h4 { @apply text-xs font-semibold text-muted uppercase mb-2; letter-spacing: 0.14em; }
 .coming-soon { @apply flex items-center gap-2 text-muted text-sm; }
 
-.error-msg   { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
+.error-msg   { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 .success-msg { @apply bg-success/10 border border-success rounded-sm text-success text-xs px-2.5 py-1.5; }
 
 .notification-row { @apply flex items-center justify-between gap-3; }

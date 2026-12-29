@@ -1,53 +1,58 @@
 <template>
-  <header class="sticky z-[100] flex items-center gap-0 pl-2 pr-4 sm:pl-3 py-2 sm:py-3 border-b border-border"
-    style="top: env(safe-area-inset-top); background: rgb(var(--color-ink) / 0.92); backdrop-filter: blur(12px)">
+  <header class="sticky z-[100] flex items-center gap-0 pl-2 pr-3 sm:pl-3 sm:pr-4 py-2 border-b-2 border-border"
+    style="top: env(safe-area-inset-top); background: rgb(var(--color-ink) / 0.96); backdrop-filter: blur(12px)">
     <button
-      class="flex flex-col justify-center gap-1.5 w-10 h-11 items-center bg-transparent border-none cursor-pointer group"
+      class="tb-btn"
       :aria-label="t('nav.menu')"
       @click="$emit('toggle-sidebar')"
     >
-      <span class="block w-5 h-0.5 bg-foam rounded group-hover:bg-ocean transition-colors duration-base"></span>
-      <span class="block w-5 h-0.5 bg-foam rounded group-hover:bg-ocean transition-colors duration-base"></span>
-      <span class="block w-5 h-0.5 bg-foam rounded group-hover:bg-ocean transition-colors duration-base"></span>
+      <Menu :size="22" aria-hidden="true" />
+      <span>{{ t('nav.menuShort') }}</span>
     </button>
-    <RouterLink to="/" class="inline-flex items-center -ml-1" aria-label="FishLog"><FishLogo :size="30" /></RouterLink>
+    <RouterLink to="/" class="max-sm:hidden inline-flex items-center ml-1" aria-label="FishLog"><FishLogo :size="30" /></RouterLink>
 
-    <div class="ml-auto flex items-center gap-1.5">
+    <div class="ml-auto flex items-center gap-1">
+      <FishyButton />
+
       <RouterLink
         to="/chat"
-        class="relative flex items-center justify-center w-9 h-9 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
-        :title="t('nav.chat')"
+        class="tb-btn relative"
         :aria-label="t('nav.chat')"
       >
-        <MessageCircle :size="16" />
+        <MessageCircle :size="22" aria-hidden="true" />
+        <span>{{ t('nav.chatShort') }}</span>
         <span v-if="chat.unreadCount" class="notif-dot">{{ chat.unreadCount > 99 ? '99+' : chat.unreadCount }}</span>
       </RouterLink>
 
       <RouterLink
         to="/notifications"
-        class="relative flex items-center justify-center w-9 h-9 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
-        :title="t('notifications.title')"
+        class="tb-btn relative"
         :aria-label="t('notifications.title')"
       >
-        <Bell :size="16" />
+        <Bell :size="22" aria-hidden="true" />
+        <span>{{ t('nav.notificationsShort') }}</span>
         <span v-if="notifications.unreadCount" class="notif-dot">{{ notifications.unreadCount }}</span>
       </RouterLink>
 
-      <RouterLink to="/board" class="md:hidden topbar-avatar" :aria-label="t('nav.board')">
-        <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" />
-        <span v-else>{{ userInitials }}</span>
+      <RouterLink to="/board" class="md:hidden tb-btn" :aria-label="t('nav.board')">
+        <span class="topbar-avatar">
+          <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" />
+          <span v-else>{{ userInitials }}</span>
+        </span>
+        <span>{{ t('nav.meShort') }}</span>
       </RouterLink>
 
       <div class="relative max-md:hidden" ref="createWrapper">
         <button
-          class="relative flex items-center justify-center w-9 h-9 rounded-lg text-ink bg-ocean hover:bg-ocean/90 transition-colors border-none cursor-pointer"
-          :title="plusTitle"
+          class="tb-btn tb-plus"
+          :aria-label="plusTitle"
           @click="onPlusClick"
         >
-          <Plus :size="16" />
-          <span v-if="sessions.ongoing && !onOngoingEditPage" class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+          <Plus :size="22" aria-hidden="true" />
+          <span>{{ t('nav.createShort') }}</span>
+          <span v-if="sessions.ongoing && !onOngoingEditPage" class="absolute top-0.5 right-1 flex h-3 w-3">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sand/70"></span>
-            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sand"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-sand"></span>
           </span>
         </button>
 
@@ -85,7 +90,7 @@
     <span
       v-if="!offline.online || offline.pendingCount || offline.hasErrors"
       class="text-xs font-mono px-2 py-1 rounded"
-      :class="offline.hasErrors ? 'bg-danger/10 text-danger' : 'bg-surface-2 text-muted'"
+      :class="offline.hasErrors ? 'bg-danger/10 text-danger-text' : 'bg-surface-2 text-muted'"
       :title="statusTitle"
       style="display:inline-flex;align-items:center;gap:.3rem"
     >
@@ -104,7 +109,8 @@ import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import FishLogo from '../components/FishLogo.vue'
-import { Fish, WifiOff, RefreshCw, AlertTriangle, Hourglass, Plus, Bell, X, Newspaper, ShoppingBag, MessageCircle, Users, UsersRound } from 'lucide-vue-next'
+import FishyButton from '../components/FishyButton.vue'
+import { Menu, Fish, WifiOff, RefreshCw, AlertTriangle, Hourglass, Plus, Bell, X, Newspaper, ShoppingBag, MessageCircle, Users, UsersRound } from 'lucide-vue-next'
 import { useOfflineStore } from '../stores/offline.js'
 import { useSessionStore } from '../stores/sessions.js'
 import { useAuthStore } from '../stores/auth.js'
@@ -229,13 +235,19 @@ const statusTitle = computed(() => {
 </script>
 
 <style scoped>
+/* Ogni icona ha la sua parola sotto; area di tocco almeno 48 px */
+.tb-btn {
+  @apply flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[52px] px-1 rounded-xl bg-transparent border-none cursor-pointer no-underline text-foam font-extrabold;
+  font-size: 15px; line-height: 1;
+}
+.tb-btn:hover { @apply bg-surface-2 text-foam; }
 .topbar-avatar {
-  @apply flex items-center justify-center w-9 h-9 rounded-full border border-ocean text-ocean-text font-bold text-xs overflow-hidden no-underline;
-  background: var(--ocean-glow);
+  @apply flex items-center justify-center w-[26px] h-[26px] rounded-full text-on-primary font-extrabold overflow-hidden no-underline;
+  background: var(--pb); font-size: 15px;
 }
 .topbar-avatar img { @apply w-full h-full object-cover; }
 .notif-dot {
-  @apply absolute -top-1 -right-1 bg-danger text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none;
+  @apply absolute top-0 right-0 bg-danger text-white text-[0.9rem] font-extrabold rounded-full px-1.5 py-0.5 leading-none;
 }
 .notif-panel {
   @apply fixed right-3 max-h-96 overflow-y-auto z-[110] p-0;
@@ -258,7 +270,7 @@ const statusTitle = computed(() => {
 .notif-row.unread .notif-row-link { @apply font-medium; }
 .notif-remove {
   @apply flex items-center justify-center w-11 h-11 mr-2 rounded text-muted bg-transparent border-none
-         cursor-pointer hover:text-danger hover:bg-danger/10 transition-colors shrink-0;
+         cursor-pointer hover:text-danger-text hover:bg-danger/10 transition-colors shrink-0;
 }
 
 .create-menu {

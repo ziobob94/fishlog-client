@@ -52,6 +52,6 @@ async function crea() {
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 12px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
+.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
 .state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
 </style>

@@ -29,7 +29,7 @@
               <img alt="" v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
               <span v-else class="mini-placeholder">{{ initials(m) }}</span>
               <span class="member-name">{{ m.displayName || m.email }}</span>
-              <span v-if="m._id === g.owner?._id" class="badge badge-sand shrink-0" style="font-size:.75rem">{{ t('groups.owner') }}</span>
+              <span v-if="m._id === g.owner?._id" class="badge badge-sand shrink-0" style="font-size:0.9rem">{{ t('groups.owner') }}</span>
             </RouterLink>
             <button
               v-if="canRemove(g, m)"
@@ -238,7 +238,7 @@ async function removeMember(g, m) {
 
 .group-actions { @apply flex gap-2 border-t border-border pt-3; }
 
-.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
+.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 
 .dialog-overlay { @apply fixed inset-0 z-[1000] bg-black/60 flex items-center justify-center; }
 .dialog         { @apply max-w-sm w-[90%]; }

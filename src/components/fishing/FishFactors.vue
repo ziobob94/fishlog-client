@@ -22,7 +22,7 @@ const items = computed(() => visibleFactors(props.factors).map(f => ({ ...f, det
 
 <style scoped>
 .ff { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0; padding: 0; }
-.ff-item { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: rgb(var(--color-foam)); }
+.ff-item { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; color: rgb(var(--color-foam)); }
 .ff-arrow { font-weight: 800; }
 .ff-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ff-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: rgb(var(--color-muted)); }

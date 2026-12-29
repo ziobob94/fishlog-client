@@ -71,11 +71,11 @@ const label = computed(() => {
 .fc-main { display: flex; align-items: center; gap: 8px; }
 .fc-temp { font-size: 1.6rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
 .fc :deep(.wx-wind-tx) { display: none; }
-.fc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; font-size: .8rem; color: rgb(var(--color-muted)); min-height: 20px; }
+.fc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); min-height: 20px; }
 .fc-wind, .fc-wave { display: inline-flex; align-items: center; gap: 3px; }
-.fc-wind small, .fc-wave small { font-size: .75rem; }
+.fc-wind small, .fc-wave small { font-size: 0.9rem; }
 .fc-arrow :deep(svg) { width: 16px; height: 16px; }
-.fc-fish { margin-top: auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; color: rgb(var(--color-foam)); }
+.fc-fish { margin-top: auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-foam)); }
 .fc-fish-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fc-none { font-weight: 600; }
 .fc-add { align-items: center; justify-content: center; border: 2px dashed rgb(var(--color-border-light)); background: none; color: rgb(var(--color-ocean-text)); font-weight: 800; gap: 6px; }

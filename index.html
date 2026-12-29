@@ -10,21 +10,25 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-v2.png" />
   <link rel="manifest" href="/manifest.webmanifest?v=2" />
-  <meta name="theme-color" content="#111c2c" />
+  <meta name="theme-color" content="#fff8ef" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FishLog" />
   <meta property="og:title" content="FishLog" />
   <meta property="og:image" content="/og-banner.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..900,100&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/assets/main.css" />
   <script>
     (function () {
       try {
         var stored = localStorage.getItem('fishlog_theme');
-        var mode = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var mode = stored || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', mode);
+        var t = document.querySelector('meta[name="theme-color"]');
+        if (t) t.setAttribute('content', mode === 'dark' ? '#1d1612' : '#fff8ef');
+        var ts = localStorage.getItem('fishlog_text_size');
+        if (ts === 'large' || ts === 'xlarge') document.documentElement.setAttribute('data-text', ts);
       } catch (e) {}
     })();
   </script>

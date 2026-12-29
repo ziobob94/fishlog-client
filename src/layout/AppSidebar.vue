@@ -25,6 +25,12 @@
         <span class="w-5 text-center flex justify-center"><Home :size="16" /></span> {{ t('nav.home') }}
       </RouterLink>
 
+      <!-- Provvisorio: il vecchio foglio «Crea» (racconto, storia, evento, annuncio, chat, gruppi) resta raggiungibile da qui
+           finché non ha il suo posto in Amici e Mercatino. -->
+      <button type="button" class="nav-item w-full text-left bg-transparent border-none cursor-pointer" @click="openCreate">
+        <span class="w-5 text-center flex justify-center"><Plus :size="16" /></span> {{ t('nav.createMenu') }}
+      </button>
+
       <div class="nav-section-label">{{ t('nav.sections.fishing') }}</div>
       <RouterLink to="/sessions" class="nav-item" @click="$emit('close')">
         <span class="w-5 text-center flex justify-center"><Fish :size="16" /></span> {{ t('nav.sessions') }}
@@ -65,7 +71,6 @@
         <span class="w-5 text-center flex justify-center"><MessageCircle :size="16" /></span> {{ t('nav.chat') }}
         <span v-if="chat.unreadCount" class="nav-badge">{{ chat.unreadCount }}</span>
       </RouterLink>
-
 
       <RouterLink to="/market" class="nav-item mt-1" @click="$emit('close')">
         <span class="w-5 text-center flex justify-center"><ShoppingBag :size="16" /></span> {{ t('nav.market') }}
@@ -119,7 +124,7 @@
           >{{ initials }}</span>
           <div class="flex flex-col gap-0.5 min-w-0">
             <span class="text-sm font-semibold truncate text-foam">{{ auth.user?.displayName }}</span>
-            <span class="badge badge-ocean" style="font-size:.75rem; align-self:flex-start">{{ auth.user?.role }}</span>
+            <span class="badge badge-ocean" style="font-size:0.9rem; align-self:flex-start">{{ auth.user?.role }}</span>
           </div>
         </RouterLink>
         <button class="btn btn-ghost btn-sm w-full" @click="logout">{{ t('nav.logout') }}</button>
@@ -146,13 +151,14 @@ import { toInitials } from '../utils/initials.js'
   import { usePostStore } from '../stores/posts.js'
   import { useChatStore } from '../stores/chat.js'
   import { useFriendStore } from '../stores/friends.js'
+  import { useCreateSheet } from '../composables/useCreateSheet.js'
 
   const { t } = useI18n()
   defineProps({
     open: { type: Boolean, default: false },
     locked: { type: Boolean, default: false }
   })
-  defineEmits(['close', 'toggle-lock'])
+  const emit = defineEmits(['close', 'toggle-lock'])
 
   const auth = useAuthStore()
   const router = useRouter()
@@ -169,6 +175,9 @@ import { toInitials } from '../utils/initials.js'
   }
 
   onMounted(() => { if (auth.isLoggedIn) sessions.fetchOngoing() })
+
+  const createSheet = useCreateSheet()
+  function openCreate() { emit('close'); createSheet.show() }
 
   const newSessionTarget = computed(() =>
     sessions.ongoing
@@ -190,12 +199,13 @@ return toInitials(name)
 
 <style scoped>
   .nav-item {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-sm text-sm font-semibold text-muted transition-all duration-base hover:bg-surface-2 hover:text-foam;
+    @apply flex items-center gap-2.5 px-3 py-2 min-h-[48px] rounded-xl text-foam font-extrabold transition-all duration-base hover:bg-surface-2 hover:text-foam;
+    font-size: 1.02rem;
   }
 
   .nav-item.router-link-active {
-    @apply text-ocean-text;
-    background: var(--ocean-glow);
+    @apply text-foam;
+    background: var(--hi);
   }
 
   .nav-accent {
@@ -208,11 +218,11 @@ return toInitials(name)
   }
 
   .nav-badge {
-    @apply ml-auto bg-danger text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none;
+    @apply ml-auto bg-danger text-white text-[0.9rem] font-bold rounded-full px-1.5 py-0.5 leading-none;
   }
 
   .nav-section-label {
-    @apply px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wide text-muted;
+    @apply px-3 pt-4 pb-1 text-[0.9rem] font-extrabold text-muted;
   }
 
   .nav-section-label:first-child {
@@ -220,7 +230,7 @@ return toInitials(name)
   }
 
   .nav-subitem {
-    @apply pl-8 text-[0.85rem] font-medium;
+    @apply pl-8 text-[0.9rem] font-medium;
   }
 
   .nav-item-disabled {
@@ -232,6 +242,6 @@ return toInitials(name)
   }
 
   .nav-soon-badge {
-    @apply ml-auto text-xs px-1.5 py-0.5 leading-none;
+    @apply ml-auto text-[0.9rem] px-1.5 py-0.5 leading-none;
   }
 </style>

@@ -36,7 +36,7 @@
                   <span>{{ u.displayName }}</span>
                 </div>
               </td>
-              <td class="text-muted text-mono" style="font-size:.8rem">{{ u.email }}</td>
+              <td class="text-muted text-mono" style="font-size:0.9rem">{{ u.email }}</td>
               <td>
                 <select
                   :value="u.role"
@@ -49,7 +49,7 @@
                   <option value="admin">admin</option>
                 </select>
               </td>
-              <td class="text-muted text-mono" style="font-size:.78rem">{{ fmtDate(u.createdAt) }}</td>
+              <td class="text-muted text-mono" style="font-size:0.9rem">{{ fmtDate(u.createdAt) }}</td>
               <td>
                 <button
                   class="btn btn-danger btn-sm"
@@ -64,7 +64,7 @@
 
       <div class="pagination mt-2">
         <button class="btn btn-ghost btn-sm" :disabled="pagination.page.value <= 1" @click="pagination.goTo(pagination.page.value - 1)">{{ t('common.prevPage') }}</button>
-        <span class="text-muted text-mono" style="font-size:.85rem">{{ pagination.page.value }} / {{ pagination.pages.value }}</span>
+        <span class="text-muted text-mono" style="font-size:0.9rem">{{ pagination.page.value }} / {{ pagination.pages.value }}</span>
         <button class="btn btn-ghost btn-sm" :disabled="pagination.page.value >= pagination.pages.value" @click="pagination.goTo(pagination.page.value + 1)">{{ t('common.nextPage') }}</button>
       </div>
     </div>
@@ -72,7 +72,7 @@
     <!-- SESSIONI -->
     <div v-if="tab === 'sessions'">
       <div class="toolbar">
-        <label style="flex-direction:row;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-size:.85rem">
+        <label style="flex-direction:row;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-size:0.9rem">
           <input type="checkbox" v-model="showHidden" @change="fetchSessions" />
           {{ t('admin.sessions.showHiddenOnly') }}
         </label>
@@ -87,12 +87,12 @@
           <tbody>
             <tr v-for="s in adminSessions" :key="s._id" :class="{ 'row-hidden': s.hidden }">
               <td>{{ s.title || s.location?.name }}</td>
-              <td class="text-muted" style="font-size:.82rem">{{ s.userId?.displayName || s.userId?.email }}</td>
-              <td class="text-mono text-muted" style="font-size:.78rem">{{ fmtDate(s.date) }}</td>
+              <td class="text-muted" style="font-size:0.9rem">{{ s.userId?.displayName || s.userId?.email }}</td>
+              <td class="text-mono text-muted" style="font-size:0.9rem">{{ fmtDate(s.date) }}</td>
               <td><span class="badge badge-ocean">{{ s.visibility }}</span></td>
               <td>
                 <span v-if="s.hidden" class="badge badge-sand">{{ t('admin.sessions.hiddenBadge') }}</span>
-                <span v-else class="text-muted" style="font-size:.8rem">{{ t('common.none') }}</span>
+                <span v-else class="text-muted" style="font-size:0.9rem">{{ t('common.none') }}</span>
               </td>
               <td>
                 <button class="btn btn-ghost btn-sm" @click="toggleHide(s)">
@@ -121,15 +121,15 @@
           <tbody>
             <tr v-for="u in pendingShops" :key="u._id">
               <td>{{ u.shop.name || t('common.none') }}</td>
-              <td class="text-muted" style="font-size:.82rem">{{ u.displayName || u.email }}</td>
-              <td class="text-muted" style="font-size:.82rem;max-width:280px">
+              <td class="text-muted" style="font-size:0.9rem">{{ u.displayName || u.email }}</td>
+              <td class="text-muted" style="font-size:0.9rem;max-width:280px">
                 <div>{{ u.shop.description }}</div>
                 <div v-if="u.shop.legalName">{{ u.shop.sellerType }} · {{ u.shop.legalName }}<template v-if="u.shop.vatNumber"> · P.IVA {{ u.shop.vatNumber }}</template></div>
                 <div v-if="u.shop.city || u.shop.phone">{{ [u.shop.city, u.shop.phone].filter(Boolean).join(' · ') }}</div>
                 <button v-if="u.shop.document?.filename" type="button" class="btn btn-ghost btn-sm mt-1" @click="openShopDocument(u)">{{ t('admin.shops.document') }}</button>
                 <span v-else>{{ t('admin.shops.noDocument') }}</span>
               </td>
-              <td class="text-mono text-muted" style="font-size:.78rem">{{ fmtDate(u.shop.verificationRequestedAt) }}</td>
+              <td class="text-mono text-muted" style="font-size:0.9rem">{{ fmtDate(u.shop.verificationRequestedAt) }}</td>
               <td>
                 <div class="flex gap-1.5">
                   <button class="btn btn-primary btn-sm" @click="approveShop(u)">{{ t('admin.shops.approve') }}</button>
@@ -266,10 +266,10 @@
           <tbody>
             <tr v-for="r in regulations" :key="r._id">
               <td><span class="badge" :class="r.scope === 'species' ? 'badge-ocean' : 'badge-sand'">{{ t(`admin.regulations.scope.${r.scope}`) }}</span></td>
-              <td class="text-muted" style="font-size:.82rem">{{ r.scope === 'species' ? r.speciesName : '—' }}</td>
-              <td class="text-muted" style="font-size:.82rem">{{ r.region }}</td>
-              <td style="font-size:.85rem">{{ r.title }}</td>
-              <td class="text-muted" style="font-size:.8rem;max-width:200px">
+              <td class="text-muted" style="font-size:0.9rem">{{ r.scope === 'species' ? r.speciesName : '—' }}</td>
+              <td class="text-muted" style="font-size:0.9rem">{{ r.region }}</td>
+              <td style="font-size:0.9rem">{{ r.title }}</td>
+              <td class="text-muted" style="font-size:0.9rem;max-width:200px">
                 <a v-if="r.sourceUrl" :href="r.sourceUrl" target="_blank" rel="noopener">{{ r.sourceTitle }}</a>
                 <span v-else>{{ r.sourceTitle }}</span>
               </td>

@@ -125,7 +125,7 @@ async function save() {
 .avatar { width: 84px; height: 84px; border-radius: 50%; flex: none; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .photo-btn { width: auto; padding: 0 16px; }
-.counter { text-align: right; margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.counter { text-align: right; margin: 6px 0 0; font-size: 15px; color: var(--text-muted); }
 .link-btn { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 15px; min-height: 36px; }
 .fl-bar { align-items: stretch; }
 </style>

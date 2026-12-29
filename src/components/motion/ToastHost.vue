@@ -46,7 +46,7 @@ const ToastItem = {
 .toast-zone-top { top: calc(env(safe-area-inset-top) + 12px); }
 .toast-zone-bottom { bottom: calc(env(safe-area-inset-bottom) + 84px); }  /* sopra la barra in basso */
 .toast-stack { position: relative; display: flex; flex-direction: column; gap: 8px; }
-.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 8px 8px 14px; border-radius: 16px; font-size: 14px; font-weight: 700;
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 8px 8px 14px; border-radius: 16px; font-size: 15px; font-weight: 700;
   background: rgb(var(--color-surface-2)); border: 1px solid rgb(var(--color-border-light)); color: rgb(var(--color-foam)); }
 .toast-success { border-color: rgb(var(--color-success-text)); } .toast-success .toast-ic { color: rgb(var(--color-success-text)); }
 .toast-error   { border-color: rgb(var(--color-danger)); }       .toast-error .toast-ic   { color: rgb(var(--color-danger-text)); }
@@ -54,6 +54,6 @@ const ToastItem = {
 .toast-info    .toast-ic { color: rgb(var(--color-ocean-text)); }
 .toast-ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .toast-msg { flex: 1; min-width: 0; }
-.toast-act, .toast-x { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 14px; }
+.toast-act, .toast-x { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 15px; }
 .toast-x { color: rgb(var(--color-muted)); font-size: 22px; }
 </style>

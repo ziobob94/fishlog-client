@@ -143,8 +143,8 @@ async function submitReport() {
 .search-input { padding-left: 46px; }
 .chip-title { margin: 0 0 10px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.no-results { align-items: center; color: var(--text-muted); display: flex; font-size: .82rem; gap: .5rem; justify-content: space-between; }
-.btn-link { background: none; border: none; color: var(--ocean); cursor: pointer; font-size: .8rem; text-decoration: underline; }
+.no-results { align-items: center; color: var(--text-muted); display: flex; font-size: 0.9rem; gap: .5rem; justify-content: space-between; }
+.btn-link { background: none; border: none; color: var(--ocean); cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
 .report-box { display: flex; flex-wrap: wrap; gap: .5rem; }
-.report-sent { color: var(--success); font-size: .8rem; }
+.report-sent { color: var(--success); font-size: 0.9rem; }
 </style>

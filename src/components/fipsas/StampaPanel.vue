@@ -93,9 +93,9 @@ async function copia() { try { await navigator.clipboard.writeText(link.value); 
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 12px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
+.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
 .chk { display: flex; gap: 10px; align-items: center; min-height: 44px; } .chk input { width: 22px; height: 22px; }
 .qr-box { display: flex; gap: 14px; align-items: center; } .qr { width: 132px; height: 132px; flex: none; border-radius: 12px; overflow: hidden; background: #fff; } .qr :deep(svg) { width: 100%; height: 100%; display: block; }
 .a4-wrap { margin: 0; } .a4 { width: 100%; aspect-ratio: 210 / 297; border: 1px solid rgb(var(--color-border)); border-radius: 8px; background: #fff; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
 </style>

@@ -321,7 +321,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
 
 <style scoped>
   .error-banner {
-    @apply bg-danger/10 border border-danger rounded-sm text-danger px-4 py-3 mb-4 inline-flex items-center gap-2;
+    @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4 inline-flex items-center gap-2;
   }
 
   .thread {
@@ -516,7 +516,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .recording-indicator {
-    @apply flex items-center gap-2 text-sm text-danger flex-1;
+    @apply flex items-center gap-2 text-sm text-danger-text flex-1;
   }
 
   .rec-dot {

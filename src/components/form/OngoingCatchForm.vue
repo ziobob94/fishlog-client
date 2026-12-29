@@ -131,15 +131,15 @@ const elapsed = computed(() => elapsedLabel(props.session, now.value))
 .hero-top { position: relative; display: flex; align-items: center; gap: 4px; }
 .back { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--foam); }
 .hero-text { position: relative; padding-left: 8px; display: flex; flex-direction: column; gap: 6px; }
-.eyebrow { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--color-sand-text)); }
+.eyebrow { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--color-sand-text)); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sand); }
 .hero h1 { margin: 0; overflow-wrap: anywhere; font-size: 28px; line-height: 1.1; letter-spacing: -.01em; font-weight: 800; color: var(--foam); }
-.subline { font-size: 12px; color: rgb(var(--color-ocean-text)); }
+.subline { font-size: 15px; color: rgb(var(--color-ocean-text)); }
 .stats { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-left: 8px; }
 .stats > div { display: flex; flex-direction: column; gap: 2px; }
 .num { font-size: 32px; line-height: 1; letter-spacing: -.04em; color: var(--foam); }
 .num.amber { color: rgb(var(--color-sand-text)); }
-.lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.lbl { font-size: 15px; color: var(--text-muted); font-weight: 600; }
 
 .body { padding: 18px 16px 0; display: flex; flex-direction: column; gap: 16px; }
 .actions { display: flex; gap: 10px; margin-top: -6px; }
@@ -148,17 +148,17 @@ const elapsed = computed(() => elapsedLabel(props.session, now.value))
 
 .empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; text-align: center; }
 .empty-title { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--foam); }
-.empty-text { font-size: 14px; color: var(--text-muted); line-height: 1.45; max-width: 26ch; }
+.empty-text { font-size: 15px; color: var(--text-muted); line-height: 1.45; max-width: 26ch; }
 
 .list { display: flex; flex-direction: column; gap: 12px; }
 .list-head { display: flex; align-items: center; gap: 12px; }
 .wave { flex: 1; min-width: 0; width: 100%; color: var(--border); }
-.saved { font-size: 12px; color: rgb(var(--color-success-text)); display: flex; align-items: center; gap: 4px; }
+.saved { font-size: 15px; color: rgb(var(--color-success-text)); display: flex; align-items: center; gap: 4px; }
 .card-row { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; min-height: 64px; text-decoration: none; color: var(--foam); }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .row-name { font-size: 16px; font-weight: 700; }
-.row-size { font-size: 13px; color: rgb(var(--color-sand-text)); }
-.row-time { font-size: 12px; color: var(--text-muted); }
+.row-size { font-size: 15px; color: rgb(var(--color-sand-text)); }
+.row-time { font-size: 15px; color: var(--text-muted); }
 .go { color: rgb(var(--color-ocean-text)); flex: none; }
 
 .bar-row { flex-direction: row; gap: 12px; align-items: stretch; }
@@ -166,6 +166,6 @@ const elapsed = computed(() => elapsedLabel(props.session, now.value))
 .fishy-btn:active { background: var(--surface-2); }
 .fishy-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fishy-title { font-size: 15px; font-weight: 800; }
-.fishy-ex { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.close-btn { flex: none; width: 84px; height: 64px; border-radius: 16px; border: 1px solid var(--border-light); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--foam); font-size: 13px; font-weight: 700; text-decoration: none; }
+.fishy-ex { font-size: 15px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.close-btn { flex: none; width: 84px; height: 64px; border-radius: 16px; border: 1px solid var(--border-light); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--foam); font-size: 15px; font-weight: 700; text-decoration: none; }
 </style>

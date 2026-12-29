@@ -130,7 +130,7 @@ async function handleRegister() {
 }
 .divider::before, .divider::after { content: ''; @apply flex-1 h-px bg-border; }
 .error-msg {
-  @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2 mb-3;
+  @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-sm px-3 py-2 mb-3;
 }
 .terms-check {
   @apply flex items-start gap-2 text-xs text-muted mb-3 cursor-pointer;
