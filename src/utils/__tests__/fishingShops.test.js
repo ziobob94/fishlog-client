@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isFishingShop, distanceKm, formatDistance, directionsUrl, telHref, todayHours, mergeShops } from '../fishingShops.js'
+import { applyFilters, DEFAULT_FILTERS, activeFilterCount, isFishingShop, distanceKm, formatDistance, directionsUrl, telHref, todayHours, mergeShops } from '../fishingShops.js'
 
 describe('fishingShops', () => {
   it('distanza haversine', () => { expect(distanceKm({ lat: 41.9, lng: 12.5 }, { lat: 41.9, lng: 12.5 })).toBe(0); expect(distanceKm({ lat: 0, lng: 0 }, { lat: 0, lng: 1 })).toBeCloseTo(111.19, 1) })
@@ -48,4 +48,19 @@ describe('isFishingShop', () => {
     expect(isFishingShop({ name: 'Da Mario Sport', ...sp })).toBe(true)
     expect(isFishingShop({ name: 'Da Mario', primaryType: 'store' })).toBe(false)
   })
+})
+
+describe('applyFilters', () => {
+  const list = [
+    { id: 'a', km: 3, openNow: true, rating: 4.5, ratings: 10, phone: '1' },
+    { id: 'b', km: 8, openNow: false, rating: 4.9, ratings: 50, phone: '' },
+    { id: 'c', km: 20, openNow: null, rating: null, ratings: 0, phone: '2' },
+    { id: 'd', km: 40, openNow: true, rating: 3.8, ratings: 5, phone: '3' }
+  ]
+  const ids = (f) => applyFilters(list, { ...DEFAULT_FILTERS, ...f }).map(s => s.id)
+  it('raggio', () => { expect(ids({ radius: 5 })).toEqual(['a']); expect(ids({ radius: 10 })).toEqual(['a', 'b']); expect(ids({ radius: 50 })).toEqual(['a', 'b', 'c', 'd']) })
+  it('aperto ora esclude chi non ha l\'orario', () => expect(ids({ radius: 50, openNow: true })).toEqual(['a', 'd']))
+  it('voto minimo e telefono', () => { expect(ids({ radius: 50, minRating: 4 })).toEqual(['a', 'b']); expect(ids({ radius: 50, withPhone: true })).toEqual(['a', 'c', 'd']) })
+  it('ordina per voto', () => expect(ids({ radius: 50, sort: 'rating' })).toEqual(['b', 'a', 'd', 'c']))
+  it('conta i filtri attivi', () => { expect(activeFilterCount(DEFAULT_FILTERS)).toBe(0); expect(activeFilterCount({ ...DEFAULT_FILTERS, openNow: true, sort: 'rating' })).toBe(2) })
 })

@@ -2,7 +2,9 @@
 // Le funzioni pure (distanza, ordinamento, orari, link) sono esportate a parte per poterle testare.
 import { loadGoogle, flagPlacesError, placesStatus, GEO_LANG } from './places.js'
 
-export const SHOP_RADIUS_M = 25000
+export const RADIUS_OPTIONS = [5, 10, 25, 50]   // km; la ricerca Places arriva al massimo a 50 km
+export const DEFAULT_RADIUS_KM = 25
+export const SHOP_RADIUS_M = DEFAULT_RADIUS_KM * 1000
 const QUERIES = ['negozio articoli da pesca', 'esche e attrezzatura per la pesca', 'fishing tackle shop']
 const FIELDS = ['id', 'types', 'primaryType', 'displayName', 'location', 'formattedAddress', 'nationalPhoneNumber', 'regularOpeningHours', 'rating', 'userRatingCount', 'googleMapsURI', 'businessStatus']
 
@@ -64,6 +66,20 @@ export function todayHours(descriptions, date = new Date()) {
   return line.replace(/^[^:]+:\s*/, '')
 }
 
+// Filtri applicati ai risultati GIÀ caricati (nessuna nuova ricerca Places). Chi non ha il dato richiesto (orario, voto, telefono) esce.
+export const DEFAULT_FILTERS = { radius: DEFAULT_RADIUS_KM, openNow: false, minRating: 0, withPhone: false, sort: 'distance' }
+export function applyFilters(shops, f = DEFAULT_FILTERS) {
+  const out = shops.filter(s =>
+    s.km <= f.radius &&
+    (!f.openNow || s.openNow === true) &&
+    (!f.minRating || (s.rating ?? 0) >= f.minRating) &&
+    (!f.withPhone || !!s.phone))
+  return out.sort(f.sort === 'rating'
+    ? (a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.ratings ?? 0) - (a.ratings ?? 0) || a.km - b.km
+    : (a, b) => a.km - b.km)
+}
+export const activeFilterCount = (f) => (f.openNow ? 1 : 0) + (f.minRating ? 1 : 0) + (f.withPhone ? 1 : 0) + (f.sort !== 'distance' ? 1 : 0)
+
 // Unisce i risultati di più ricerche (stesso id = stesso negozio), scarta i chiusi per sempre, calcola la distanza e ordina.
 export function mergeShops(lists, origin, maxKm = SHOP_RADIUS_M / 1000) {
   const byId = new Map()
@@ -85,19 +101,20 @@ function toShop(p) {
 }
 
 // Cerca intorno a {lat,lng}. Lancia se Google non è disponibile (il chiamante mostra placesMessage).
-export async function findFishingShops(origin) {
+export async function findFishingShops(origin, radiusKm = DEFAULT_RADIUS_KM) {
+  const radiusM = Math.min(50000, Math.max(1000, Math.round(radiusKm * 1000)))
   const g = await loadGoogle()
   const { Place } = await g.maps.importLibrary('places')
   const results = await Promise.all(QUERIES.map(async (textQuery) => {
     try {
       const { places } = await Place.searchByText({
         textQuery, fields: FIELDS, language: GEO_LANG, region: 'it', maxResultCount: 20,
-        locationBias: { center: { lat: origin.lat, lng: origin.lng }, radius: SHOP_RADIUS_M }
+        locationBias: { center: { lat: origin.lat, lng: origin.lng }, radius: radiusM }
       })
       return places.map(toShop)
     } catch (e) { flagPlacesError(e); throw e }
   }))
-  const shops = mergeShops(results, origin)
+  const shops = mergeShops(results, origin, radiusKm)
   await Promise.all(shops.map(async (s) => { try { s.openNow = await s._place.isOpen() ?? null } catch { s.openNow = null } }))
   shops.forEach(s => { delete s._place })
   return shops
