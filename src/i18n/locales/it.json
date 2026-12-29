@@ -1304,6 +1304,17 @@
 		"change": "Cambia",
 		"retry": "Riprova",
 		"technical": "Dettagli tecnici",
+		"filters": {
+			"label": "Filtri",
+			"radius": "Distanza massima",
+			"openNow": "Aperto ora",
+			"rating4": "Da 4 stelle",
+			"withPhone": "Con telefono",
+			"sortRating": "Prima i migliori",
+			"count": "Nessun negozio | {n} negozio | {n} negozi",
+			"reset": "Togli i filtri",
+			"none": "Nessun negozio con questi filtri. Prova a toglierne qualcuno o ad allargare la distanza."
+		},
 		"mapError": "La mappa non si carica, ma l'elenco qui sotto è completo.",
 		"err": {
 			"missingKey": "La ricerca non è configurata: manca la chiave di Google Maps.",
