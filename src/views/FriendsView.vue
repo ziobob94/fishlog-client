@@ -186,7 +186,7 @@ async function removeFriend(f) {
 .search-card  { @apply mb-4 relative; }
 .search-wrap { @apply relative; }
 .search-icon { @apply absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none; }
-.search-input { @apply w-full min-h-[44px] rounded-xl pl-10 pr-4 text-sm; }
+.search-input { @apply w-full min-h-[48px] rounded-xl pl-10 pr-4 text-sm; }
 .section-label { @apply text-xs font-bold uppercase text-muted mb-2 mt-5; letter-spacing: 0.14em; }
 .search-results {
   @apply flex flex-col gap-1 mt-2 max-h-64 overflow-y-auto;
@@ -199,10 +199,10 @@ async function removeFriend(f) {
 
 .people-list { @apply flex flex-col gap-2; }
 .member-row  { @apply flex items-center justify-between gap-2 px-3 min-h-[64px] bg-surface border border-border/60 rounded-xl; }
-.member-info { @apply flex items-center gap-3 text-base font-semibold text-foam no-underline min-w-0 flex-1 min-h-[44px]; }
+.member-info { @apply flex items-center gap-3 text-base font-semibold text-foam no-underline min-w-0 flex-1 min-h-[48px]; }
 
 .icon-btn {
-  @apply flex items-center justify-center w-11 h-11 rounded-lg text-muted bg-transparent border-none
+  @apply flex items-center justify-center w-12 h-12 rounded-lg text-muted bg-transparent border-none
          cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
 }
 .member-text { @apply flex flex-col leading-tight min-w-0; }

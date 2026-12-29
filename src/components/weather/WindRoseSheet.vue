@@ -57,11 +57,11 @@ watch(() => [props.wind, props.modelValue], () => { showHistory.value = false })
 .wrs-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .wrs-hist li { display: grid; gap: 2px; font-size: .9rem; line-height: 1.45; }
 .wrs-hist span { color: rgb(var(--color-muted)); }
-.wrs-ico { width: 44px; height: 44px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: rgb(var(--color-ocean-text)); display: grid; place-items: center; cursor: pointer; flex: none; }
-.wrs-link { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: rgb(var(--color-ocean-text)); cursor: pointer; }
+.wrs-ico { width: 48px; height: 48px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: rgb(var(--color-ocean-text)); display: grid; place-items: center; cursor: pointer; flex: none; }
+.wrs-link { display: inline-flex; align-items: center; gap: 6px; justify-self: start; min-height: 48px; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: rgb(var(--color-ocean-text)); cursor: pointer; }
 .wrs-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.wrs-chip { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.wrs-chip { min-width: 48px; min-height: 48px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .wrs-chip.on { background: rgb(var(--color-ocean-text)); color: rgb(var(--color-surface-2)); }
-.wrs-close { min-height: 44px; margin-top: 4px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
+.wrs-close { min-height: 48px; margin-top: 4px; border: 0; border-radius: 12px; background: rgb(var(--color-surface-2)); color: inherit; font: inherit; font-weight: 800; cursor: pointer; }
 .wrs-ico:focus-visible, .wrs-link:focus-visible, .wrs-chip:focus-visible, .wrs-close:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

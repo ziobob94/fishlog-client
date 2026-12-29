@@ -584,21 +584,22 @@ async function doDeleteAccount() {
 }
 .category-check input { width: auto; }
 
-.switch { @apply relative inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+.switch { @apply relative inline-block; width: 56px; height: 32px; flex-shrink: 0; }
+.switch::after { content: ''; position: absolute; inset: -8px -4px; } /* area di tocco da 48 px */
 .switch input { @apply absolute opacity-0 w-0 h-0; }
 .switch-track {
   @apply absolute inset-0 rounded-full cursor-pointer;
-  background: var(--border, #cbd5e1);
+  background: var(--border-light, #cbd5e1);
   transition: background var(--motion-fast);
 }
 .switch-track::before {
   content: '';
-  position: absolute; left: 2px; top: 2px;
-  width: 18px; height: 18px; border-radius: 50%;
+  position: absolute; left: 4px; top: 4px;
+  width: 24px; height: 24px; border-radius: 50%;
   background: #fff; transition: transform var(--motion-fast);
 }
 .switch input:checked + .switch-track { background: var(--ocean, #0ea5e9); }
-.switch input:checked + .switch-track::before { transform: translateX(18px); }
+.switch input:checked + .switch-track::before { transform: translateX(24px); }
 
 .danger-zone { @apply border border-danger/40; }
 

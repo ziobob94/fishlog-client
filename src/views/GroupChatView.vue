@@ -195,7 +195,7 @@ return toInitials(n)
   }
 
   .icon-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded-xl text-foam bg-surface border border-border cursor-pointer hover:border-ocean transition-colors shrink-0;
+    @apply flex items-center justify-center w-12 h-12 rounded-xl text-foam bg-surface border border-border cursor-pointer hover:border-ocean transition-colors shrink-0;
   }
 
   .conversation-avatar-placeholder {

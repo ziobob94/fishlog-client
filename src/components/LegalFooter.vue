@@ -21,6 +21,6 @@ import { Fish } from 'lucide-vue-next'
 }
 .icon-inline { @apply inline-flex items-center gap-1; }
 .brand { @apply font-bold text-foam; }
-.legal-footer a { @apply hover:text-ocean hover:underline; }
+.legal-footer a { @apply inline-flex items-center min-h-[48px] px-2 hover:text-ocean hover:underline; }
 .dot { @apply opacity-50; }
 </style>

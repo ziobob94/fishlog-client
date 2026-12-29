@@ -29,5 +29,5 @@ function onCreated() { router.replace(route.query.from === 'board' ? '/board' : 
 
 <style scoped>
 .post-compose { max-width: 640px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; }
-.head-submit { width: auto; min-height: 44px; padding: 0 20px; font-size: 15px; border-radius: 14px; }
+.head-submit { width: auto; min-height: 48px; padding: 0 20px; font-size: 0.882rem; border-radius: 14px; }
 </style>

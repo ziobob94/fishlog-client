@@ -15,7 +15,7 @@
 
     <div v-if="fatto" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="s in settori" :key="s.lettera" class="card">
-        <h3 class="font-display text-base mb-1">{{ t('gare.settoreN', { l: s.lettera }) }} <span class="fl-mono text-xs" :class="s.righe.length >= cap ? 'text-success-text' : 'text-sand-text'">{{ s.righe.length }}/{{ cap }}</span></h3>
+        <h3 class="font-sans font-extrabold text-base mb-1">{{ t('gare.settoreN', { l: s.lettera }) }} <span class="fl-mono text-xs" :class="s.righe.length >= cap ? 'text-success-text' : 'text-sand-text'">{{ s.righe.length }}/{{ cap }}</span></h3>
         <ol class="text-sm">
           <li v-for="c in s.righe" :key="c._id" class="flex gap-2"><span class="fl-mono text-muted w-7 text-right">{{ c.numeroGara }}</span>{{ c.cognome }} {{ c.nome }}</li>
         </ol>
@@ -59,7 +59,7 @@ async function rifai() {
 </script>
 
 <style scoped>
-.avviso { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+.avviso { display: flex; gap: 12px; align-items: center; justify-content: space-between; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 0.882rem; }
 .avviso.ok { border-color: rgb(var(--color-success)); background: rgb(var(--color-success) / .1); }
-.legenda { font-size: 15px; color: rgb(var(--color-muted)); }
+.legenda { font-size: 0.882rem; color: rgb(var(--color-muted)); }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <section class="grid gap-4 lg:grid-cols-2">
     <form class="card" @submit.prevent="salva">
-      <h2 class="font-display text-lg mb-1">{{ t('gare.prova.dati') }}</h2>
+      <h2 class="font-sans font-extrabold text-lg mb-1">{{ t('gare.prova.dati') }}</h2>
       <p class="text-xs text-muted mb-3">{{ t('gare.prova.datiNota') }}</p>
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="f sm:col-span-2">{{ t('gare.prova.organizzazione') }}<input v-model="f.organizzazione" :disabled="!org" maxlength="160" /></label>
@@ -22,7 +22,7 @@
 
     <div class="grid gap-4 content-start">
       <form class="card" @submit.prevent="salva">
-        <h2 class="font-display text-lg mb-1">{{ t('gare.prova.regole') }}</h2>
+        <h2 class="font-sans font-extrabold text-lg mb-1">{{ t('gare.prova.regole') }}</h2>
         <p class="text-xs text-muted mb-3">{{ t('gare.prova.regoleNota') }}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="f">{{ t('gare.prova.perSettore') }}<input v-model.number="f.regole.concorrentiPerSettore" type="number" min="2" max="40" class="fl-mono" :disabled="!org || sorteggiata" /></label>
@@ -44,7 +44,7 @@
       </form>
 
       <div class="card">
-        <h2 class="font-display text-lg mb-1">{{ t('gare.giudici.titolo') }}</h2>
+        <h2 class="font-sans font-extrabold text-lg mb-1">{{ t('gare.giudici.titolo') }}</h2>
         <p class="text-xs text-muted mb-3">{{ t('gare.giudici.nota') }}</p>
         <ul class="mb-3">
           <li v-for="g in giudici" :key="g._id" class="flex items-center justify-between py-1">
@@ -127,9 +127,9 @@ const rimuovi = (g) => salvaGiudici(giudici.value.filter((x) => x._id !== g._id)
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); }
-.f input { min-height: 44px; }
-.regole { font-size: 15px; color: rgb(var(--color-muted)); display: grid; gap: 4px; list-style: disc; padding-left: 18px; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+.f { display: grid; gap: 4px; font-size: 0.882rem; color: rgb(var(--color-muted)); }
+.f input { min-height: 48px; }
+.regole { font-size: 0.882rem; color: rgb(var(--color-muted)); display: grid; gap: 4px; list-style: disc; padding-left: 18px; }
+.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 0.882rem; }
 .avviso ul { list-style: disc; padding-left: 18px; margin-top: 4px; color: rgb(var(--color-muted)); }
 </style>

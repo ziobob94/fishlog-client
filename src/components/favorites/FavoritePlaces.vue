@@ -81,7 +81,7 @@ function onKey(e) {
 .fp { display: grid; gap: 8px; margin: 0 0 16px; min-width: 0; }
 .fp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fp-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
-.fp-manage { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
+.fp-manage { min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
 .fp-manage:disabled { opacity: .4; cursor: not-allowed; }
 .fp-manage:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .fp-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); font-size: 0.9rem; font-weight: 600; }

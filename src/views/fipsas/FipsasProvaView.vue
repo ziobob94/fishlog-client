@@ -65,7 +65,7 @@ function frecce(e) {
 
 <style scoped>
 .tabs { display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid rgb(var(--color-border)); padding-bottom: 6px; }
-.tab { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(var(--color-border)); font-size: 15px; font-weight: 600; white-space: nowrap; color: rgb(var(--color-foam)); transition: background var(--motion-fast, 120ms), color var(--motion-fast, 120ms); }
+.tab { min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(var(--color-border)); font-size: 0.882rem; font-weight: 600; white-space: nowrap; color: rgb(var(--color-foam)); transition: background var(--motion-fast, 120ms), color var(--motion-fast, 120ms); }
 .tab.on { background: rgb(var(--color-ocean)); color: rgb(var(--color-on-primary)); border-color: rgb(var(--color-ocean)); }
 .tab:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

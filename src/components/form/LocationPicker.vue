@@ -121,7 +121,7 @@ onUnmounted(() => { clearTimeout(searchTimer); map = null; marker = null })
   @apply absolute left-0 right-0 top-full mt-1 z-20 list-none bg-surface-2 border border-border rounded-xl shadow-lg overflow-hidden max-h-60 overflow-y-auto;
 }
 .results button {
-  @apply block w-full text-left text-sm px-3 py-2.5 min-h-[44px] bg-transparent border-none text-foam cursor-pointer hover:bg-surface;
+  @apply block w-full text-left text-sm px-3 py-2.5 min-h-[48px] bg-transparent border-none text-foam cursor-pointer hover:bg-surface;
 }
 .picker-hint { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .picker-error { @apply text-danger-text text-sm; }

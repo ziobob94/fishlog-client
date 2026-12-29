@@ -115,7 +115,7 @@ onMounted(async () => {
 
 <style scoped>
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0 -1rem 2px; }
-.tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); font-weight: 700; font-size: 15px; cursor: pointer; }
+.tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); font-weight: 700; font-size: 0.882rem; cursor: pointer; }
 .tab.on { color: var(--foam); border-bottom-color: var(--ocean); }
 .board :deep(.grid), .skeleton-grid { margin: 0 -1rem; }
 .skeleton-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }

@@ -35,7 +35,7 @@ function onClick() {
 
 <style scoped>
 .fs-wrap { display: inline-flex; flex-direction: column; align-items: center; }
-.fs-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-muted)); cursor: pointer; }
+.fs-btn { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-muted)); cursor: pointer; }
 .fs-btn.is-on { color: rgb(var(--color-sand)); }
 .fs-btn[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
 .fs-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }

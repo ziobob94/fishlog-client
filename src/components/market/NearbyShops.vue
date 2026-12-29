@@ -223,7 +223,7 @@ onUnmounted(() => { map = null; markers = new Map() })
 .nb-err { @apply text-sm; color: rgb(248 113 113); }
 .nb-filters { @apply flex flex-col gap-2 mb-3; }
 .nb-chips { @apply flex flex-wrap gap-2; }
-.nb-chip { @apply inline-flex items-center gap-1 rounded-full border border-border px-4 text-sm font-semibold; min-height: 44px; }
+.nb-chip { @apply inline-flex items-center gap-1 rounded-full border border-border px-4 text-sm font-semibold; min-height: 48px; }
 .nb-chip.on { @apply border-ocean text-ocean-text; background: var(--ocean-glow); }
 .nb-count { @apply mt-1; }
 .nb-maperr { @apply mb-3; }

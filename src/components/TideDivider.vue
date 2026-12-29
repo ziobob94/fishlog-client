@@ -26,6 +26,6 @@ const pid = `tide-${++n}`
 <style scoped>
 .tide { display: flex; align-items: center; gap: 12px; }
 .tide svg { flex: 1; min-width: 0; }
-.tide-label { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--color-muted)); }
+.tide-label { font-size: 0.882rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--color-muted)); }
 .tide-sand { color: rgb(var(--color-sand-text)); }
 </style>

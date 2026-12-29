@@ -94,8 +94,8 @@ watch(online, on => { if (on) refresh() })
 .fa.fa-embedded { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid rgb(var(--color-border)); border-radius: 0; background: none; }
 .fa-head { display: grid; gap: 2px; }
 .fa-note { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
-.fa-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
-.fa-main { display: grid; gap: 10px; width: 100%; min-height: 44px; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 14px; cursor: pointer; }
+.fa-title { font-family: var(--font-display); font-size: 1.3rem; margin: 0; }
+.fa-main { display: grid; gap: 10px; width: 100%; min-height: 48px; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 14px; cursor: pointer; }
 .fa-main:focus-visible, .fa-retry:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 4px; }
 .fa-level { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; }
 .fa-word { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
@@ -109,6 +109,6 @@ watch(online, on => { if (on) refresh() })
 .fa-missing { display: grid; gap: 6px; justify-items: start; }
 .fa-missing-t { margin: 0; font-weight: 800; }
 .fa-missing-p { margin: 0; font-size: 0.9rem; color: rgb(var(--color-muted)); }
-.fa-retry { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid rgb(var(--color-border-light)); border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
+.fa-retry { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid rgb(var(--color-border-light)); border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
 .fa-retry:disabled { opacity: .45; cursor: not-allowed; }
 </style>

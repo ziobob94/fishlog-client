@@ -146,5 +146,5 @@ async function submitReport() {
 .no-results { align-items: center; color: var(--text-muted); display: flex; font-size: 0.9rem; gap: .5rem; justify-content: space-between; }
 .btn-link { background: none; border: none; color: var(--ocean); cursor: pointer; font-size: 0.9rem; text-decoration: underline; }
 .report-box { display: flex; flex-wrap: wrap; gap: .5rem; }
-.report-sent { color: var(--success); font-size: 0.9rem; }
+.report-sent { color: rgb(var(--color-success-text)); font-size: 0.9rem; }
 </style>

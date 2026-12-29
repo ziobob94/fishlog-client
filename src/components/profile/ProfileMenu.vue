@@ -47,16 +47,16 @@ function logout() { auth.logout(); window.location.assign('/login') }
 <style scoped>
 .sheet-inner { display: flex; flex-direction: column; gap: 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 4px; }
-.sheet-head h2 { font-size: 22px; font-weight: 800; margin: 0; color: var(--foam); }
-.sheet-x { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
+.sheet-head h2 { font-size: 1.294rem; font-weight: 800; margin: 0; color: var(--foam); }
+.sheet-x { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
 .opt { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); text-decoration: none; color: var(--foam); width: 100%; box-sizing: border-box; text-align: left; cursor: pointer; font: inherit; }
-.ic { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--surface); }
+.ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--surface); }
 .ic.ocean { color: rgb(var(--color-ocean-text)); }
 .ic.sand { color: rgb(var(--color-sand-text)); }
 .ic.danger { color: rgb(var(--color-danger-text)); }
 .tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.tx strong { font-size: 16px; font-weight: 700; }
-.tx small { font-size: 15px; color: var(--text-muted); }
+.tx strong { font-size: 0.941rem; font-weight: 700; }
+.tx small { font-size: 0.882rem; color: var(--text-muted); }
 .go { color: var(--text-muted); flex: none; }
 .sep { border: 0; border-top: 1px solid var(--border); margin: 2px 0; }
 .opt.out strong { color: rgb(var(--color-danger-text)); }

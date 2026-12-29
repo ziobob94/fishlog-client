@@ -96,7 +96,7 @@ watch(() => props.modelValue, async open => {
 .fs-ftext { display: block; font-size: .9rem; line-height: 1.4; color: rgb(var(--color-muted)); }
 .fs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fs-how-list { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem; line-height: 1.4; }
-.fs-how, .fs-close { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.fs-how, .fs-close { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
 .fs-how { border: 1px solid rgb(var(--color-border-light)); background: none; color: rgb(var(--color-ocean-text)); margin-top: 6px; }
 .fs-close { border: 0; background: rgb(var(--color-surface-2)); color: inherit; }
 .fs-how:focus-visible, .fs-close:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }

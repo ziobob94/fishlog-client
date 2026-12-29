@@ -111,11 +111,11 @@ async function conferma() {
 </script>
 
 <style scoped>
-.stat { padding: 12px; text-align: center; } .stat-n { font-size: 24px; font-weight: 700; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
-.tbl-wrap { overflow-x: auto; } .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
-.tbl th { text-align: left; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); padding: 8px; border-bottom: 1px solid rgb(var(--color-border)); }
+.stat { padding: 12px; text-align: center; } .stat-n { font-size: 1.412rem; font-weight: 700; }
+.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 0.882rem; }
+.tbl-wrap { overflow-x: auto; } .tbl { width: 100%; border-collapse: collapse; font-size: 0.882rem; }
+.tbl th { text-align: left; font-size: 0.882rem; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); padding: 8px; border-bottom: 1px solid rgb(var(--color-border)); }
 .tbl td { padding: 8px; border-bottom: 1px solid rgb(var(--color-border) / .6); } .tbl .num { text-align: right; }
-.sqbadge { display: inline-block; min-width: 24px; text-align: center; border: 1px solid rgb(var(--color-border-light)); border-radius: 6px; font-weight: 700; font-size: 15px; }
+.sqbadge { display: inline-block; min-width: 24px; text-align: center; border: 1px solid rgb(var(--color-border-light)); border-radius: 6px; font-weight: 700; font-size: 0.882rem; }
 .state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
 </style>

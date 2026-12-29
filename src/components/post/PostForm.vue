@@ -238,18 +238,18 @@ async function submit() {
 .publish { width: 100%; margin-top: 12px; }
 .linked-on { border-color: rgb(var(--color-ocean-text)); }
 .segmented { @apply flex gap-1 p-1 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[44px] rounded-full bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
+.seg-opt { @apply flex-1 min-h-[48px] rounded-full bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 .field-label { @apply text-xs font-bold uppercase text-muted mt-2; letter-spacing: 0.14em; }
 .linked { @apply flex flex-col gap-2; }
 .chips { @apply flex flex-wrap gap-2; }
-.chip { @apply inline-flex items-center min-h-[44px] px-4 rounded-full border border-border bg-surface text-foam text-sm font-semibold cursor-pointer; }
+.chip { @apply inline-flex items-center min-h-[48px] px-4 rounded-full border border-border bg-surface text-foam text-sm font-semibold cursor-pointer; }
 .chip-on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
 .chip-sand { @apply border-sand text-sand-text; background: rgb(var(--color-sand) / 0.15); }
 .sr-only { @apply absolute w-px h-px overflow-hidden; clip: rect(0 0 0 0); }
 .event-fields { @apply flex flex-col gap-2; }
 .error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
-textarea, input:not([type=file]):not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--foam); font-size: 16px; padding: .8rem 1rem; outline: none; }
+textarea, input:not([type=file]):not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--foam); font-size: 0.941rem; padding: .8rem 1rem; outline: none; }
 textarea { min-height: 96px; resize: none; }
 
 .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

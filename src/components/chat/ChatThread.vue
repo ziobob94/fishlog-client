@@ -409,7 +409,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .message-action-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded text-muted bg-transparent border-none cursor-pointer hover:bg-surface-2 hover:text-ocean transition-colors;
+    @apply flex items-center justify-center w-12 h-12 rounded text-muted bg-transparent border-none cursor-pointer hover:bg-surface-2 hover:text-ocean transition-colors;
   }
 
   .message-bubble.type-image {
@@ -479,14 +479,14 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .message-input-row input {
-    @apply text-sm flex-1 min-h-[44px] rounded-full px-4;
+    @apply text-sm flex-1 min-h-[48px] rounded-full px-4;
   }
   .send-btn {
-    @apply flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-ocean text-on-primary border-none cursor-pointer disabled:opacity-50;
+    @apply flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-ocean text-on-primary border-none cursor-pointer disabled:opacity-50;
   }
 
   .icon-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded-full text-foam bg-surface-2 border border-border cursor-pointer hover:text-ocean-text transition-colors shrink-0;
+    @apply flex items-center justify-center w-12 h-12 rounded-full text-foam bg-surface-2 border border-border cursor-pointer hover:text-ocean-text transition-colors shrink-0;
   }
 
   .icon-btn-sm {
@@ -506,7 +506,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .attach-menu button {
-    @apply flex items-center gap-3 text-left text-sm font-semibold px-3 min-h-[44px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface transition-colors;
+    @apply flex items-center gap-3 text-left text-sm font-semibold px-3 min-h-[48px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface transition-colors;
   }
   .attach-menu button svg {
     @apply text-ocean-text;

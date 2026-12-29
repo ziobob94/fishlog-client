@@ -7,8 +7,8 @@
 :root {
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Nunito', system-ui, sans-serif;
-  /* Niente più JetBrains Mono: i numeri sono in Fraunces (versione semplice). */
-  --font-mono: 'Fraunces', Georgia, serif;
+  /* Niente più JetBrains Mono. */
+  --font-mono: 'Nunito', system-ui, sans-serif; /* ore, date e numeri piccoli: Nunito con cifre allineate (Fraunces solo da 22 px in su) */
 
   /* Sole (predefinito). Versione semplice: design-handoff/versione-semplice/tokens-semplice.css.
      I nomi --color-* restano quelli di sempre (triplette RGB per Tailwind); sotto ci sono anche i nomi nuovi. */
@@ -34,6 +34,7 @@
   --color-danger-text: 179 38 30;
   --color-success-text: 42 113 53;
   --color-on-primary: 255 255 255;
+  --color-on-sand: 43 29 20;   /* sul giallo la scritta è bruna, mai bianca */
   --color-sea-deep: 205 239 240;
   --radius-signature: 24px 24px 24px 8px;
 
@@ -71,6 +72,7 @@
   --color-danger-text: 255 180 171;
   --color-success-text: 143 217 154;
   --color-on-primary: 43 18 8;
+  --color-on-sand: 43 29 20;
   --color-sea-deep: 31 58 60;
 
   --bg: #1d1612; --sf: #2a201a; --sf2: #382b22; --bd: #4a3a2e; --bd2: #7d6652;
@@ -138,8 +140,9 @@
   h1, h2, h3, h4 { @apply font-bold tracking-tight leading-tight; }
   /* Fraunces solo su titoli grandi (h1, h2 da 20px in su), mai su etichette piccole */
   h1, h2 { font-family: var(--font-display); font-weight: 800; font-variation-settings: 'SOFT' 100; letter-spacing: -.01em; }
+  h3, h4 { font-family: var(--font-sans); font-weight: 800; }
   h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); }
-  h2 { font-size: clamp(1.2rem, 3vw, 1.7rem); }
+  h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); }
 
   a { @apply text-ocean-text no-underline transition-colors duration-base; }
   a:hover { @apply text-ocean-dark; }
@@ -175,7 +178,7 @@
     background-repeat: no-repeat; background-position: right .85rem center; background-size: 1.1rem;
   }
   input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-  input[type='file'] { min-height: 44px; }
+  input[type='file'] { min-height: 48px; }
   /* iOS Safari: i campi data/ora nativi ignorano larghezza e raggio e
      centrano il testo; li riportiamo a campi normali. */
   input[type='date'], input[type='time'], input[type='datetime-local'], input[type='month'] {
@@ -251,7 +254,7 @@
     @apply inline-block rounded-lg px-2 py-0.5 font-extrabold;
     font-size: 0.9rem; /* 15 px */
   }
-  .badge-ocean   { background: var(--ocean-glow); @apply border border-ocean text-ocean-text; }
+  .badge-ocean   { background: var(--ocean-glow); @apply border border-ocean-text text-ocean-text; }
   .badge-sand    { @apply bg-amber-500/10 border border-sand text-sand-text; }
   .badge-success { @apply bg-green-500/10 border border-success text-success-text; }
   .badge-danger  { @apply bg-danger text-white border border-danger normal-case tracking-normal; }
@@ -312,12 +315,15 @@ body::before {
 /* ── Flusso uscita (design 68171f0): componenti condivisi dalle schermate
    Nuova uscita, Uscita in corso, Aggiungi cattura, Chiudi uscita, Dati uscita.
    Non stanno in @layer così battono lo stile globale dei campi. ── */
-.fl-mono { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fl-mono { font-family: var(--font-sans); font-weight: 800; font-variant-numeric: tabular-nums lining-nums; }
+.font-mono { font-variant-numeric: tabular-nums lining-nums; }
+/* Numeri grandi (da 22 px in su): Fraunces */
+.num-big { font-family: var(--font-display); font-weight: 800; font-variant-numeric: lining-nums; }
 .fl-lab { display: block; margin: 0 0 8px; font-size: 1.06rem; font-weight: 800; color: var(--foam); }
 .req { color: rgb(var(--color-danger-text)); margin-left: 2px; font-weight: 800; }
-.fl-error { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: rgb(var(--color-danger-text)); }
+.fl-error { margin: 6px 0 0; font-size: 0.882rem; font-weight: 600; color: rgb(var(--color-danger-text)); }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger) !important; }
-.fl-hint { margin: 6px 0 0; font-size: 15px; color: var(--text-muted); }
+.fl-hint { margin: 6px 0 0; font-size: 0.882rem; color: var(--text-muted); }
 .fl-inp {
   width: 100%; box-sizing: border-box; min-height: 60px; border-radius: 18px; border: 2px solid var(--border-light);
   background: var(--surface); color: var(--foam); font-size: 1.12rem; font-weight: 700; line-height: 1.4; padding: .8rem 1rem; outline: none;
@@ -349,11 +355,25 @@ textarea.fl-inp { min-height: 96px; resize: none; line-height: 1.45; padding: 14
 }
 .fl-bar .fl-btn1 { min-height: 68px; }
 .fl-bar .fl-btn2 { min-height: 52px; }
-.fl-switch { width: 64px; height: 40px; border-radius: 20px; border: 0; background: var(--border-light); position: relative; flex: none; padding: 0; cursor: pointer; transition: background var(--motion-fast); }
-.fl-switch.on { background: var(--ocean); }
-.fl-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: #fff; transition: left var(--motion-fast); }
+.fl-switch { width: 72px; height: 48px; border-radius: 24px; border: 8px solid transparent; background: var(--border-light); background-clip: padding-box; position: relative; flex: none; padding: 0; cursor: pointer; transition: background var(--motion-fast); }
+.fl-switch.on { background: var(--ocean); background-clip: padding-box; }
+.fl-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left var(--motion-fast); }
 .fl-switch.on::after { left: 28px; }
 .fl-iconbtn { width: 48px; height: 48px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); color: var(--foam); display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; text-decoration: none; }
 
 /* Etichette di sezione: mai Fraunces (solo titoli da 20px in su) */
 .section-label { font-family: var(--font-sans); }
+
+/* Pagine con un bottone fisso in basso: la barra di navigazione si nasconde (SessionView) */
+html.no-bottom-nav .bottom-nav { display: none; }
+
+/* Ogni icona ha la sua parola: i bottoni con la sola icona mostrano sotto la propria etichetta (aria-label).
+   Altezza almeno 48 px; la parola sta in 15 px (0.88rem). */
+.fl-iconbtn, .filter-btn, .act-btn, .more-btn, .row-icon-btn, .wx-icon-btn, .hw-refresh, .mk-icon, .ph-icon, .cgv-btn {
+  flex-direction: column !important; gap: 2px; min-width: 48px; min-height: 52px; height: auto !important; width: auto !important; padding-left: 6px; padding-right: 6px;
+  font-size: 0.882rem; font-weight: 800; line-height: 1.05; text-align: center;
+}
+.fl-iconbtn[aria-label]::after, .filter-btn[aria-label]::after, .act-btn[aria-label]::after, .more-btn[aria-label]::after, .row-icon-btn[aria-label]::after,
+.wx-icon-btn[aria-label]::after, .hw-refresh[aria-label]::after, .mk-icon[aria-label]::after, .ph-icon[aria-label]::after, .cgv-btn[aria-label]::after {
+  content: attr(aria-label); white-space: nowrap;
+}

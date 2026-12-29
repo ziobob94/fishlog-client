@@ -44,7 +44,7 @@ function dismiss() {
          bg-surface border-t border-border px-4 py-2 text-sm text-muted shadow-[0_-4px_24px_rgba(0,0,0,0.25)];
 }
 .storage-notice p { @apply m-0 leading-snug; }
-.dismiss { @apply flex-none min-h-[44px] px-4 rounded-full font-bold text-sm bg-ocean text-on-primary; }
+.dismiss { @apply flex-none min-h-[48px] px-4 rounded-full font-bold text-sm bg-ocean text-on-primary; }
 .storage-notice a { @apply text-ocean-text hover:underline; }
 
 /* Sotto i 768px c'è anche la bottom nav mobile fissa in fondo allo

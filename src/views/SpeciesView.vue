@@ -345,7 +345,7 @@ h3 > svg {
 }
 
 .chip {
-  @apply min-h-[32px];
+  @apply min-h-[48px];
 }
 
 .calendar-bars {

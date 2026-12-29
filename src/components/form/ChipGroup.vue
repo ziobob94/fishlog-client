@@ -50,7 +50,7 @@ function onKey(e, i) {
 .chip { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 24px; transition: background var(--motion-fast, 120ms) var(--ease-standard, ease), border-color var(--motion-fast, 120ms) var(--ease-standard, ease), color var(--motion-fast, 120ms) var(--ease-standard, ease); }
 .chip-sub { flex-direction: column; gap: 0; min-height: 56px; padding: 6px 4px; border-radius: 16px; }
 .chip-main { font-weight: 700; }
-.chip-sub .chip-main { font-size: 15px; }
-.chip-small { font-size: 15px; font-weight: 500; opacity: .85; }
+.chip-sub .chip-main { font-size: 0.882rem; }
+.chip-small { font-size: 0.882rem; font-weight: 500; opacity: .85; }
 .chip:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

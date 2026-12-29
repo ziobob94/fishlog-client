@@ -1,7 +1,7 @@
 <template>
   <section class="grid gap-4 lg:grid-cols-2">
     <div class="card">
-      <h2 class="font-display text-lg mb-1">{{ t('gare.stampa.cosa') }}</h2>
+      <h2 class="font-sans font-extrabold text-lg mb-1">{{ t('gare.stampa.cosa') }}</h2>
       <p class="text-xs text-muted mb-3">{{ t('gare.stampa.nota') }}</p>
       <fieldset class="grid gap-1">
         <legend class="sr-only">{{ t('gare.stampa.cosa') }}</legend>
@@ -25,7 +25,7 @@
     </div>
 
     <div class="card">
-      <h2 class="font-display text-lg mb-1">{{ t('gare.pubblica.titolo') }}</h2>
+      <h2 class="font-sans font-extrabold text-lg mb-1">{{ t('gare.pubblica.titolo') }}</h2>
       <p class="text-sm text-muted mb-3">{{ t('gare.pubblica.nota') }}</p>
       <label v-if="org" class="chk"><input type="checkbox" :checked="prova.isPublic" @change="imposta($event.target.checked)" /><span>{{ t('gare.pubblica.attiva') }}</span></label>
       <template v-if="prova.isPublic && prova.slug">
@@ -93,9 +93,9 @@ async function copia() { try { await navigator.clipboard.writeText(link.value); 
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
-.chk { display: flex; gap: 10px; align-items: center; min-height: 44px; } .chk input { width: 22px; height: 22px; }
+.f { display: grid; gap: 4px; font-size: 0.882rem; color: rgb(var(--color-muted)); } .f input { min-height: 48px; }
+.chk { display: flex; gap: 10px; align-items: center; min-height: 48px; } .chk input { width: 22px; height: 22px; }
 .qr-box { display: flex; gap: 14px; align-items: center; } .qr { width: 132px; height: 132px; flex: none; border-radius: 12px; overflow: hidden; background: #fff; } .qr :deep(svg) { width: 100%; height: 100%; display: block; }
 .a4-wrap { margin: 0; } .a4 { width: 100%; aspect-ratio: 210 / 297; border: 1px solid rgb(var(--color-border)); border-radius: 8px; background: #fff; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 0.882rem; }
 </style>

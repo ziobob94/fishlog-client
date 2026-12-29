@@ -285,7 +285,7 @@ onBeforeUnmount(() => { resizeObs?.disconnect(); spotMarkers.forEach(m => m.setM
 <style scoped>
 .globe-card { @apply bg-surface border border-border/60 p-4 mb-6; }
 .globe-head-h { @apply m-0; font: inherit; }
-.globe-head { @apply flex w-full items-center justify-between gap-3 min-h-[44px] bg-transparent border-none p-0 text-left text-foam cursor-pointer rounded-lg; font: inherit; }
+.globe-head { @apply flex w-full items-center justify-between gap-3 min-h-[48px] bg-transparent border-none p-0 text-left text-foam cursor-pointer rounded-lg; font: inherit; }
 .globe-head:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 4px; }
 .globe-head-txt { @apply flex flex-col min-w-0; }
 .globe-eyebrow { @apply text-xs font-bold uppercase text-ocean-text; letter-spacing: 0.14em; }
@@ -301,17 +301,17 @@ onBeforeUnmount(() => { resizeObs?.disconnect(); spotMarkers.forEach(m => m.setM
 
 .globe-toolbar { @apply flex items-center justify-center gap-2; }
 .globe-btn {
-  @apply flex items-center justify-center w-11 h-11 rounded-xl bg-surface-2 border border-border text-foam cursor-pointer;
+  @apply flex items-center justify-center w-12 h-12 rounded-xl bg-surface-2 border border-border text-foam cursor-pointer;
 }
 .globe-btn:hover { @apply border-ocean; }
 .globe-btn:disabled { @apply opacity-40 cursor-not-allowed; }
 .globe-btn[aria-pressed="true"] { @apply text-ocean-text border-ocean; }
 
-.globe-retry { @apply mt-2 block font-semibold text-ocean-text bg-transparent border-none p-0 cursor-pointer; }
+.globe-retry { @apply mt-2 inline-flex items-center min-h-[48px] px-2 font-semibold text-ocean-text bg-transparent border-none p-0 cursor-pointer; }
 .globe-popup { @apply absolute left-2 right-2 bottom-2 z-10 rounded-lg bg-surface border border-border p-3 pr-12; }
-.globe-popup-close { @apply absolute right-1 top-1 w-11 h-11 flex items-center justify-center bg-transparent border-none text-muted cursor-pointer; }
+.globe-popup-close { @apply absolute right-1 top-1 w-12 h-12 flex items-center justify-center bg-transparent border-none text-muted cursor-pointer; }
 .globe-popup-list { @apply list-none flex flex-col gap-1 max-h-40 overflow-y-auto; }
-.globe-popup-item { @apply flex flex-col min-h-[44px] justify-center text-foam no-underline; }
+.globe-popup-item { @apply flex flex-col min-h-[48px] justify-center text-foam no-underline; }
 
 .globe-legend { @apply grid gap-1.5 px-1 text-sm text-muted; }
 .legend-items { @apply list-none m-0 p-0 flex flex-wrap items-center gap-x-5 gap-y-1; }
@@ -327,19 +327,19 @@ onBeforeUnmount(() => { resizeObs?.disconnect(); spotMarkers.forEach(m => m.setM
 .globe-loc-actions { @apply flex flex-wrap gap-2 mt-3; }
 .globe-loc-link { @apply no-underline; }
 .globe-pill-btn {
-  @apply inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-border-light bg-surface-2 text-foam font-bold text-sm cursor-pointer;
+  @apply inline-flex items-center gap-2 min-h-[48px] px-4 rounded-full border border-border-light bg-surface-2 text-foam font-bold text-sm cursor-pointer;
 }
 .globe-pill-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 
 .globe-list { @apply rounded-xl bg-surface-2 border border-border text-sm overflow-hidden; }
-.globe-list summary { @apply cursor-pointer min-h-[44px] flex items-center justify-between gap-3 px-3 text-foam font-bold list-none; }
+.globe-list summary { @apply cursor-pointer min-h-[48px] flex items-center justify-between gap-3 px-3 text-foam font-bold list-none; }
 .globe-list summary::-webkit-details-marker { display: none; }
 .globe-list summary:focus-visible, .globe-row:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: -2px; }
 .globe-list-chev { @apply flex-none text-muted; transition: transform var(--motion-base) var(--ease-standard); }
 .globe-list[open] .globe-list-chev { transform: rotate(180deg); }
 .globe-list ul { @apply list-none m-0 p-0 border-t border-border; max-height: 264px; overflow-y: auto; }
 .globe-list li + li { @apply border-t border-border/60; }
-.globe-row { @apply flex items-center gap-3 min-h-[44px] px-3 no-underline text-foam; }
+.globe-row { @apply flex items-center gap-3 min-h-[48px] px-3 no-underline text-foam; }
 .globe-row:hover { @apply bg-surface; }
 .globe-row-name { @apply flex-1 min-w-0 truncate font-semibold; }
 .globe-row-date { @apply flex-none text-xs text-muted; }

@@ -122,10 +122,10 @@ async function save() {
 .ps { max-width: 560px; }
 .form { display: flex; flex-direction: column; gap: 20px; padding: 4px 0 calc(130px + env(safe-area-inset-bottom)); }
 .photo { display: flex; align-items: center; gap: 16px; }
-.avatar { width: 84px; height: 84px; border-radius: 50%; flex: none; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.avatar { width: 84px; height: 84px; border-radius: 50%; flex: none; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 1.412rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .photo-btn { width: auto; padding: 0 16px; }
-.counter { text-align: right; margin: 6px 0 0; font-size: 15px; color: var(--text-muted); }
-.link-btn { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 15px; min-height: 36px; }
+.counter { text-align: right; margin: 6px 0 0; font-size: 0.882rem; color: var(--text-muted); }
+.link-btn { min-height: 48px; background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 0.882rem; min-height: 36px; }
 .fl-bar { align-items: stretch; }
 </style>

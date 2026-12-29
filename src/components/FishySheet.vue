@@ -43,10 +43,10 @@ const sub = computed(() => {
 .fs { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
 .fs-head { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .fs-t { flex: 1; min-width: 0; }
-.fs-head h2 { font-size: 22px; font-weight: 800; margin: 0; color: var(--foam); line-height: 1.1; }
-.fs-tag { margin: 2px 0 0; font-size: 15px; color: var(--text-muted); }
-.fs-x { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
-.fs-sub { margin: 0; font-size: 15px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; border: 1px dashed var(--border); }
+.fs-head h2 { font-size: 1.294rem; font-weight: 800; margin: 0; color: var(--foam); line-height: 1.1; }
+.fs-tag { margin: 2px 0 0; font-size: 0.882rem; color: var(--text-muted); }
+.fs-x { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
+.fs-sub { margin: 0; font-size: 0.882rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px; border: 1px dashed var(--border); }
 .fs-sub.on { border: 1px solid rgb(var(--color-sand-text) / .6); background: rgb(var(--color-sand-text) / .1); color: var(--foam); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--color-success)); flex: none; }
 </style>

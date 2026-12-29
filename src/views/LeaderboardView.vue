@@ -114,7 +114,7 @@ watch(period, load, { immediate: true })
   @apply flex gap-1 p-1 mb-2 bg-surface-2 rounded-full w-full sm:w-auto;
 }
 .tab-pill {
-  @apply flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-muted bg-transparent border-none rounded-full cursor-pointer px-3 min-h-[44px] transition-colors whitespace-nowrap;
+  @apply flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-muted bg-transparent border-none rounded-full cursor-pointer px-3 min-h-[48px] transition-colors whitespace-nowrap;
 }
 .tab-pill:hover { @apply text-foam; }
 .tab-pill.active { @apply text-on-primary bg-ocean; }
@@ -143,9 +143,9 @@ watch(period, load, { immediate: true })
   @apply w-7 text-center text-sm font-bold text-muted shrink-0;
 }
 
-.rank-1 { @apply text-sand text-lg; }
+.rank-1 { @apply text-sand-text text-lg; }
 .rank-2 { @apply text-foam; }
-.rank-3 { color: rgb(var(--color-sand) / 0.7); }
+.rank-3 { color: rgb(var(--color-sand-text)); }
 
 .mini-avatar {
   @apply w-10 h-10 rounded-full object-cover shrink-0;
@@ -188,7 +188,7 @@ watch(period, load, { immediate: true })
 .podium-score { @apply text-xl text-foam; }
 .podium-1 .podium-score { @apply text-3xl text-sand-text; }
 .podium-pos { @apply inline-flex items-center justify-center w-7 h-7 rounded-full bg-surface-2 text-xs font-bold text-foam; }
-.podium-2 .podium-pos { background: #cbd5e1; @apply text-on-primary; }
-.podium-3 .podium-pos { background: #c08457; @apply text-on-primary; }
-.podium-1 .podium-pos { @apply bg-sand text-on-primary; }
+.podium-2 .podium-pos { background: #cbd5e1; @apply text-on-sand; }
+.podium-3 .podium-pos { background: #e0a878; @apply text-on-sand; }
+.podium-1 .podium-pos { @apply bg-sand text-on-sand; }
 </style>

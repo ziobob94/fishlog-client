@@ -76,13 +76,13 @@ function update(key, value) {
 .search-row { @apply flex items-center gap-1.5; }
 .search-wrap { @apply relative flex-1; }
 .search-icon { @apply absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none; }
-.search-field { @apply w-full min-h-[40px] h-10 rounded-xl pl-9 pr-3 text-sm; }
-.filter-btn { @apply flex items-center justify-center w-10 h-10 shrink-0 rounded-xl border border-border bg-surface text-foam cursor-pointer; }
+.search-field { @apply w-full min-h-[56px] h-14 rounded-xl pl-9 pr-3 text-sm; }
+.filter-btn { @apply flex items-center justify-center w-14 h-14 shrink-0 rounded-xl border border-border bg-surface text-foam cursor-pointer; }
 .filter-btn.active { @apply border-ocean text-ocean-text; }
 .chip-row { @apply flex gap-1.5 overflow-x-auto pb-0.5; scrollbar-width: none; }
 .chip-row::-webkit-scrollbar { display: none; }
 .chip-btn {
-  @apply shrink-0 inline-flex items-center min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer transition-colors;
+  @apply shrink-0 inline-flex items-center min-h-[48px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer transition-colors;
 }
 .chip-btn:hover { @apply border-ocean; }
 .chip-btn.active { @apply bg-ocean border-ocean text-on-primary; }

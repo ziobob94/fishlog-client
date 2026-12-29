@@ -93,7 +93,7 @@ const visibleShortcuts = computed(() => shortcuts.filter(q => q.key !== 'friends
 .ongoing-eyebrow { @apply text-xs font-bold uppercase text-sand-text; letter-spacing: 0.08em; }
 .ongoing-name { @apply font-bold truncate; }
 .ongoing-meta { @apply text-xs text-muted; }
-.btn-sand { @apply inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-sand text-on-primary font-bold shrink-0; }
+.btn-sand { @apply inline-flex items-center justify-center min-h-[48px] px-5 rounded-xl bg-sand text-on-sand font-bold shrink-0; }
 .pulse-dot { @apply inline-flex h-3 w-3 rounded-full bg-sand shrink-0; }
 
 .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }

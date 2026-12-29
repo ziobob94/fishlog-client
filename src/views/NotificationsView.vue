@@ -126,13 +126,13 @@ function timeAgo(date) {
 <style scoped>
 .notifs { @apply max-w-xl mx-auto; }
 .head { @apply flex items-center justify-between gap-3 mb-4; }
-.link-btn { @apply min-h-[44px] bg-transparent border-none text-ocean-text font-semibold text-sm cursor-pointer; }
+.link-btn { @apply min-h-[48px] bg-transparent border-none text-ocean-text font-semibold text-sm cursor-pointer; }
 .group-label { @apply text-xs font-bold uppercase text-muted mb-2 mt-4; letter-spacing: 0.14em; }
 .list { @apply list-none flex flex-col border-y border-border/60; }
 .row { @apply flex flex-col gap-2 py-3 px-1 border-b border-border/60 last:border-b-0; }
 .row.unread { background: rgb(var(--color-surface) / 0.6); }
 .row-top { @apply flex items-start gap-3; }
-.row-main { @apply flex items-start gap-3 flex-1 min-w-0 text-foam no-underline min-h-[44px]; }
+.row-main { @apply flex items-start gap-3 flex-1 min-w-0 text-foam no-underline min-h-[48px]; }
 .avatar-link { @apply cursor-pointer no-underline; }
 .avatar-wrap { @apply relative shrink-0; }
 .avatar { @apply w-12 h-12 rounded-full object-cover; }

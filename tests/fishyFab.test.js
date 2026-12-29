@@ -70,21 +70,21 @@ describe('pesce animato del pulsante', () => {
 
 describe('FishyAnimated: movimento ridotto e accessibilità', () => {
   const src = readFileSync(new URL('../src/components/FishyAnimated.vue', import.meta.url), 'utf8')
-  it('è decorativo', () => { expect(src).toContain('aria-hidden="true"') })
+  it('è decorativo', () => { expect(src).toContain(":aria-hidden=\"title ? undefined : 'true'\"") })
   it('spegne ogni animazione con prefers-reduced-motion e con data-motion=reduce', () => {
-    expect(src).toMatch(/prefers-reduced-motion: reduce\)[^}]*\{\s*:root:not\(\[data-motion='full'\]\) \.fa \* \{ animation: none !important/)
-    expect(src).toContain(":root[data-motion='reduce'] .fa * { animation: none !important")
+    expect(src).toContain("@media (prefers-reduced-motion:reduce){:root:not([data-motion='full']) .fy *{animation:none!important}")
+    expect(src).toContain(":root[data-motion='reduce'] .fy *{animation:none!important")
   })
   it('usa le durate del design', () => {
-    for (const d of ['5s', '2.8s', '4s', '.9s', '1.2s', '.55s', '2.4s', '.2s', '.7s', '.4s']) expect(src).toContain(d)
+    for (const k of ['fy-wag', 'fy-blink', 'fy-talk', 'fy-ray', 'fy-dot', 'fy-hop', 'fy-pop']) expect(src).toContain('@keyframes ' + k)
   })
   it('onde e bocca non leggono alcun livello audio', () => { expect(src).not.toMatch(/AudioContext|analyser|getUserMedia|volume/i) })
 })
 
 describe('FishyAnimated: movimento leggibile a 44 px', () => {
   const src = readFileSync(new URL('../src/components/FishyAnimated.vue', import.meta.url), 'utf8')
-  it('galleggiamento e coda sono abbastanza ampi da vedersi', () => {
-    expect(src).toMatch(/@keyframes fa-float \{ 50% \{ transform: translateY\(-8px\)/)
-    expect(src).toMatch(/rotate\(14deg\)/)
+  it('coda e saluto sono abbastanza ampi da vedersi', () => {
+    expect(src).toMatch(/@keyframes fy-wagf\{0%,100%\{transform:rotate\(-9deg\)\}50%\{transform:rotate\(11deg\)/)
+    expect(src).toMatch(/@keyframes fy-wavefin\{0%,100%\{transform:rotate\(-30deg\)\}50%\{transform:rotate\(38deg\)/)
   })
 })

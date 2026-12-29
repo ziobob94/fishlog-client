@@ -35,7 +35,7 @@ export default createRouter({
     { path: '/meteo',          name: 'weather',       component: () => import('../views/WeatherPage.vue'), meta: { ownHeader: true } },
     { path: '/meteo/giorno/:date', name: 'weather-day', component: () => import('../views/WeatherDayPage.vue'), meta: { ownHeader: true, depth: 2 } },
     { path: '/sessions',       name: 'sessions',      component: () => import('../views/SessionsView.vue'), meta: { ownHeader: true, tab: true } },
-    { path: '/new',            name: 'new-session',   component: () => import('../views/NewSessionView.vue'), meta: { ownHeader: true } },
+    { path: '/new',            name: 'new-session',   component: () => import('../views/NewSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
     { path: '/session/:id',    name: 'session',       component: () => import('../views/SessionView.vue'), meta: { ownHeader: true, fishyFloat: true } },
     { path: '/session/:id/edit', name: 'edit-session', component: () => import('../views/EditSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
     { path: '/session/:id/catch/:index', name: 'session-catch', component: () => import('../views/CatchFormView.vue'), meta: { ownHeader: true, hideBottomNav: true } },

@@ -366,7 +366,7 @@ return toInitials(name)
   .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    @apply inline-flex items-center gap-1 shrink-0 min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
+    @apply inline-flex items-center gap-1 shrink-0 min-h-[48px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
   }
   .chip.active { @apply bg-ocean border-ocean text-on-primary; }
 
@@ -470,7 +470,7 @@ return toInitials(name)
   }
 
   .icon-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded-xl text-foam bg-surface border border-border cursor-pointer hover:border-ocean hover:text-ocean-text transition-colors shrink-0;
+    @apply flex items-center justify-center w-12 h-12 rounded-xl text-foam bg-surface border border-border cursor-pointer hover:border-ocean hover:text-ocean-text transition-colors shrink-0;
   }
 
   .icon-btn.is-fav { @apply text-sand-text; }

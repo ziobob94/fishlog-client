@@ -64,8 +64,8 @@ function formatPrice(price, currency) {
 .lv-grid3 h3 { @apply text-xs mt-0.5; }
 .lv-grid3 .lc-body p:last-child:not(:first-child), .lv-grid3 .tag { @apply hidden; }
 .tag { @apply rounded-md px-2 py-0.5 text-xs font-extrabold uppercase; letter-spacing: 0.06em; }
-.tag-new { @apply bg-success text-on-primary; }
-.tag-used { @apply bg-sand text-on-primary; }
+.tag-new { @apply bg-success text-white; }
+.tag-used { @apply bg-sand text-on-sand; }
 .tag-shop { @apply bg-ocean/20 text-ocean-text normal-case; letter-spacing: 0; }
 .icon-inline { display: inline-flex; align-items: center; gap: .25rem; }
 </style>

@@ -8,7 +8,7 @@
     </div>
 
     <form v-if="nuova" class="card mb-4 grid gap-3 sm:grid-cols-2" @submit.prevent="crea">
-      <h2 class="font-display text-lg sm:col-span-2">{{ t('gare.nuovaProvaTitolo') }}</h2>
+      <h2 class="font-sans font-extrabold text-lg sm:col-span-2">{{ t('gare.nuovaProvaTitolo') }}</h2>
       <label class="f sm:col-span-2">{{ t('gare.prova.manifestazione') }}<input v-model="n.manifestazione" maxlength="160" required /></label>
       <label class="f">{{ t('gare.prova.numero') }}<input v-model.number="n.provaNumero" type="number" min="1" class="fl-mono" required /></label>
       <label class="f">{{ t('gare.prova.data') }}<input v-model="n.data" type="date" class="fl-mono" required /></label>
@@ -23,7 +23,7 @@
       <li v-for="p in prove" :key="p._id">
         <RouterLink :to="`/gare/${p._id}`" class="card block">
           <div class="flex items-start justify-between gap-2">
-            <div><h3 class="font-display text-lg">{{ p.manifestazione }} · {{ t('gare.provaN', { n: p.provaNumero }) }}</h3>
+            <div><h3 class="font-sans font-extrabold text-lg">{{ p.manifestazione }} · {{ t('gare.provaN', { n: p.provaNumero }) }}</h3>
               <p class="text-sm text-muted">{{ p.campoDiGara || '—' }} · <span class="fl-mono">{{ new Date(p.data).toLocaleDateString('it-IT') }}</span></p></div>
             <span class="badge" :class="p.ruolo === 'organizer' ? 'badge-ocean' : 'badge-sand'">{{ t(`gare.ruolo.${p.ruolo}`) }}</span>
           </div>
@@ -52,6 +52,6 @@ async function crea() {
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 15px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
+.f { display: grid; gap: 4px; font-size: 0.882rem; color: rgb(var(--color-muted)); } .f input { min-height: 48px; }
 .state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
 </style>

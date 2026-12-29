@@ -55,8 +55,8 @@ const options = computed(() => [
 <style scoped>
 .sheet-inner { display: flex; flex-direction: column; gap: 12px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 4px; }
-.sheet-head h2 { font-size: 22px; font-weight: 800; margin: 0; color: var(--foam); }
-.sheet-x { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
+.sheet-head h2 { font-size: 1.294rem; font-weight: 800; margin: 0; color: var(--foam); }
+.sheet-x { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--foam); cursor: pointer; }
 .opt { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 20px; text-decoration: none; color: var(--foam); }
 button.opt { width: 100%; text-align: left; cursor: pointer; font: inherit; }
 .ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
@@ -65,7 +65,7 @@ button.opt { width: 100%; text-align: left; cursor: pointer; font: inherit; }
 .ic.green { background: rgba(74, 222, 128, .16); color: rgb(var(--color-success-text)); }
 .ic.slate { background: rgba(148, 163, 184, .18); color: var(--foam); }
 .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tx strong { font-size: 16px; font-weight: 700; }
-.tx small { font-size: 15px; color: var(--text-muted); }
+.tx strong { font-size: 0.941rem; font-weight: 700; }
+.tx small { font-size: 0.882rem; color: var(--text-muted); }
 .go { color: var(--text-muted); flex: none; }
 </style>

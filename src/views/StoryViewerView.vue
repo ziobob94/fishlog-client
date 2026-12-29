@@ -311,14 +311,14 @@ async function removeStory() {
 .bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
 .bar i { display: block; height: 100%; background: #fff; transform-origin: left; will-change: transform; }
 .top { position: absolute; left: 12px; right: 12px; top: calc(22px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; z-index: 4; }
-.avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgb(var(--color-sand-text)); background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgb(var(--color-sand-text)); background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 0.882rem; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .who-name { color: inherit; text-decoration: none; }
 .who { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
-.who strong { font-size: 16px; font-weight: 700; }
-.who small { font-size: 15px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icon { width: 44px; height: 44px; background: none; border: 0; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.who strong { font-size: 0.941rem; font-weight: 700; }
+.who small { font-size: 0.882rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.icon { width: 48px; height: 48px; background: none; border: 0; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
 .icon:disabled { opacity: .4; }
 .heart.on { color: #f59e0b; }
 .avatar { box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
@@ -331,5 +331,5 @@ async function removeStory() {
 .reply { display: flex; align-items: center; gap: 4px; }
 .reply .fl-inp { flex: 1; border-radius: 26px; background: rgba(11,22,35,.88); color: #fff; border-color: rgba(255,255,255,.85); }
 .reply .fl-inp::placeholder { color: rgba(255,255,255,.85); opacity: 1; }
-.views { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0; }
+.views { display: flex; align-items: center; gap: 8px; font-size: 0.882rem; margin: 0; }
 </style>

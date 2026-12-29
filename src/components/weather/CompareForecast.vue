@@ -57,11 +57,11 @@ const url = computed(() => threeBmeteoUrl(store.place))
   background: rgb(var(--color-surface-2)); border: 1px solid rgb(var(--color-border)); color: rgb(var(--color-muted)); font-weight: 800; font-size: 1rem; cursor: not-allowed; }
 
 .cmp-compact { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border)); }
-.cmp-ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--color-ocean) / .14); color: rgb(var(--color-ocean-text)); }
+.cmp-ico { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--color-ocean) / .14); color: rgb(var(--color-ocean-text)); }
 .cmp-compact-tx { min-width: 0; flex: 1; }
 .cmp-compact-h { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin: 0; color: rgb(var(--color-foam)); }
 .cmp-compact-tx p { margin: 2px 0 0; font-size: 0.9rem; line-height: 1.35; color: rgb(var(--color-muted)); }
-.cmp-compact-link { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px; border-radius: 12px; font-weight: 800; font-size: .9rem; color: rgb(var(--color-foam)); text-decoration: none; }
+.cmp-compact-link { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 8px; border-radius: 12px; font-weight: 800; font-size: .9rem; color: rgb(var(--color-foam)); text-decoration: none; }
 .cmp-pill-off { flex: none; min-height: 32px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; border: 1px solid rgb(var(--color-border-light)); font-size: 0.9rem; font-weight: 700; color: rgb(var(--color-muted)); }
 .cmp-compact-link:focus-visible, .cmp-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 

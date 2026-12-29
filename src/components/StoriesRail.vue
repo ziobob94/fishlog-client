@@ -43,13 +43,13 @@ onMounted(() => stories.fetchRail())
 <style scoped>
 .rail { position: relative; z-index: 0; display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 4px; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
-.item { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--foam); min-height: 44px; }
+.item { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--foam); min-height: 48px; }
 .ring { position: relative; width: 68px; height: 68px; border-radius: 50%; padding: 3px; border: 3px solid rgb(var(--color-sand-text)); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .ring.seen { border-color: var(--border-light); }
 .ring.dashed { border: 2px dashed var(--border-light); }
-.avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 0.941rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .plus { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--ocean); color: rgb(var(--color-on-primary)); border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; text-decoration: none; }
-.name { font-size: 15px; font-weight: 600; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foam); }
+.name { font-size: 0.882rem; font-weight: 600; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foam); }
 .name.your { color: rgb(var(--color-ocean-text)); font-weight: 700; }
 </style>

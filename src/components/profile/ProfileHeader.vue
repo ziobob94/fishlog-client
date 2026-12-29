@@ -59,19 +59,19 @@ async function share() {
 .ring { position: relative; flex: none; width: 88px; height: 88px; border-radius: 50%; padding: 4px; border: 3px solid rgb(var(--color-sand-text)); display: flex; box-sizing: border-box; text-decoration: none; }
 .ring.seen { border-color: var(--border-light); }
 .ring.dashed { border: 2px dashed var(--border-light); }
-.avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 1.294rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .plus { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--ocean); color: rgb(var(--color-on-primary)); border: 2px solid rgb(var(--color-ink)); display: flex; align-items: center; justify-content: center; }
 .stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
 .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; min-width: 52px; border-radius: 12px; text-decoration: none; }
 .stat:active { background: var(--ocean-glow); }
 .stat:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.num { font-size: 20px; color: var(--foam); line-height: 1.2; }
-.lbl { font-size: 15px; color: var(--text-muted); }
-.name { margin: 14px 0 0; font-size: 16px; font-weight: 800; color: var(--foam); }
-.bio { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--foam); white-space: pre-line; }
-.loc { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--text-muted); }
-.coords { font-size: 15px; }
+.num { font-size: 1.176rem; color: var(--foam); line-height: 1.2; }
+.lbl { font-size: 0.882rem; color: var(--text-muted); }
+.name { margin: 14px 0 0; font-size: 0.941rem; font-weight: 800; color: var(--foam); }
+.bio { margin: 4px 0 0; font-size: 0.882rem; line-height: 1.4; color: var(--foam); white-space: pre-line; }
+.loc { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 0.882rem; color: var(--text-muted); }
+.coords { font-size: 0.882rem; }
 .actions { display: flex; gap: 10px; margin-top: 14px; }
 .edit { flex: 1; text-decoration: none; }
 </style>

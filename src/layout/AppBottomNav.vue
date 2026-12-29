@@ -63,7 +63,7 @@ const newSessionTarget = computed(() =>
 
 .bottom-nav-item {
   @apply relative flex flex-col items-center justify-center gap-0.5 min-h-[62px] px-0.5 text-foam no-underline transition-colors duration-base;
-  font-size: 15px; font-weight: 800; line-height: 1.1; border-radius: 18px;
+  font-size: max(15px, min(0.88rem, 3.9vw)); font-weight: 800; line-height: 1.1; border-radius: 18px; overflow-wrap: normal;
 }
 .bottom-nav-item:hover { @apply text-foam; }
 

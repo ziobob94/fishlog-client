@@ -93,8 +93,8 @@ async function endDrag() {
 .fm-lock-tx { font-size: 0.9rem; }
 .fm-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: rgb(var(--color-foam)); }
 .fm-locked .fm-name { flex: 0 1 auto; color: inherit; }
-.fm-handle { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; color: rgb(var(--color-muted)); cursor: grab; touch-action: none; }
-.fm-btn { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-foam)); cursor: pointer; }
+.fm-handle { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; color: rgb(var(--color-muted)); cursor: grab; touch-action: none; }
+.fm-btn { min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-foam)); cursor: pointer; }
 .fm-btn:disabled { opacity: .35; cursor: not-allowed; }
 .fm-btn:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .fm-del { color: rgb(var(--color-danger-text)); }

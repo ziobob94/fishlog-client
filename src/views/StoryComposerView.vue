@@ -228,7 +228,7 @@ async function discard() {
 .close { position: absolute; left: 16px; top: calc(16px + env(safe-area-inset-top)); }
 .tools { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 12px; }
 .stickers { position: absolute; left: 16px; right: 72px; top: 28%; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.hint-empty { color: var(--text-muted); font-size: 15px; max-width: 24ch; }
+.hint-empty { color: var(--text-muted); font-size: 0.882rem; max-width: 24ch; }
 .picker { position: absolute; left: 16px; right: 16px; top: 22%; z-index: 5; background: var(--surface); border: 1px solid var(--border-light); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .pick { min-height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--foam); font-weight: 700; text-align: left; padding: 0 14px; cursor: pointer; }
 .panel { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
@@ -236,14 +236,14 @@ async function discard() {
 .seg button { min-height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--foam); font-weight: 700; cursor: pointer; }
 .seg button.on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
 .cam-off { position: absolute; left: 24px; right: 24px; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.cam-off p { color: var(--text-muted); font-size: 15px; margin: 0 0 8px; max-width: 28ch; }
+.cam-off p { color: var(--text-muted); font-size: 0.882rem; margin: 0 0 8px; max-width: 28ch; }
 .gal { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 20px; }
 .shutter { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(300px + env(safe-area-inset-bottom)); width: 72px; height: 72px; border-radius: 50%; background: transparent; border: 4px solid #fff; cursor: pointer; box-shadow: inset 0 0 0 4px rgba(255,255,255,.9); }
 .prog .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .prog .bar i { display: block; height: 100%; background: var(--ocean); transition: width .2s; }
 .fail { display: flex; flex-direction: column; gap: 8px; }
-.fail p { margin: 0; color: var(--text-muted); font-size: 15px; }
+.fail p { margin: 0; color: var(--text-muted); font-size: 0.882rem; }
 .redo.danger { color: rgb(var(--color-danger-text)); }
-.err { color: rgb(var(--color-danger-text)); font-size: 15px; margin: 0; }
-.redo { background: none; border: 0; color: rgb(var(--color-ocean-text)); font-weight: 700; font-size: 15px; min-height: 44px; cursor: pointer; }
+.err { color: rgb(var(--color-danger-text)); font-size: 0.882rem; margin: 0; }
+.redo { background: none; border: 0; color: rgb(var(--color-ocean-text)); font-weight: 700; font-size: 0.882rem; min-height: 48px; cursor: pointer; }
 </style>

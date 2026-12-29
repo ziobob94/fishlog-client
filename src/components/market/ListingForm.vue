@@ -161,7 +161,7 @@ textarea.field { @apply py-3; }
 }
 .photo img { @apply w-full h-full object-cover; }
 .photo.cover { @apply border-ocean border-2; }
-.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-primary text-xs font-extrabold px-2 py-0.5; }
+.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-sand text-xs font-extrabold px-2 py-0.5; }
 .photo-add {
   @apply flex flex-col items-center justify-center gap-1 border-2 border-dashed border-border bg-transparent text-ocean-text text-xs font-bold cursor-pointer;
 }
@@ -173,12 +173,12 @@ textarea.field { @apply py-3; }
 .vis-hint { @apply text-sm text-muted mt-2; }
 .chips { @apply flex flex-wrap gap-2; }
 .chip {
-  @apply inline-flex items-center min-h-[44px] px-4 rounded-full border border-border bg-surface text-foam text-sm font-semibold cursor-pointer;
+  @apply inline-flex items-center min-h-[48px] px-4 rounded-full border border-border bg-surface text-foam text-sm font-semibold cursor-pointer;
 }
 .chip.on { @apply bg-ocean border-ocean text-on-primary; }
 
 .segmented { @apply flex gap-1 p-1 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[44px] rounded-full bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
+.seg-opt { @apply flex-1 min-h-[48px] rounded-full bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 
 .form-row { @apply grid gap-3; grid-template-columns: 1fr; }

@@ -259,13 +259,13 @@ onMounted(loadSeason)
 
 .alias-hint { @apply text-sm text-muted font-normal; }
 .tabs { @apply flex gap-1 p-1 bg-surface-2 border border-border rounded-full mb-4; }
-.tab { @apply flex-1 min-h-[44px] rounded-full text-sm font-semibold text-muted border-0 bg-transparent cursor-pointer; transition: background-color var(--motion-fast), color var(--motion-fast); }
-.tab[aria-selected='true'] { @apply bg-ocean/15 text-ocean-text; }
+.tab { @apply flex-1 min-h-[48px] rounded-full text-sm font-semibold text-muted border-0 bg-transparent cursor-pointer; transition: background-color var(--motion-fast), color var(--motion-fast); }
+.tab[aria-selected='true'] { @apply bg-ocean-text/10 text-ocean-text font-extrabold; }
 .tab:focus-visible, .month-chip:focus-visible, .month-opt:focus-visible { outline: 2px solid var(--ocean); outline-offset: 2px; }
 
 .season-head { @apply flex items-start justify-between gap-3 mb-1; }
 .season-title { @apply text-xl text-foam m-0; }
-.month-chip { @apply inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full border border-border bg-surface-2 text-sm font-semibold text-foam cursor-pointer shrink-0; }
+.month-chip { @apply inline-flex items-center gap-1.5 min-h-[48px] px-3 rounded-full border border-border bg-surface-2 text-sm font-semibold text-foam cursor-pointer shrink-0; }
 .indicative { @apply flex items-center gap-1.5 text-xs text-muted mb-3; }
 .notice { @apply flex items-center gap-2 text-sm text-muted border border-dashed border-border rounded-xl p-3 mb-3; }
 

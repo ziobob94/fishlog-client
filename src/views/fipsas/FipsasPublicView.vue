@@ -45,5 +45,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.banner { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 15px; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); }
+.banner { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.882rem; border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); }
 </style>

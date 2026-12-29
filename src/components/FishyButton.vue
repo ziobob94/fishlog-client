@@ -2,9 +2,6 @@
   <!-- Fishy, l'assistente vocale: in alto a destra di ogni pagina (versione semplice). Un tocco apre Fishy e l'ascolto parte subito.
        Conserva gli stati del vecchio bottone tondo: ascolto, invio, riuscito, errore, senza rete / al limite con il numero di richieste in attesa. -->
   <div v-if="visible" class="fb-wrap" :class="{ float: floating }">
-    <Transition name="fishy-pop">
-      <span v-if="state === 'first' && bubbleOn" class="bubble" aria-hidden="true">{{ t('fishy.bubble') }}</span>
-    </Transition>
 
     <!-- Ascolto (se il foglio è chiuso): timer e tasto Ferma -->
     <div v-if="state === 'listening'" class="pill" role="group" :aria-label="t('fishy.fabAria')">
@@ -62,10 +59,6 @@ const visible = computed(() => auth.isLoggedIn && !route.meta.public && !route.m
 // La parola accanto al pesce: ogni stato ha la sua
 const word = computed(() => t(`fishy.btn.${state.value}`))
 const badge = computed(() => queued.value > 0 && (state.value === 'offline' || state.value === 'limit') ? badgeLabel(queued.value) : '')
-// Il fumetto resta solo qualche secondo e sparisce allo scroll: non deve coprire il testo sotto.
-const bubbleOn = ref(true)
-const hideBubble = () => { bubbleOn.value = false }
-let bubbleTimer = null
 const compact = ref(false) // 40 px dove lo spazio è stretto: schermo sotto i 360 px o altezza ridotta (tastiera aperta)
 const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 359px), (max-height: 480px)') : null
 const syncCompact = () => { compact.value = !!mq?.matches }
@@ -97,8 +90,8 @@ watch(visible, v => {
   helloTimer = setTimeout(() => { helloOn.value = false }, HELLO_MS)
 }, { immediate: true })
 const anim = computed(() => helloOn.value && (state.value === 'idle' || state.value === 'first') ? 'hello' : animState(state.value, okDone.value))
-onMounted(() => { bubbleTimer = setTimeout(hideBubble, 6000); window.addEventListener('scroll', hideBubble, { once: true, passive: true, capture: true }); syncCompact(); mq?.addEventListener?.('change', syncCompact) })
-onBeforeUnmount(() => { clearTimeout(okTimer); clearTimeout(helloTimer); clearTimeout(bubbleTimer); window.removeEventListener('scroll', hideBubble, { capture: true }); mq?.removeEventListener?.('change', syncCompact) })
+onMounted(() => { syncCompact(); mq?.addEventListener?.('change', syncCompact) })
+onBeforeUnmount(() => { clearTimeout(okTimer); clearTimeout(helloTimer); mq?.removeEventListener?.('change', syncCompact) })
 </script>
 
 <style scoped>
@@ -116,13 +109,12 @@ onBeforeUnmount(() => { clearTimeout(okTimer); clearTimeout(helloTimer); clearTi
 .st-offline { border-color: rgb(var(--color-muted)); }
 .st-limit { border-color: rgb(var(--color-sand-text)); border-style: dotted; }
 .ring { position: absolute; inset: -5px; border-radius: 29px; border: 3px solid transparent; border-top-color: rgb(var(--color-ocean)); border-right-color: rgb(var(--color-ocean) / .4); }
-.badge { position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+.badge { position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; font-size: 0.882rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
   background: rgb(var(--color-sand)); color: #2b1d14; border: 2px solid rgb(var(--color-ink)); }
 .mark { position: absolute; top: -6px; right: -4px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; border: 2px solid rgb(var(--color-ink)); }
 .mark.ok { background: rgb(var(--color-success)); } .mark.err { background: rgb(var(--color-danger)); }
-.bubble { position: absolute; top: calc(100% + 8px); right: 0; z-index: 5; background: rgb(var(--color-surface)); color: var(--foam); border: 2px solid var(--border); border-radius: 24px 8px 24px 24px; padding: 8px 14px; font-size: 15px; font-weight: 800; white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
 .pill { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 14px; border-radius: 24px; background: rgb(var(--color-surface)); border: 2px solid rgb(var(--color-sand-text)); color: var(--foam); }
 .rec { width: 10px; height: 10px; border-radius: 3px; background: rgb(var(--color-danger)); }
 .timer { font-size: 1rem; min-width: 3ch; }
-.stop { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: rgb(var(--color-sand-text)); color: rgb(var(--color-ink)); font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.stop { min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: rgb(var(--color-sand-text)); color: rgb(var(--color-ink)); font-weight: 800; font-size: 0.882rem; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 </style>

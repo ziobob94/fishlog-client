@@ -167,12 +167,12 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-top { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .hw-head { flex: 1 1 0; min-width: 0; display: grid; gap: 0; }
 .hw-place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sans); font-weight: 800; font-size: 1rem; color: rgb(var(--color-foam)); min-width: 0; }
-.hw-place-link { color: rgb(var(--color-foam)); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hw-place-link { color: rgb(var(--color-foam)); text-decoration: none; min-height: 48px; display: inline-flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hw-place-link:hover { text-decoration: underline; }
-.hw-refresh { min-width: 44px; min-height: 44px; margin: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: rgb(var(--color-foam)); cursor: pointer; }
+.hw-refresh { min-width: 48px; min-height: 48px; margin: 0; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: rgb(var(--color-foam)); cursor: pointer; }
 .hw-refresh[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
 .hw-refresh:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.hw-toggle { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 4px 4px 8px; border: 0; border-radius: 14px; background: none; color: rgb(var(--color-foam)); text-align: left; cursor: pointer; font: inherit; }
+.hw-toggle { flex: 1 1 11rem; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 4px 4px 8px; border: 0; border-radius: 14px; background: none; color: rgb(var(--color-foam)); text-align: left; cursor: pointer; font: inherit; }
 .hw-toggle:not(.is-open) { padding: 8px 8px 8px 12px; background: rgb(var(--color-surface-2)); }
 .hw-toggle:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-pin { flex: none; }
@@ -223,10 +223,15 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-h-w :deep(svg) { width: 14px; height: 14px; }
 .hw-h-wv { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+/* Scritte grandi: meno ore per riga e riquadri uno sotto l'altro, senza parole tagliate */
+:root[data-text='large'] .hw-hours { --n: 4; }
+:root[data-text='xlarge'] .hw-hours { --n: 3; }
+:root[data-text='xlarge'] .hw-grid { grid-template-columns: minmax(0, 1fr); }
+:root[data-text='xlarge'] .hw-wide { grid-column: auto; }
 .hw-tile { background: rgb(var(--color-surface-2)); border-radius: 14px; padding: 12px; min-width: 0; border: 0; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: block; width: 100%; }
 .hw-tile:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-wide { grid-column: span 2; }
-.hw-dt { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--color-muted)); }
+.hw-dt { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; overflow-wrap: anywhere; color: rgb(var(--color-muted)); }
 .hw-dd { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: rgb(var(--color-foam)); }
 .hw-v { font-size: 1.5rem; font-weight: 700; }
 .hw-tile small { font-size: 0.9rem; color: rgb(var(--color-muted)); }

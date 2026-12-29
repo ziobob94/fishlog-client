@@ -101,15 +101,15 @@ function pick(e) { pickerOpen.value = false; emit('react', props.c, e) }
 .comment-author { @apply no-underline text-foam; }
 .comment-mention { @apply no-underline text-ocean-text; }
 .comment-meta { @apply flex items-center gap-1 text-xs; }
-.comment-act { @apply min-h-[44px] min-w-[44px] px-2 -ml-2 bg-transparent border-none text-xs font-bold text-muted cursor-pointer; }
+.comment-act { @apply min-h-[48px] min-w-[48px] px-2 -ml-2 bg-transparent border-none text-xs font-bold text-muted cursor-pointer; }
 .comment-side { @apply flex items-center shrink-0; }
-.side-btn { @apply inline-flex items-center justify-center gap-1 min-w-[44px] min-h-[44px] bg-transparent border-none text-muted cursor-pointer; }
+.side-btn { @apply inline-flex items-center justify-center gap-1 min-w-[48px] min-h-[48px] bg-transparent border-none text-muted cursor-pointer; }
 .side-btn.liked { @apply text-sand-text; }
 .like-count { @apply text-xs; min-width: 1ch; font-variant-numeric: tabular-nums; }
 .comment-reactions, .reaction-picker { @apply flex flex-wrap gap-1.5; }
-.reaction-chip { @apply min-h-[44px] px-2.5 rounded-full border border-border bg-transparent text-xs text-foam cursor-pointer; }
+.reaction-chip { @apply min-h-[48px] px-2.5 rounded-full border border-border bg-transparent text-xs text-foam cursor-pointer; }
 .reaction-chip.mine { @apply border-sand-text; }
-.picker-btn { @apply min-w-[44px] min-h-[44px] rounded-full bg-transparent border border-border text-xl cursor-pointer; }
+.picker-btn { @apply min-w-[48px] min-h-[48px] rounded-full bg-transparent border border-border text-xl cursor-pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .reaction-picker { animation: pick-in var(--motion-fast) var(--ease-enter); }
 }

@@ -415,13 +415,13 @@ const featuredCatch = computed(() => {
   }
   .post-author-link { @apply shrink-0 no-underline; }
   .comment-author { @apply no-underline text-foam; }
-  .post-author-name { @apply text-[15px] font-bold text-foam truncate no-underline; }
+  .post-author-name { @apply text-[0.882rem] font-bold text-foam truncate no-underline inline-flex items-center min-h-[48px]; }
   .post-sub { @apply text-xs text-muted truncate; }
 
   .more-wrap { @apply relative; }
-  .more-btn { @apply flex items-center justify-center w-11 h-11 -mr-2 bg-transparent border-none text-muted cursor-pointer hover:text-foam; }
+  .more-btn { @apply flex items-center justify-center w-12 h-12 -mr-2 bg-transparent border-none text-muted cursor-pointer hover:text-foam; }
   .more-menu { @apply absolute right-0 top-11 z-20 min-w-[170px] flex flex-col bg-surface-2 border border-border rounded-xl p-1.5 shadow-lg; }
-  .more-menu button { @apply flex items-center gap-2 text-left text-sm font-semibold px-3 min-h-[44px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
+  .more-menu button { @apply flex items-center gap-2 text-left text-sm font-semibold px-3 min-h-[48px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
   .more-menu button.danger { @apply text-danger-text; }
 
   .post-media { @apply relative -mx-4 sm:mx-0; }
@@ -432,24 +432,24 @@ const featuredCatch = computed(() => {
   .media-coords { @apply left-3 font-mono text-xs font-medium text-ocean-text; }
   .media-count { @apply right-3; }
 
-  .action-row { @apply flex items-center -ml-1.5 gap-3; }
-  .act-btn { @apply flex items-center justify-center w-11 h-11 bg-transparent border-none text-foam cursor-pointer; }
-  .act-btn.act-count { @apply w-auto min-w-[44px] gap-1 pl-2.5 pr-0.5; }
-  .act-n { @apply text-[15px] font-medium leading-none; min-width: 1ch; font-variant-numeric: tabular-nums; }
+  .action-row { @apply flex items-center -ml-1.5 gap-x-3; flex-wrap: wrap; }
+  .act-btn { @apply flex items-center justify-center min-w-[48px] min-h-[48px] px-2 bg-transparent border-none text-foam cursor-pointer; }
+  .act-btn.act-count { @apply w-auto min-w-[48px] gap-1 pl-2.5 pr-0.5; }
+  .act-n { @apply text-[0.882rem] font-medium leading-none; min-width: 1ch; font-variant-numeric: tabular-nums; }
   .act-btn.liked, .act-btn.saved { @apply text-sand-text; }
 
   .post-text { @apply flex flex-col gap-1.5; }
   .post-lead { @apply flex flex-col gap-2 pt-1; }
-  .post-lead-body { @apply text-[17px] leading-relaxed text-foam whitespace-pre-wrap break-words; }
+  .post-lead-body { @apply text-[1rem] leading-relaxed text-foam whitespace-pre-wrap break-words; }
   .post-lead .post-title { @apply text-lg; }
-  .comments-link { @apply self-start min-h-[36px] bg-transparent border-none px-0 -mt-1 text-sm text-muted cursor-pointer text-left; }
+  .comments-link { @apply self-start min-h-[48px] bg-transparent border-none px-0 -mt-1 text-sm text-muted cursor-pointer text-left; }
 
   .post-title {
     @apply font-bold text-base leading-snug;
   }
 
   .post-body {
-    @apply text-[15px] leading-normal whitespace-pre-wrap break-words;
+    @apply text-[0.882rem] leading-normal whitespace-pre-wrap break-words;
   }
 
   .mini-avatar {
@@ -479,7 +479,7 @@ const featuredCatch = computed(() => {
   }
 
   .user-modal-close {
-    @apply absolute top-2 right-2 w-11 h-11 rounded-full bg-transparent border-none text-muted cursor-pointer flex items-center justify-center hover:text-foam;
+    @apply absolute top-2 right-2 w-12 h-12 rounded-full bg-transparent border-none text-muted cursor-pointer flex items-center justify-center hover:text-foam;
   }
 
   .user-modal-avatar {
@@ -491,7 +491,7 @@ const featuredCatch = computed(() => {
   }
 
   .catch-pill { @apply inline-block rounded-full px-3 py-1.5 text-[0.9rem] font-extrabold bg-sand; color: #1a1204; }
-  .linked-session { @apply flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-2xl border border-border bg-surface no-underline text-foam; }
+  .linked-session { @apply flex items-center gap-3 px-3 py-2.5 min-h-[48px] rounded-2xl border border-border bg-surface no-underline text-foam; }
   .linked-ico { @apply w-10 h-10 shrink-0 rounded-lg bg-surface-2 text-ocean-text flex items-center justify-center; }
   .linked-text { @apply flex flex-col min-w-0; }
   .linked-label { @apply text-xs font-bold uppercase text-ocean-text; letter-spacing: 0.14em; }
@@ -523,7 +523,7 @@ const featuredCatch = computed(() => {
   }
 
   .lightbox-close {
-    @apply absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border-none text-white cursor-pointer;
+    @apply absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/25 border-none text-white cursor-pointer;
   }
 
   .attendance-block {
@@ -580,7 +580,8 @@ const featuredCatch = computed(() => {
   }
 
   .switch {
-    @apply relative inline-flex items-center w-9 h-5 rounded-full bg-surface-2 border border-border shrink-0 transition-colors;
+    @apply relative inline-flex items-center rounded-full bg-surface-2 border-2 border-border-light shrink-0 transition-colors;
+    width: 56px; height: 32px;
   }
 
   .switch.on {
@@ -588,12 +589,13 @@ const featuredCatch = computed(() => {
   }
 
   .switch-knob {
-    @apply absolute left-0.5 w-3.5 h-3.5 rounded-full bg-muted transition-transform duration-base;
+    @apply absolute rounded-full bg-muted transition-transform duration-base;
+    left: 2px; width: 24px; height: 24px;
   }
 
   .switch.on .switch-knob {
     @apply bg-white;
-    transform: translateX(1rem);
+    transform: translateX(24px);
   }
 
   .event-info {
@@ -638,7 +640,7 @@ const featuredCatch = computed(() => {
   }
 
   .engagement-row .btn {
-    @apply min-h-[36px] px-3 gap-1.5 text-xs font-semibold rounded-full border-transparent bg-surface-2/70 text-foam shadow-none;
+    @apply min-h-[48px] px-3 gap-1.5 text-xs font-semibold rounded-full border-transparent bg-surface-2/70 text-foam shadow-none;
   }
 
   .like-btn.liked {
@@ -669,7 +671,7 @@ const featuredCatch = computed(() => {
   .comment-body { @apply flex flex-col gap-0.5; }
   .comment-time { @apply text-xs; }
   .comment-row .mini-avatar, .comment-row .mini-placeholder { @apply w-9 h-9 shrink-0; }
-  .comment-remove { @apply w-11 h-11 p-0; }
+  .comment-remove { @apply w-12 h-12 p-0; }
 
   .comment-body {
     @apply flex-1 min-w-0;
@@ -684,7 +686,7 @@ const featuredCatch = computed(() => {
   }
 
   .replying-to { @apply flex items-center justify-between; }
-  .replying-cancel { @apply inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-transparent border-none text-muted cursor-pointer; }
+  .replying-cancel { @apply inline-flex items-center justify-center min-w-[48px] min-h-[48px] bg-transparent border-none text-muted cursor-pointer; }
 
   .comment-row-input input {
     @apply text-sm flex-1 rounded-full px-4;

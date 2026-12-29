@@ -318,7 +318,7 @@ onMounted(() => {
 .market-title { @apply text-3xl font-bold text-foam; }
 
 .segmented { @apply flex gap-0.5 p-0.5 mb-2 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[36px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
+.seg-opt { @apply flex-1 min-h-[48px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 
 .search-row { @apply flex items-center gap-1.5 mb-2; }
@@ -330,17 +330,17 @@ onMounted(() => {
 }
 .filter-btn.active { @apply border-ocean text-ocean-text; background: var(--ocean-glow); }
 .filter-count-badge {
-  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-sand text-on-primary text-xs font-bold px-1;
+  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-sand text-on-sand text-xs font-bold px-1;
 }
 
 .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  @apply inline-flex items-center gap-1.5 shrink-0 min-h-[32px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
+  @apply inline-flex items-center gap-1.5 shrink-0 min-h-[48px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
 }
 .chip-on { @apply bg-ocean border-ocean text-on-primary; }
 .active-filters { @apply flex flex-wrap items-center gap-2 mb-3; }
-.chip-remove { @apply min-h-[44px] px-3; background: var(--ocean-glow); @apply text-ocean-text border-ocean; }
+.chip-remove { @apply min-h-[48px] px-3; background: var(--ocean-glow); @apply text-ocean-text border-ocean; }
 
 .listings-grid {
   @apply grid gap-3;
@@ -349,7 +349,7 @@ onMounted(() => {
 .shops-grid { @apply grid gap-3; grid-template-columns: minmax(0, 1fr); }
 .view-wrap { @apply relative shrink-0; }
 .view-menu { @apply absolute right-0 top-11 z-30 min-w-[190px] flex flex-col bg-surface-2 border border-border rounded-xl p-1.5 shadow-lg; }
-.view-menu button { @apply flex items-center gap-2.5 text-left text-sm font-semibold px-3 min-h-[44px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
+.view-menu button { @apply flex items-center gap-2.5 text-left text-sm font-semibold px-3 min-h-[48px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
 .view-menu button.on { @apply text-ocean-text; }
 .listings-grid.gv-list, .listings-grid.gv-large { grid-template-columns: minmax(0, 1fr); }
 .listings-grid.gv-grid3 { @apply gap-2; grid-template-columns: repeat(3, minmax(0, 1fr)); }

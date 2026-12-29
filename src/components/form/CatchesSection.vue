@@ -526,8 +526,8 @@ function confirmRemove() {
   align-items: center; background: var(--surface, #0a1929);
   border: 1px solid var(--border, #2a3f55); border-radius: 8px;
   color: var(--text-muted, #6b8fa8); cursor: pointer; display: flex;
-  height: 34px; justify-content: center; transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
-  width: 34px;
+  height: 48px; justify-content: center; transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
+  width: 48px;
 }
 .row-icon-btn:hover { background: var(--surface-2, #0d2035); border-color: var(--ocean, #0ea5e9); color: var(--ocean, #0ea5e9); }
 
@@ -604,25 +604,25 @@ function confirmRemove() {
 .switch-text { color: var(--foam, #cde); font-size: 0.9rem; font-weight: 600; }
 
 .switch {
-  background: var(--border, #2a3f55);
+  background: var(--border-light, #2a3f55);
   border-radius: 999px;
   display: inline-block;
-  height: 22px;
+  height: 32px;
   position: relative;
   transition: background-color var(--motion-base);
-  width: 40px;
+  width: 56px;
 }
 .switch.on { background: var(--success, #5cd98a); }
 .switch input {
-  height: 100%; left: 0; margin: 0; opacity: 0;
-  position: absolute; top: 0; width: 100%; cursor: pointer;
+  height: calc(100% + 16px); left: -4px; margin: 0; opacity: 0;
+  position: absolute; top: -8px; width: calc(100% + 8px); cursor: pointer;
 }
 .switch-knob {
-  background: #fff; border-radius: 50%; height: 16px;
-  left: 3px; position: absolute; top: 3px;
-  transition: transform var(--motion-base); width: 16px;
+  background: #fff; border-radius: 50%; height: 24px;
+  left: 4px; position: absolute; top: 4px;
+  transition: transform var(--motion-base); width: 24px;
 }
-.switch.on .switch-knob { transform: translateX(18px); }
+.switch.on .switch-knob { transform: translateX(24px); }
 
 .catches-empty {
   color: var(--text-muted, #6b8fa8);

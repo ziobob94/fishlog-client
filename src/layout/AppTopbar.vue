@@ -1,6 +1,6 @@
 <template>
-  <header class="sticky z-[100] flex items-center gap-0 pl-2 pr-3 sm:pl-3 sm:pr-4 py-2 border-b-2 border-border"
-    style="top: env(safe-area-inset-top); background: rgb(var(--color-ink) / 0.96); backdrop-filter: blur(12px)">
+  <header class="topbar sticky z-[100] flex flex-wrap items-center gap-y-1 gap-x-0 pl-2 pr-3 sm:pl-3 sm:pr-4 py-2 border-b-2 border-border" :class="`tone-${tone}`"
+    style="top: env(safe-area-inset-top)">
     <button
       class="tb-btn"
       :aria-label="t('nav.menu')"
@@ -12,8 +12,6 @@
     <RouterLink to="/" class="max-sm:hidden inline-flex items-center ml-1" aria-label="FishLog"><FishLogo :size="30" /></RouterLink>
 
     <div class="ml-auto flex items-center gap-1">
-      <FishyButton />
-
       <RouterLink
         to="/chat"
         class="tb-btn relative"
@@ -37,7 +35,7 @@
       <RouterLink to="/board" class="md:hidden tb-btn" :aria-label="t('nav.board')">
         <span class="topbar-avatar">
           <img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" />
-          <span v-else>{{ userInitials }}</span>
+          <span v-else>{{ userInitials.slice(0, 1) }}</span>
         </span>
         <span>{{ t('nav.meShort') }}</span>
       </RouterLink>
@@ -85,6 +83,8 @@
           </RouterLink>
         </div>
       </div>
+      <!-- Fishy è sempre l'ultimo a destra -->
+      <FishyButton class="ml-1" />
     </div>
 
     <span
@@ -105,6 +105,7 @@
 
 <script setup>
 import { toInitials } from '../utils/initials.js'
+import { toneOf } from '../utils/tone.js'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -121,6 +122,7 @@ defineEmits(['toggle-sidebar'])
 
 const { t, locale } = useI18n()
 const route = useRoute()
+const tone = computed(() => toneOf(route.path))
 const router = useRouter()
 const offline = useOfflineStore()
 const sessions = useSessionStore()
@@ -235,19 +237,28 @@ const statusTitle = computed(() => {
 </script>
 
 <style scoped>
+.topbar { background: var(--tone, var(--b-casa)); }
+.tone-casa { --tone: var(--b-casa); } .tone-pesca { --tone: var(--b-pesca); } .tone-gior { --tone: var(--b-gior); } .tone-pesci { --tone: var(--b-pesci); }
+.tone-amici { --tone: var(--b-amici); } .tone-merc { --tone: var(--b-merc); } .tone-gare { --tone: var(--b-gare); } .tone-io { --tone: var(--b-io); }
+@media (min-width: 768px) { .topbar { background: rgb(var(--color-ink)); } }
+/* Onda sotto la barra in alto (solo telefono) */
+.topbar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
+  background: var(--tone, var(--b-casa)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0h390v6c-30 9-60 9-100 1S210 0 170 7 90 16 0 7Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 16' preserveAspectRatio='none'%3E%3Cpath d='M0 0h390v6c-30 9-60 9-100 1S210 0 170 7 90 16 0 7Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+@media (min-width: 768px) { .topbar::after { display: none; } }
 /* Ogni icona ha la sua parola sotto; area di tocco almeno 48 px */
 .tb-btn {
   @apply flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[52px] px-1 rounded-xl bg-transparent border-none cursor-pointer no-underline text-foam font-extrabold;
-  font-size: 15px; line-height: 1;
+  font-size: 0.882rem; line-height: 1;
 }
 .tb-btn:hover { @apply bg-surface-2 text-foam; }
 .topbar-avatar {
   @apply flex items-center justify-center w-[26px] h-[26px] rounded-full text-on-primary font-extrabold overflow-hidden no-underline;
-  background: var(--pb); font-size: 15px;
+  background: var(--pb); font-size: 0.882rem;
 }
 .topbar-avatar img { @apply w-full h-full object-cover; }
 .notif-dot {
-  @apply absolute top-0 right-0 bg-danger text-white text-[0.9rem] font-extrabold rounded-full px-1.5 py-0.5 leading-none;
+  @apply absolute top-0 bg-danger text-white font-extrabold rounded-full px-1.5 py-0.5 leading-none;
+  left: calc(50% + 6px); font-size: 0.88rem; min-width: 22px; text-align: center;
 }
 .notif-panel {
   @apply fixed right-3 max-h-96 overflow-y-auto z-[110] p-0;
@@ -269,7 +280,7 @@ const statusTitle = computed(() => {
 }
 .notif-row.unread .notif-row-link { @apply font-medium; }
 .notif-remove {
-  @apply flex items-center justify-center w-11 h-11 mr-2 rounded text-muted bg-transparent border-none
+  @apply flex items-center justify-center w-12 h-12 mr-2 rounded text-muted bg-transparent border-none
          cursor-pointer hover:text-danger-text hover:bg-danger/10 transition-colors shrink-0;
 }
 

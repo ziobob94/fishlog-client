@@ -206,30 +206,30 @@ function frecce(e) {
 </script>
 
 <style scoped>
-.banner { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 15px; border: 1px solid rgb(var(--color-border)); background: rgb(var(--color-surface-2)); }
+.banner { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; margin-bottom: 12px; font-size: 0.882rem; border: 1px solid rgb(var(--color-border)); background: rgb(var(--color-surface-2)); }
 .banner.off { border-color: rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); }
-.pill { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid rgb(var(--color-border)); color: rgb(var(--color-foam)); font-weight: 700; transition: background var(--motion-fast, 120ms); }
+.pill { min-width: 48px; min-height: 48px; border-radius: 999px; border: 1px solid rgb(var(--color-border)); color: rgb(var(--color-foam)); font-weight: 700; transition: background var(--motion-fast, 120ms); }
 .pill.on { background: rgb(var(--color-ocean)); color: rgb(var(--color-on-primary)); border-color: rgb(var(--color-ocean)); }
 .pill:focus-visible, .riga:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.tag.ok { font-size: 15px; padding: 2px 8px; border-radius: 8px; border: 1px solid rgb(var(--color-success)); color: rgb(var(--color-success-text)); }
+.tag.ok { font-size: 0.882rem; padding: 2px 8px; border-radius: 8px; border: 1px solid rgb(var(--color-success)); color: rgb(var(--color-success-text)); }
 .righe { border-top: 1px solid rgb(var(--color-border)); }
 .riga { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; text-align: left; min-height: 56px; padding: 8px 4px; border-bottom: 1px solid rgb(var(--color-border) / .6); transition: background var(--motion-fast, 120ms); }
 button.riga:hover { background: rgb(var(--color-surface-2)); }
 .riga.sel { background: rgb(var(--color-ocean) / .12); } .riga.ex { opacity: .7; }
 .gara { color: rgb(var(--color-ocean-text)); font-weight: 700; text-align: center; }
-.nome { display: grid; } .nome small { color: rgb(var(--color-muted)); font-size: 15px; }
-.punti { display: grid; justify-items: end; font-size: 18px; font-weight: 700; }
-.posto-tag { font-size: 15px; font-weight: 600; border: 1px solid rgb(var(--color-border-light)); border-radius: 999px; padding: 1px 8px; color: rgb(var(--color-foam)); }
+.nome { display: grid; } .nome small { color: rgb(var(--color-muted)); font-size: 0.882rem; }
+.punti { display: grid; justify-items: end; font-size: 1.059rem; font-weight: 700; }
+.posto-tag { font-size: 0.882rem; font-weight: 600; border: 1px solid rgb(var(--color-border-light)); border-radius: 999px; padding: 1px 8px; color: rgb(var(--color-foam)); }
 .posto-tag.top { border-color: rgb(var(--color-success)); color: rgb(var(--color-success-text)); }
 .foglio { display: grid; gap: 12px; padding: 4px 4px 12px; }
-.campo { display: grid; gap: 6px; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); }
+.campo { display: grid; gap: 6px; font-size: 0.882rem; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); }
 .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; }
-.stepper button { min-height: 56px; border-radius: 14px; border: 1px solid rgb(var(--color-border)); font-size: 24px; color: rgb(var(--color-foam)); }
+.stepper button { min-height: 56px; border-radius: 14px; border: 1px solid rgb(var(--color-border)); font-size: 1.412rem; color: rgb(var(--color-foam)); }
 .stepper button:disabled { opacity: .4; }
 .campo > input, .stepper input, .grande { min-height: 48px; }
-.stepper input, .grande { min-height: 56px; text-align: center; font-size: 28px; font-weight: 700; }
+.stepper input, .grande { min-height: 56px; text-align: center; font-size: 1.647rem; font-weight: 700; }
 .riepilogo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .riepilogo div { background: rgb(var(--color-surface-2)); border-radius: 12px; padding: 8px 10px; display: grid; }
-.riepilogo span { font-size: 15px; text-transform: uppercase; color: rgb(var(--color-muted)); } .riepilogo b { font-size: 22px; }
+.riepilogo span { font-size: 0.882rem; text-transform: uppercase; color: rgb(var(--color-muted)); } .riepilogo b { font-size: 1.294rem; }
 .state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
 </style>

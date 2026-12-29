@@ -280,11 +280,11 @@ async function siteRequest(requested) {
 .section-label { @apply text-xs font-bold uppercase text-muted; letter-spacing: 0.14em; }
 .who { @apply grid grid-cols-2 gap-3 border-0; }
 .who legend, .checks legend { @apply text-xs font-bold uppercase text-muted mb-2; letter-spacing: 0.14em; }
-.who-option { @apply flex flex-col gap-0.5 normal-case p-3 rounded-lg border-2 border-border bg-surface cursor-pointer text-foam min-h-[44px]; letter-spacing: 0; font-size: 1rem; }
+.who-option { @apply flex flex-col gap-0.5 normal-case p-3 rounded-lg border-2 border-border bg-surface cursor-pointer text-foam min-h-[48px]; letter-spacing: 0; font-size: 1rem; }
 .who-option.active { @apply border-ocean; background: var(--ocean-glow); }
 .who-option:focus-within { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .checks { @apply flex flex-col gap-2 border-0; }
-.check-row { @apply flex items-center gap-3 normal-case text-foam text-sm p-3 rounded-lg border border-border bg-surface cursor-pointer min-h-[44px]; letter-spacing: 0; font-weight: 600; }
+.check-row { @apply flex items-center gap-3 normal-case text-foam text-sm p-3 rounded-lg border border-border bg-surface cursor-pointer min-h-[48px]; letter-spacing: 0; font-weight: 600; }
 .check-row.active { @apply border-ocean; background: var(--ocean-glow); }
 .check-row input { @apply w-5 h-5 shrink-0; }
 .readonly p { @apply m-0; }
