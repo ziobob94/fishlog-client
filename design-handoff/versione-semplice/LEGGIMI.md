@@ -16,13 +16,26 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 
 1. Un solo bottone rosso principale per schermata (68 px). Gli altri almeno 48 px.
 2. Ogni icona ha la sua parola accanto. Mai un'icona da sola.
-3. «Indietro» scritto, sempre in alto a sinistra. Fishy sempre in alto a destra: sostituisce il bottone tondo (`FishyFab.vue`).
+3. «Indietro» scritto, sempre in alto a sinistra. Fishy sempre in alto a destra (vedi «Scelte confermate»).
 4. Testo base 17 px, mai sotto 15. Numeri in Fraunces, niente JetBrains Mono.
 5. Niente gesti obbligatori (trascinare, tenere premuto, scorrere di lato).
 6. I dettagli tecnici (montatura, pressione, direzione precisa del vento) restano, ma un passo più in là e facoltativi. Non eliminare campi.
 7. Ogni parte dell'app ha il suo colore di intestazione (`--b-casa`, `--b-pesca`, `--b-gior`, `--b-pesci`, `--b-amici`, `--b-merc`, `--b-gare`, `--b-io`).
 8. Contrasto almeno 4,5:1. Il colore non è mai l'unico segnale.
 9. Movimento solo con `prefers-reduced-motion: no-preference` e secondo l'opzione «I disegni si muovono?» (come il telefono, sì, no).
+
+## Scelte confermate
+
+Confermate dal proprietario dell'app il 29 dicembre 2026: non riproporre alternative.
+
+1. **Fishy al posto del bottone tondo.** `FishyFab.vue` non galleggia più sulle pagine. Fishy sta qui:
+   - in alto a destra, in tutte le pagine con la barra in basso e nelle altre dove il disegno lo mostra;
+   - in Casa (`A1`, `A2`) con il bottone «Dillo a Fishy», perché in alto ci sono Avvisi e Io;
+   - nella giornata in corso (`B2`, `B3`) con la barra «Dillo a Fishy» in fondo, sempre visibile;
+   - sul computer (`P1`) nel menu laterale.
+   - Non compare nei moduli da riempire e nelle conferme, come oggi.
+   - Gli stati del bottone di oggi restano su questi bottoni: ascolto, invio, riuscito, errore, numero di richieste in attesa. Un tocco apre `C1` e l'ascolto parte subito.
+2. **«Pesca» serve solo per pescare.** `CreateSheet.vue` non si apre più dal bottone centrale. Tutte le sue voci restano: racconto, storia e uscita insieme da «Racconta qualcosa» (`F2`); annuncio da «Vendi» (`G1`, `G5`); messaggio e chat di gruppo da Messaggi (`F7`); gruppo di pesca da Gruppi (`F10`).
 
 ## Barra in basso
 
