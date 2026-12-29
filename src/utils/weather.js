@@ -21,12 +21,14 @@ export function fmtSigned(v, digits = 2) {
 
 // ── Vento ─────────────────────────────────────────────────────────────────────
 const COMPASS = [
-  ['N', 'nord', 'Tramontana'], ['NE', 'nord-est', 'Grecale'], ['E', 'est', 'Levante'], ['SE', 'sud-est', 'Scirocco'],
-  ['S', 'sud', 'Ostro'], ['SO', 'sud-ovest', 'Libeccio'], ['O', 'ovest', 'Ponente'], ['NO', 'nord-ovest', 'Maestrale'],
+  ['N', 'nord', 'Tramontana'], ['NNE', 'nord-nord-est', 'Grecale-Tramontana'], ['NE', 'nord-est', 'Grecale'], ['ENE', 'est-nord-est', 'Grecale-Levante'],
+  ['E', 'est', 'Levante'], ['ESE', 'est-sud-est', 'Levante-Scirocco'], ['SE', 'sud-est', 'Scirocco'], ['SSE', 'sud-sud-est', 'Ostro-Scirocco'],
+  ['S', 'sud', 'Ostro'], ['SSO', 'sud-sud-ovest', 'Ostro-Libeccio'], ['SO', 'sud-ovest', 'Libeccio'], ['OSO', 'ovest-sud-ovest', 'Libeccio-Ponente'],
+  ['O', 'ovest', 'Ponente'], ['ONO', 'ovest-nord-ovest', 'Ponente-Maestrale'], ['NO', 'nord-ovest', 'Maestrale'], ['NNO', 'nord-nord-ovest', 'Maestrale-Tramontana'],
 ]
 export function compass(deg) {
   if (!isNum(deg)) return null
-  const i = Math.round((((deg % 360) + 360) % 360) / 45) % 8
+  const i = Math.round((((deg % 360) + 360) % 360) / 22.5) % 16
   return { abbr: COMPASS[i][0], name: COMPASS[i][1], wind: COMPASS[i][2] }
 }
 export const CALM_KMH = 2
