@@ -99,6 +99,9 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   html { font-size: 18px; overflow-x: clip; }
+  /* «Testo più grande»: tutto ciò che è in rem cresce, e i pulsanti restano comodi da toccare */
+  html.big-text { font-size: 21px; }
+  html.big-text .btn, html.big-text .fl-btn1, html.big-text .fl-btn2 { min-height: 56px; }
 
   body {
     @apply bg-ink text-foam font-sans antialiased min-h-screen;
@@ -175,9 +178,9 @@
   select option { @apply bg-surface-2; }
 
   label {
-    @apply block text-muted font-semibold uppercase mb-1.5;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+    @apply block text-muted font-semibold mb-1.5;
+    font-size: 0.875rem;
+    letter-spacing: 0;
   }
 
   /* Focus sempre visibile da tastiera */
@@ -216,7 +219,7 @@
   }
 
   .badge {
-    @apply inline-block rounded px-1.5 py-0.5 text-[0.68rem] font-bold uppercase tracking-wide;
+    @apply inline-block rounded px-1.5 py-0.5 text-xs font-bold;
   }
   .badge-ocean   { background: var(--ocean-glow); @apply border border-ocean text-ocean-text; }
   .badge-sand    { @apply bg-amber-500/10 border border-sand text-sand-text; }
@@ -231,7 +234,7 @@
   .form-group.full { grid-column: 1 / -1; }
 
   .section-divider {
-    @apply flex items-center gap-3 text-muted text-xs font-bold uppercase tracking-widest my-5;
+    @apply flex items-center gap-3 text-muted text-sm font-bold my-5;
   }
   .section-divider::before,
   .section-divider::after {
@@ -279,7 +282,7 @@ body::before {
    Nuova uscita, Uscita in corso, Aggiungi cattura, Chiudi uscita, Dati uscita.
    Non stanno in @layer così battono lo stile globale dei campi. ── */
 .fl-mono { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
-.fl-lab { display: block; margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.fl-lab { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
 .req { color: var(--danger); margin-left: 2px; font-weight: 800; }
 .fl-error { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--danger); }
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger) !important; }

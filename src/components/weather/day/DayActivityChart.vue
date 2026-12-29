@@ -21,7 +21,7 @@ const marks = computed(() => [['r', props.sunrise], ['s', props.sunset]].map(([k
 const aria = computed(() => t('weather.day.actAria', { label: props.label, windows: props.windows.length ? props.windows.map(w => `${w.from}-${w.to}`).join(', ') : t('weather.day.noWindow') }))
 </script>
 <style scoped>
-.wx-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .74rem; color: rgb(var(--color-muted)); margin-top: 6px; }
+.wx-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .75rem; color: rgb(var(--color-muted)); margin-top: 6px; }
 .wx-leg span { display: inline-flex; align-items: center; gap: 6px; }
 .k { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
 .k-r { background: rgb(var(--color-ocean-text)); opacity: .6; } .k-s { border-top: 2px dashed rgb(var(--color-sand-text)); height: 0; }

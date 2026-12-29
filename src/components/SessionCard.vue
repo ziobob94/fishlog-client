@@ -9,6 +9,7 @@
     <!-- Thumbnail -->
     <RulerFrame :ruler="!session.thumbnail" class="relative w-24 shrink-0 sm:w-auto aspect-square sm:aspect-video bg-surface-2 overflow-hidden">
       <img
+        alt=""
         v-if="session.thumbnail"
         :src="session.thumbnail"
         loading="lazy"
@@ -32,7 +33,7 @@
         {{ [session.technique && cap(session.technique), session.location?.spot || session.location?.name].filter(Boolean).join(' · ') }}
       </p>
       <div class="flex flex-wrap gap-1.5">
-        <span v-if="session.totalCatches != null" class="chip chip-ocean">{{ t('sessions.catchesCount', { n: session.totalCatches }) }}</span>
+        <span v-if="catchCount != null" class="chip chip-ocean">{{ t('sessions.catchesCount', { n: catchCount }) }}</span>
         <span v-if="session.bestCatch" class="chip chip-sand">{{ session.bestCatch }}</span>
         <span v-if="session._pending" class="chip chip-sand icon-inline"><Hourglass :size="12" /> {{ t('offline.sessionPendingBadge') }}</span>
       </div>
@@ -43,6 +44,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { catchCountOf } from '../utils/catchCount.js'
 import {
   Fish, Anchor, Wind, Feather, MapPin, Trophy, Clock, Waves, Hourglass,
   Sun, CloudSun, Cloud, CloudRain, CloudFog
@@ -61,6 +63,7 @@ const coords = computed(() => {
   return `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} · ${Math.abs(lng).toFixed(2)}°${lng >= 0 ? 'E' : 'O'}`
 })
 
+const catchCount = computed(() => catchCountOf(props.session))
 const cap = v => v.charAt(0).toUpperCase() + v.slice(1)
 const fmtDate = d => new Date(d).toLocaleDateString('it-IT', { day:'2-digit', month:'short', year:'numeric' })
 

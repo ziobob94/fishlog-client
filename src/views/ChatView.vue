@@ -21,7 +21,7 @@
       <div v-if="query.trim().length >= 2" class="search-results">
         <template v-for="u in userStore.results" :key="u._id">
           <button v-if="statusFor(u._id) === 'friends'" type="button" class="search-result-row search-result-clickable" @click="goToThread(u._id)">
-            <img v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
+            <img alt="" v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(u) }}</span>
             <span class="member-name">{{ u.displayName || u.email }}</span>
             <span class="badge badge-ocean ml-auto">{{ t('chat.search.openChat') }}</span>
@@ -29,7 +29,7 @@
 
           <div v-else class="search-result-row">
             <RouterLink :to="`/users/${u._id}`" class="member-info">
-              <img v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
+              <img alt="" v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
               <span v-else class="mini-placeholder">{{ initials(u) }}</span>
               <span class="member-name">{{ u.displayName || u.email }}</span>
             </RouterLink>
@@ -84,7 +84,7 @@
               <span class="conversation-avatar-placeholder group-avatar"><UsersRound :size="22" /></span>
             </template>
             <template v-else>
-              <img v-if="c.user?.avatar" :src="c.user.avatar" class="conversation-avatar" />
+              <img alt="" v-if="c.user?.avatar" :src="c.user.avatar" class="conversation-avatar" />
               <span v-else class="conversation-avatar-placeholder">{{ initials(c.user) }}</span>
             </template>
             <div class="conversation-body">
@@ -115,7 +115,7 @@
         <RouterLink to="/chat" class="icon-btn" :aria-label="t('common.back')"><ArrowLeft :size="18" /></RouterLink>
         <RouterLink v-if="friend" :to="`/users/${friend._id}`" class="chat-header-info">
           <span class="chat-avatar">
-            <img v-if="friend.avatar" :src="friend.avatar" class="mini-avatar" />
+            <img alt="" v-if="friend.avatar" :src="friend.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(friend) }}</span>
             <span v-if="friend.online" class="online-dot"></span>
           </span>

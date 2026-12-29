@@ -17,7 +17,7 @@
         <label class="fl-lab" for="ess-where">{{ t('sessionForm.essential.where') }} <span class="req" :title="t('sessionForm.essential.required')">*</span></label>
         <PlaceInput id="ess-where" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" :invalid="!!essErr.where" required :placeholder="t('sessionForm.fields.locationNamePlaceholder')" @place="applyPlace" />
         <p v-if="essErr.where" id="ess-where-err" class="fl-error" role="alert">{{ t('sessionForm.essential.whereRequired') }}</p>
-        <p v-if="f.location.coords.lat && f.location.coords.lng" class="fl-hint fl-mono">{{ f.location.coords.lat }}°N · {{ f.location.coords.lng }}°E · {{ t('sessionForm.essential.detected') }}</p>
+        <p v-if="f.location.coords.lat && f.location.coords.lng" class="fl-hint">{{ t('sessionForm.essential.detected') }}</p>
       </section>
 
       <section>

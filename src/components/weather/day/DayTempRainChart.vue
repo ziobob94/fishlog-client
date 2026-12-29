@@ -36,7 +36,7 @@ const aria = computed(() => {
 })
 </script>
 <style scoped>
-.wx-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .74rem; color: rgb(var(--color-muted)); margin-top: 6px; }
+.wx-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .75rem; color: rgb(var(--color-muted)); margin-top: 6px; }
 .wx-leg span { display: inline-flex; align-items: center; gap: 6px; }
 .k { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
 .k-t { background: rgb(var(--color-sand-text)); } .k-r { background: rgb(var(--color-ocean-text)); height: 8px; opacity: .6; } .k-s { border-top: 2px dashed rgb(var(--color-sand-text)); height: 0; }

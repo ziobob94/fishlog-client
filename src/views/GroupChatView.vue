@@ -29,10 +29,10 @@
         <div class="members-list">
           <div v-for="m in group.members" :key="m._id" class="member-row">
             <div class="member-info">
-              <img v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
+              <img alt="" v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
               <span v-else class="mini-placeholder">{{ initials(m) }}</span>
               <span class="member-name">{{ m.displayName || m.email }}</span>
-              <span v-if="m._id === group.owner" class="badge badge-sand shrink-0" style="font-size:.6rem">{{ t('chat.group.owner') }}</span>
+              <span v-if="m._id === group.owner" class="badge badge-sand shrink-0" style="font-size:.75rem">{{ t('chat.group.owner') }}</span>
             </div>
             <button
               v-if="group.isOwner && m._id !== auth.user?._id"
@@ -47,7 +47,7 @@
           <div class="friends-list">
             <div v-for="f in addableFriends" :key="f._id" class="member-row">
               <div class="member-info">
-                <img v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
+                <img alt="" v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
                 <span v-else class="mini-placeholder">{{ initials(f) }}</span>
                 <span class="member-name">{{ f.displayName || f.email }}</span>
               </div>

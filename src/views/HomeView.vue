@@ -4,7 +4,7 @@
     <RouterLink v-if="sessions.ongoing" :to="{ path: `/session/${sessions.ongoing._id}/edit`, hash: '#section-catches' }" class="ongoing-panel">
       <span class="pulse-dot" aria-hidden="true"></span>
       <span class="ongoing-text">
-        <span class="ongoing-eyebrow">{{ t('home.ongoingElapsed', { h: elapsed.h, m: elapsed.m }) }}</span>
+        <span class="ongoing-eyebrow">{{ forgotten ? t('home.ongoingForgotten', { h: elapsed.h }) : t('home.ongoingElapsed', { h: elapsed.h, m: elapsed.m }) }}</span>
         <span class="ongoing-name">{{ sessions.ongoing.title || sessions.ongoing.location?.name || t('session.untitled') }}</span>
         <span class="ongoing-meta">{{ t('home.ongoingCatches', ongoingCatches) }}</span>
       </span>
@@ -59,6 +59,8 @@ const elapsed = computed(() => {
   const [h, m] = elapsedLabel(sessions.ongoing, now.value).split(':')
   return { h: Number(h), m: m }
 })
+// Più di 12 ore: probabilmente si è dimenticato di terminarla, lo diciamo con garbo
+const forgotten = computed(() => elapsed.value.h >= 12)
 const ongoingCatches = computed(() => sessions.ongoing?.catches?.length || 0)
 
 const shortcuts = [

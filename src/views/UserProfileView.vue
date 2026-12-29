@@ -11,7 +11,7 @@
     <div v-else>
     <div class="card profile-card">
       <div class="profile-head">
-        <img v-if="user.avatar" :src="user.avatar" class="avatar" />
+        <img alt="" v-if="user.avatar" :src="user.avatar" class="avatar" />
         <span v-else class="avatar-placeholder">{{ initials }}</span>
         <div>
           <h2>{{ user.displayName || t('session.untitled') }}</h2>
@@ -182,6 +182,6 @@ async function onRemove() {
 a.pstat:active { background: var(--ocean-glow); }
 a.pstat:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .pstat-n { @apply text-lg font-bold text-foam; }
-.pstat-l { @apply text-[0.7rem] uppercase text-muted; letter-spacing: 0.14em; }
+.pstat-l { @apply text-xs uppercase text-muted; letter-spacing: 0.14em; }
 .profile-posts { @apply flex flex-col gap-5 mt-3; }
 </style>

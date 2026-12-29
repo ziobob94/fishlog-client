@@ -17,8 +17,8 @@ const { t } = useI18n()
 .sticker { display: inline-flex; flex-direction: column; gap: 2px; max-width: 86%; padding: 10px 16px 12px; border-radius: 18px 18px 18px 6px; text-decoration: none; transform: rotate(-4deg); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
 .sticker.catch { background: #f59e0b; color: #0b1623; }
 .sticker.place, .sticker.water { background: rgba(11,22,35,.82); color: #fff; border: 1px solid rgba(255,255,255,.25); transform: rotate(2deg); }
-.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .label { font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 .sticker.place .label, .sticker.water .label { font-size: 16px; }
-.sub { font-size: 11px; opacity: .8; }
+.sub { font-size: 12px; opacity: .8; }
 </style>

@@ -9,7 +9,7 @@
       <span class="ongoing-text">
         <span class="ongoing-eyebrow">{{ t('home.ongoingTitle') }}<template v-if="store.ongoing.startTime"> · {{ t('sessions.since', { time: store.ongoing.startTime }) }}</template></span>
         <span class="ongoing-name">{{ store.ongoing.title || store.ongoing.location?.name || t('session.untitled') }}</span>
-        <span class="ongoing-sub">{{ [store.ongoing.technique, store.ongoing.totalCatches != null ? t('sessions.catchesCount', { n: store.ongoing.totalCatches }) : ''].filter(Boolean).join(' · ') }}</span>
+        <span class="ongoing-sub">{{ [store.ongoing.technique, countOf(store.ongoing) != null ? t('sessions.catchesCount', { n: countOf(store.ongoing) }) : ''].filter(Boolean).join(' · ') }}</span>
       </span>
       <span class="btn btn-sand">{{ t('sessions.resume') }}</span>
     </RouterLink>
@@ -43,6 +43,7 @@ import TideDivider from '../components/TideDivider.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { catchCountOf as countOf } from '../utils/catchCount.js'
 import { Fish } from 'lucide-vue-next'
 import { useSessionStore } from '../stores/sessions.js'
 import { useInfiniteScroll } from '../composables/useInfiniteScroll.js'
