@@ -1,0 +1,45 @@
+"""«Niente si perde»: confronta bottoni, link e campi di ogni pagina fra il master e il branch.
+
+  master:  npm run build && npx vite preview --port 4602 --strictPort   (in un secondo worktree)
+  branch:  npm run build && npx vite preview --port 4601 --strictPort
+  python3 parita.py --prima 4602 --dopo 4601
+
+Stampa ciò che c'era e non si trova più con lo stesso nome, e ciò che è nuovo. Ogni voce di «NON TROVATO» va spiegata:
+ha cambiato nome, è stata spostata in un'altra pagina (dire quale) oppure è una perdita da correggere.
+Le voci in RINOMI sono cambi di nome già approvati.
+"""
+import argparse, json, re, sys
+sys.dont_write_bytecode = True
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+from dati_finti import reply, me
+RINOMI = {'home': 'casa', 'uscite': 'giornate', 'social': 'amici', 'market': 'mercatino', '← indietro': 'indietro', 'condividi uscita': 'condividi', 'chiaro': 'sole', 'scuro': 'sera', 'più grande': 'grandi', 'submit': 'crea nuovo', 'crea nuovo': 'pesca', 'fishlog': 'casa'}
+PAGINE = ['/', '/meteo', '/meteo/giorno/2026-12-30', '/new', '/sessions', '/session/s1', '/session/s9/edit', '/session/s9/catch/0', '/session/s9/catch/new', '/session/s9/close', '/session/s1/edit', '/stats', '/species', '/species/Spigola', '/classifica', '/feed', '/post/p1', '/post/new', '/story/new', '/chat', '/chat/u2', '/friends', '/groups', '/market', '/market/l1', '/market/new', '/profile', '/board', '/profile/edit', '/notifications', '/gare', '/admin', '/users/u2', '/utenti/u1/catture', '/seller']
+JS = r"""()=>{const o=new Set();for(const e of document.querySelectorAll('a,button,input,select,textarea,[role=button],[role=tab],[role=switch],summary')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(r.width<2||r.height<2||s.visibility==='hidden'||s.display==='none'||r.right<=0)continue;const n=(e.getAttribute('aria-label')||e.innerText||e.placeholder||e.name||e.type||e.tagName).trim().replace(/\s+/g,' ').replace(/\d+([.,:]\d+)*/g,'#').slice(0,60);o.add(n)}return [...o]}"""
+CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+a = argparse.ArgumentParser(); a.add_argument('--prima', default='4602'); a.add_argument('--dopo', default='4601'); a.add_argument('--pagine', default=''); A = a.parse_args()
+pagine = A.pagine.split(',') if A.pagine else PAGINE; R = {}
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for porta in (A.prima, A.dopo):
+        for w, h, tel in ((390, 844, True), (1280, 860, False)):
+            for pa in pagine:
+                c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=tel, has_touch=tel, locale='it-IT', timezone_id='Europe/Rome', reduced_motion='reduce', service_workers='block')
+                ls = {'fl_token': 'x', 'fl_user': json.dumps(me), 'fishlog_theme': 'light', 'fishlog_storage_notice_dismissed': '1', 'fishlog_weather_place': json.dumps({'name': 'Senigallia', 'lat': 43.72, 'lng': 13.22, 'mode': 'search'})}
+                c.add_init_script(f'for(const [k,v] of Object.entries({json.dumps(ls)}))localStorage.setItem(k,v)')
+                def rete(r, corso=1 if 's9' in pa else 0):
+                    u = urlparse(r.request.url)
+                    if u.path.startswith('/api'): return r.fulfill(status=200, content_type='application/json', headers=CORS, body='' if r.request.method == 'OPTIONS' else json.dumps(reply('GET', u.path[4:], corso)))
+                    return r.continue_() if u.hostname == 'localhost' else r.abort()
+                c.route('**/*', rete); g = c.new_page(); g.goto(f'http://localhost:{porta}{pa}'); g.wait_for_timeout(1100)
+                R[porta, tel, pa] = {x.lower() for x in g.evaluate(JS)}; vuota = len(g.locator('main').first.inner_text().strip()) < 5
+                if vuota: print('PAGINA VUOTA, mancano dati finti:', porta, pa)
+                c.close()
+    b.close()
+perse = 0
+for tel in (True, False):
+    for pa in pagine:
+        prima, dopo = R[A.prima, tel, pa], R[A.dopo, tel, pa]
+        via = sorted(x for x in prima if x not in dopo and RINOMI.get(x) not in dopo)
+        if via: perse += len(via); print('telefono' if tel else 'computer', pa, '| NON TROVATO:', via, '| NUOVI:', sorted(dopo - prima)[:8])
+print('voci non trovate:', perse)

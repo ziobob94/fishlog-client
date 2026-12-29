@@ -10,7 +10,7 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 | `componenti/pezzi.css` | Misure di bottoni, elenchi, campi, barra in basso. |
 | `componenti/pesce-*.svg` | 8 pesci disegnati. |
 | `componenti/icone-24px.json` | Tracciati delle icone (viewBox 24, tratto 2.2). Vanno bene anche le equivalenti di lucide già in uso. |
-| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `FASE-1.md` è l'esito della fase 1. |
+| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-1c.md`. |
 | `sorgenti/` | HTML delle schermate: da lì si copiano valori esatti e disegni (mare e barchetta in `A1`, onda sotto l'intestazione in tutte). |
 
 ## Regole
@@ -294,3 +294,26 @@ Regola che vale più delle altre: **ogni funzione di oggi resta**. La tabella di
 | Rilasciato | Rimesso in acqua |
 | Visibilità | Chi la vede? |
 | Impostazioni, Aspetto | Io, Scritte e colori |
+
+### Parole del mare e del vento
+
+Una sola scala in tutta l'app. Il numero resta sempre accanto alla parola.
+
+| Onde | Parola |
+|---|---|
+| fino a 10 cm | Piatto |
+| fino a 50 cm | Poco mosso |
+| fino a 1,25 m | Mosso |
+| fino a 2,5 m | Molto mosso |
+| oltre | Agitato |
+
+Sono le soglie già usate da `waveHeightToSeaState` in `SessionForm.vue`: spostarla in un file comune e usarla anche in Casa e meteo.
+
+| Velocità media | Parola | Gradi Beaufort |
+|---|---|---|
+| sotto 12 km/h | Vento leggero | 0–2 |
+| 12–28 km/h | Vento medio | 3–4 |
+| 29–49 km/h | Molto vento | 5–6 |
+| da 50 km/h | Vento forte | 7 e oltre |
+
+In Casa «poco vento» vale come «vento leggero». Fishy e l'avviso di sicurezza usano le stesse parole. L'avviso «meglio restare a terra» compare da 29 km/h di vento, da 50 km/h di raffiche, oppure con mare molto mosso o agitato. Mai «calmo» se il mare non è piatto. Se il dato manca si dice che manca, non si scrive «Piatto».
