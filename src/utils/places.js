@@ -118,6 +118,8 @@ function flagError(e) {
   else console.error('[google-maps]', e)
 }
 
+export const flagPlacesError = flagError
+
 // ── Componenti d'indirizzo → struttura piatta ─────────────────────────────────
 function comp(list, type) {
   const c = (list || []).find(x => (x.types || []).includes(type))

@@ -1291,6 +1291,27 @@
 			"notFound": "Post non trovato"
 		}
 	},
+	"nearby": {
+		"intro": { "title": "Negozi di pesca vicino a te", "text": "Trova negozi di pesca ed esche intorno a te, con distanza, indicazioni, telefono e orari. La posizione serve solo per la ricerca e non viene salvata." },
+		"denied": { "title": "Posizione non consentita", "text": "Hai bloccato l'accesso alla posizione per Fishlog.", "how": "Per riattivarla apri le impostazioni del browser o del telefono, consenti la posizione per questo sito e ricarica la pagina. Oppure cerca un luogo qui sotto." },
+		"unavailable": { "title": "Posizione non disponibile", "text": "Non riesco a leggere la tua posizione adesso. Riprova o cerca un luogo." },
+		"useMyPosition": "Usa la mia posizione",
+		"orSearch": "Oppure cerca una città o un luogo",
+		"searchPlaceholder": "Es. Livorno, Lago di Garda",
+		"searching": "Cerco i negozi vicini…",
+		"nearMe": "Vicino alla tua posizione",
+		"near": "Vicino a {place}",
+		"change": "Cambia",
+		"retry": "Riprova",
+		"error": "Non riesco a cercare i negozi adesso, riprova tra poco.",
+		"mapLabel": "Mappa dei negozi di pesca",
+		"you": "Tu sei qui",
+		"empty": "Nessun negozio di pesca trovato entro {km} km. Prova a cercare un altro luogo.",
+		"open": "Aperto ora",
+		"closed": "Chiuso",
+		"directions": "Indicazioni",
+		"credit": "Dati di Google Maps. Orari e numeri possono variare: in caso di dubbio chiama prima di andare."
+	},
 	"market": {
 		"listingNotFound": "Annuncio non disponibile o non più visibile.",
 		"viewsCount": "{n} visualizzazioni | {n} visualizzazione | {n} visualizzazioni",
@@ -1323,6 +1344,7 @@
 		"tabs": {
 			"listings": "Annunci",
 			"shops": "Negozi",
+			"nearby": "Vicino a te",
 			"ebay": "eBay"
 		},
 		"empty": {
