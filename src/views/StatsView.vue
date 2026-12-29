@@ -91,7 +91,7 @@ onMounted(async () => {
 
 .species-list { @apply flex flex-col gap-2 list-none; }
 .species-row { @apply flex items-center gap-3 bg-surface border border-border/60 rounded-xl px-4 min-h-[56px]; }
-.species-name { @apply font-bold text-foam w-28 shrink-0 truncate; }
+.species-name { @apply font-bold text-foam w-28 shrink-0 truncate flex items-center; min-height: 48px; }
 .species-track { @apply flex-1 h-2 rounded-full bg-surface-2 overflow-hidden; }
 .species-fill { @apply block h-full rounded-full bg-ocean; }
 .species-count { @apply w-8 text-right text-foam; }

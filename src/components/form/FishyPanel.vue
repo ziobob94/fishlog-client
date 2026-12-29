@@ -366,5 +366,5 @@ async function useExample(ex) { typing.value = true; typed.value = ex; await nex
 /* Esempi: lista compatta, allineata a sinistra, righe da 36 px */
 .try { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .try-l { font-size: 0.882rem; color: var(--text-muted); }
-.ex { min-height: 36px; padding: 0; border: 0; background: none; color: rgb(var(--color-ocean-text)); font-size: 0.882rem; line-height: 1.3; text-align: left; cursor: pointer; }
+.ex { min-height: 48px; padding: 0; border: 0; background: none; color: rgb(var(--color-ocean-text)); font-size: 0.882rem; line-height: 1.3; text-align: left; cursor: pointer; }
 </style>

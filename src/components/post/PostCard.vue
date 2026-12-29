@@ -648,7 +648,7 @@ const featuredCatch = computed(() => {
   }
 
   .delete-btn {
-    @apply flex items-center justify-center w-9 h-9 rounded-full bg-transparent border-none text-muted cursor-pointer hover:text-danger-text hover:bg-danger/10 transition-colors;
+    @apply flex items-center justify-center min-w-[48px] min-h-[48px] rounded-full bg-transparent border-none text-muted cursor-pointer hover:text-danger-text hover:bg-danger/10 transition-colors;
   }
 
   .ml-auto {

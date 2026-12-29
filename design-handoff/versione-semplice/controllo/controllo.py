@@ -6,11 +6,12 @@
   python3 controllo.py --porta 4601 --uscita /tmp/fase1 --modi light,dark,light+large,light+xlarge --pagine casa,amici
 
 Per ogni pagina: foto a 390 px, foto accanto al disegno (coppia-*.png) e rapporto.json con
-testi sotto 15 px, bottoni sotto 48 px, icone senza parola, contrasto sotto 4,5, scorrimento di lato, errori JS.
+bottoni coperti da altro, bottoni e titoli tagliati, parole doppie, testi sotto 15 px, bottoni sotto 48 px, icone senza parola, contrasto sotto 4,5, scorrimento di lato, errori JS.
 Il server non serve: le chiamate /api rispondono con dati_finti.py. Aggiungere lì le risposte che mancano.
 Falsi allarmi noti: scritte sopra un indicatore che scorre (es. «Cerca un luogo») e la chiave Google Maps assente.
 """
-import argparse, json, os
+import argparse, json, os, sys
+sys.dont_write_bytecode = True
 from urllib.parse import urlparse
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -71,4 +72,4 @@ with sync_playwright() as p:
             c.close()
     b.close()
 json.dump(rap, open(f'{A.uscita}/rapporto.json', 'w'), ensure_ascii=False, indent=1)
-for k, x in rap.items(): print(k, '| di lato', x['ov'], '| sotto 15 px', len(x['small']), '| sotto 48 px', len(x['tap']), '| icone mute', len(x['icon']), '| contrasto', x['con'][:3], '| errori', x['errori'][:1])
+for k, x in rap.items(): print(k, '| COPERTI', x['coperti'][:4], '| TAGLIATI', x['tagliati'][:4], '| parola doppia', x['doppi'][:3], '| di lato', x['ov'], '| sotto 15 px', len(x['small']), '| sotto 48 px', len(x['tap']), '| icone mute', len(x['icon']), '| contrasto', x['con'][:3], '| errori', x['errori'][:1])

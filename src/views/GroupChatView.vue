@@ -166,7 +166,7 @@ return toInitials(n)
 </script>
 
 <style scoped>
-  .page-header {
+  div.page-header {
     @apply flex items-center gap-4 mb-4;
   }
 

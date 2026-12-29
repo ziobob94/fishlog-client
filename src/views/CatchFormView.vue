@@ -445,5 +445,5 @@ async function remove() {
 .more-grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
 .field { display: flex; flex-direction: column; margin: 0; }
 
-.bar-link { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 0.882rem; min-height: 36px; }
+.bar-link { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 12px; }
 </style>

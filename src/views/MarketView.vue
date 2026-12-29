@@ -47,7 +47,7 @@
           <span v-if="activeFilterCount" class="filter-count-badge">{{ activeFilterCount }}</span>
         </button>
         <div ref="viewWrap" class="view-wrap">
-          <button type="button" class="filter-btn" :aria-label="t('market.view.label')" :aria-expanded="viewMenu" @click="viewMenu = !viewMenu">
+          <button type="button" class="filter-btn" :data-w="t('market.view.short')" :aria-label="t('market.view.label')" :aria-expanded="viewMenu" @click="viewMenu = !viewMenu">
             <component :is="VIEW_ICONS[view]" :size="18" />
           </button>
           <div v-if="viewMenu" class="view-menu" role="menu">
@@ -317,11 +317,11 @@ onMounted(() => {
 .market-head { @apply flex items-center justify-between gap-2 mb-4; }
 .market-title { @apply text-3xl font-bold text-foam; }
 
-.segmented { @apply flex gap-0.5 p-0.5 mb-2 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[48px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
+.segmented { @apply flex gap-0.5 p-0.5 mb-2 bg-surface-2 border border-border rounded-full; overflow-x: auto; scrollbar-width: none; }
+.seg-opt { @apply flex-auto px-3.5 min-h-[48px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
 .seg-opt.active { @apply bg-ocean text-on-primary; }
 
-.search-row { @apply flex items-center gap-1.5 mb-2; }
+.search-row { @apply flex items-center gap-1.5 mb-2 flex-wrap; }
 .search-wrap { @apply relative flex-1; }
 .search-icon { @apply absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none; }
 .search-input { @apply w-full min-h-[40px] h-10 rounded-xl pl-9 pr-3 text-sm; }

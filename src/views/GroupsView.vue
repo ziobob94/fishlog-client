@@ -236,7 +236,7 @@ async function removeMember(g, m) {
 .add-member { @apply flex gap-2; }
 .add-member input { @apply text-sm; }
 
-.group-actions { @apply flex gap-2 border-t border-border pt-3; }
+.group-actions { @apply flex flex-wrap gap-2 border-t border-border pt-3; }
 
 .error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-xs px-2.5 py-1.5; }
 

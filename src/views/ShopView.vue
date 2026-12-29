@@ -73,7 +73,7 @@ onMounted(load)
 </script>
 
 <style scoped>
-.page-header { @apply mb-4; }
+div.page-header { @apply mb-4; }
 .shop-head { @apply flex items-start gap-3; }
 
 .avatar { @apply w-16 h-16 rounded-xl object-cover shrink-0; }

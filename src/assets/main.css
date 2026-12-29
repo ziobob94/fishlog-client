@@ -369,11 +369,22 @@ html.no-bottom-nav .bottom-nav { display: none; }
 
 /* Ogni icona ha la sua parola: i bottoni con la sola icona mostrano sotto la propria etichetta (aria-label).
    Altezza almeno 48 px; la parola sta in 15 px (0.88rem). */
-.fl-iconbtn, .filter-btn, .act-btn, .more-btn, .row-icon-btn, .wx-icon-btn, .hw-refresh, .mk-icon, .ph-icon, .cgv-btn {
+.icon-btn, .fl-iconbtn, .filter-btn, .act-btn, .more-btn, .row-icon-btn, .wx-icon-btn, .hw-refresh, .mk-icon, .ph-icon, .cgv-btn {
   flex-direction: column !important; gap: 2px; min-width: 48px; min-height: 52px; height: auto !important; width: auto !important; padding-left: 6px; padding-right: 6px;
   font-size: 0.882rem; font-weight: 800; line-height: 1.05; text-align: center;
 }
-.fl-iconbtn[aria-label]::after, .filter-btn[aria-label]::after, .act-btn[aria-label]::after, .more-btn[aria-label]::after, .row-icon-btn[aria-label]::after,
+.icon-btn[aria-label]::after, .fl-iconbtn[aria-label]::after, .filter-btn[aria-label]::after, .act-btn[aria-label]::after, .more-btn[aria-label]::after, .row-icon-btn[aria-label]::after,
 .wx-icon-btn[aria-label]::after, .hw-refresh[aria-label]::after, .mk-icon[aria-label]::after, .ph-icon[aria-label]::after, .cgv-btn[aria-label]::after {
   content: attr(aria-label); white-space: nowrap;
 }
+/* Parola corta sotto l'icona (data-w), il testo completo resta in aria-label. has-word: il bottone ha già la parola scritta. */
+button[data-w][aria-label]::after, a[data-w][aria-label]::after { content: attr(data-w); }
+button.has-word[aria-label]::after, a.has-word[aria-label]::after { content: none; }
+
+/* Barra in cima alle pagine con una testata propria (giornata, catture di un utente): «Indietro» a sinistra, Fishy ultimo a destra,
+   e sotto le azioni della pagina, ognuna con la sua parola. Nessun bottone sopra Fishy. */
+.pg-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; margin-bottom: 8px; }
+.pg-nav { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px 0 10px; border-radius: 24px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer; text-decoration: none; }
+.pg-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.pg-act { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 18px; border-radius: 18px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-size: 1.02rem; font-weight: 800; cursor: pointer; text-decoration: none; }
+.pg-nav:focus-visible, .pg-act:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }

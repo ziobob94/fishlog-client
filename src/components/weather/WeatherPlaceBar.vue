@@ -18,7 +18,7 @@
         <h2 class="wx-place">{{ placeName }}</h2>
         <p v-if="updated" class="wx-upd" role="status">{{ t('weather.updatedAt') }} <span class="wx-num">{{ updated }}</span></p>
       </div>
-      <button type="button" class="wx-icon-btn m-press" :aria-disabled="offline || refreshing || undefined" :aria-label="refreshing ? t('weather.refreshing') : t('weather.refresh')" @click="!offline && !refreshing && $emit('refresh')">
+      <button type="button" class="wx-icon-btn has-word m-press" :aria-disabled="offline || refreshing || undefined" :aria-label="refreshing ? t('weather.refreshing') : t('weather.refresh')" @click="!offline && !refreshing && $emit('refresh')">
         <span v-if="refreshing" class="m-spinner" style="width:16px;height:16px" aria-hidden="true"></span><RefreshCw v-else :size="18" aria-hidden="true" />
         <span>{{ refreshing ? t('weather.refreshingShort') : t('weather.refreshShort') }}</span>
       </button>

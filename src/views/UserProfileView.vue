@@ -157,7 +157,6 @@ async function onRemove() {
 </script>
 
 <style scoped>
-.page-header { @apply mb-4; }
 .profile-card { @apply max-w-lg; }
 .profile-head { @apply flex items-center gap-3 mb-4; }
 

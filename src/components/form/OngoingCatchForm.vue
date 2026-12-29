@@ -12,7 +12,7 @@
         </g>
       </svg>
       <div class="hero-top">
-        <RouterLink to="/sessions" class="back" :aria-label="t('session.ongoing.backToList')"><ChevronLeft :size="22" /></RouterLink>
+        <RouterLink to="/sessions" class="back pg-nav" :aria-label="t('session.ongoing.backToList')"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('common.backShort') }}</RouterLink>
       </div>
       <div class="hero-text">
         <span class="eyebrow"><span class="dot"></span>{{ t('session.ongoing.live', { time: startLabel }) }}</span>
@@ -123,13 +123,14 @@ const elapsed = computed(() => elapsedLabel(props.session, now.value))
 </script>
 
 <style scoped>
-.ongoing { display: flex; flex-direction: column; margin: -1.5rem -1rem 0; padding-bottom: calc(64px + 20px + 24px + env(safe-area-inset-bottom)); }
-@media (min-width: 640px) { .ongoing { margin: -2rem -1.5rem 0; } }
+.ongoing { display: flex; flex-direction: column; margin: -1rem -1rem 0; padding-bottom: calc(64px + 20px + 24px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .ongoing { margin: -1rem -1.5rem 0; } }
+@media (min-width: 768px) { .ongoing { margin: -2rem -1.5rem 0; } }
 
 .hero { position: relative; background: rgb(var(--color-sea-deep)); border-radius: 0 0 28px 8px; overflow: hidden; padding: 8px 16px 22px 8px; display: flex; flex-direction: column; gap: 14px; }
 .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero-top { position: relative; display: flex; align-items: center; gap: 4px; }
-.back { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--foam); }
+.back { margin-left: 8px; }
 .hero-text { position: relative; padding-left: 8px; display: flex; flex-direction: column; gap: 6px; }
 .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 0.882rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--color-sand-text)); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sand); }
@@ -162,10 +163,11 @@ const elapsed = computed(() => elapsedLabel(props.session, now.value))
 .go { color: rgb(var(--color-ocean-text)); flex: none; }
 
 .bar-row { flex-direction: row; gap: 12px; align-items: stretch; }
-.fishy-btn { flex: 1; min-width: 0; height: 64px; padding: 0 12px 0 10px; display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 16px; background: var(--surface); border: 1px solid rgb(var(--color-ocean)); color: var(--foam); font: inherit; cursor: pointer; }
+.fishy-btn { flex: 1; min-width: 0; min-height: 64px; padding: 6px 12px 6px 10px; display: flex; align-items: center; gap: 10px; text-align: left; border-radius: 16px; background: var(--surface); border: 1px solid rgb(var(--color-ocean)); color: var(--foam); font: inherit; cursor: pointer; }
 .fishy-btn:active { background: var(--surface-2); }
 .fishy-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .fishy-title { font-size: 0.882rem; font-weight: 800; }
 .fishy-ex { font-size: 0.882rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.close-btn { flex: none; width: 84px; height: 64px; border-radius: 16px; border: 1px solid var(--border-light); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--foam); font-size: 0.882rem; font-weight: 700; text-decoration: none; }
+.bar-row { flex-wrap: wrap; }
+.close-btn { flex: none; min-width: 96px; width: auto; padding: 0 16px; min-height: 64px; text-align: center; border-radius: 16px; border: 1px solid var(--border-light); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--foam); font-size: 0.882rem; font-weight: 700; text-decoration: none; }
 </style>

@@ -11,7 +11,7 @@
     <div class="gallery">
       <img v-if="activeMedia" :src="activeMedia.url" class="gallery-main" :alt="listing.title" />
       <div v-else class="gallery-placeholder"><Package :size="56" /></div>
-      <button type="button" class="round-btn gallery-back" :aria-label="t('common.back')" @click="router.back()"><ArrowLeft :size="18" /></button>
+      <button type="button" class="pg-nav gallery-back" @click="router.back()"><ArrowLeft :size="20" aria-hidden="true" /> {{ t('common.backShort') }}</button>
       <div v-if="listing.media?.length > 1" class="gallery-dots" role="tablist">
         <button
           v-for="m in listing.media" :key="m._id" type="button" role="tab" class="gallery-dot"

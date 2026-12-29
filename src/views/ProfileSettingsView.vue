@@ -126,6 +126,6 @@ async function save() {
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .photo-btn { width: auto; padding: 0 16px; }
 .counter { text-align: right; margin: 6px 0 0; font-size: 0.882rem; color: var(--text-muted); }
-.link-btn { min-height: 48px; background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 0.882rem; min-height: 36px; }
+.link-btn { min-height: 48px; background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 12px; }
 .fl-bar { align-items: stretch; }
 </style>

@@ -80,7 +80,7 @@ function goBack() {
 :root[data-text='large'] .ph-title:not(.ph-title-compact), :root[data-text='xlarge'] .ph-title:not(.ph-title-compact) { flex-basis: 100%; }
 .ph-title-compact { font-size: 1.3rem; }
 .ph-actions { @apply flex items-center gap-1 ml-auto; flex-wrap: wrap; justify-content: flex-end; }
-.ph-nav { @apply flex items-center gap-1.5 min-h-[48px] -ml-2 px-3 rounded-2xl bg-transparent border-none cursor-pointer text-foam font-extrabold; font-size: 1.05rem; }
+.ph-nav { @apply flex items-center gap-1.5 min-h-[48px] -ml-1 pl-2.5 pr-3.5 rounded-full cursor-pointer text-foam font-extrabold; background: var(--sf); border: 2px solid var(--bd2); font-size: 1.05rem; }
 .ph-nav:hover { @apply bg-surface-2; }
 .ph-fishy { margin-left: auto; }
 /* Ogni icona ha la sua parola: se il bottone ha solo l'icona, sotto compare la sua etichetta */

@@ -14,6 +14,15 @@
         <Hourglass :size="14" /> {{ t('offline.sessionPendingNotice') }}
       </div>
 
+      <div class="pg-top">
+        <button type="button" class="pg-nav m-press" @click="router.push('/sessions')"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('common.backShort') }}</button>
+        <FishyButton />
+      </div>
+      <div v-if="isOwner" class="pg-acts">
+        <button v-if="!session._pending" type="button" class="pg-act m-press" @click="showShare = true"><Share2 :size="20" aria-hidden="true" /> {{ t('session.share.openShort') }}</button>
+        <RouterLink :to="`/session/${session._id}/edit`" class="pg-act m-press"><Pencil :size="20" aria-hidden="true" /> {{ t('groups.editAction') }}</RouterLink>
+      </div>
+
       <!-- Foto in alto, con cornice a metro e contatore -->
       <section class="d-hero">
         <div v-if="media.length" ref="slider" class="slider" @scroll.passive="onSlide">
@@ -23,9 +32,6 @@
           </div>
         </div>
         <div v-else class="hero-empty"><ImageIcon :size="52" :stroke-width="1.6" /></div>
-        <button type="button" class="hero-btn hero-back" :aria-label="t('common.back')" @click="router.push('/sessions')"><ChevronLeft :size="22" /></button>
-        <button v-if="isOwner && !session._pending" type="button" class="hero-btn hero-share" :aria-label="t('session.share.open')" @click="showShare = true"><Share2 :size="18" /></button>
-        <RouterLink v-if="isOwner" :to="`/session/${session._id}/edit`" class="hero-btn hero-edit" :aria-label="t('groups.editAction')"><Pencil :size="18" /></RouterLink>
         <span v-if="media.length" class="fl-mono hero-count">{{ slideIndex + 1 }}/{{ media.length }} {{ t('session.view.photoWord') }}</span>
         <div v-if="!media.length" class="hero-ticks" aria-hidden="true"></div>
         <StampBadge v-if="session.record" class="d-stamp" title="RECORD" :value="session.record.lengthCm" unit="cm" :size="80" />
@@ -187,6 +193,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { elapsedLabel } from '../utils/sessionTime.js'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import FishyButton from '../components/FishyButton.vue'
 import { Hourglass, Share2, MapPin, Pencil, Camera, ChevronLeft, ChevronDown, ChevronRight, Plus, Image as ImageIcon } from 'lucide-vue-next'
 import { lastCatchChange, clearLastCatchChange } from '../composables/useUndoCatch.js'
 import { useToast } from '../composables/useToast.js'

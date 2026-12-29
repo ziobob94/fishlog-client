@@ -197,6 +197,6 @@ async function closeSession() {
 .eb-retry { background: none; border: 1px solid currentColor; border-radius: 10px; color: inherit; cursor: pointer; font-weight: 700; min-height: 48px; padding: 0 14px; }
 .info-banner { display: flex; align-items: center; gap: .5rem; background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px; color: var(--foam); padding: .75rem 1rem; font-size: 0.882rem; }
 .later { color: var(--text-muted); font-size: 0.882rem; margin: 0; text-align: center; }
-.link-btn { min-height: 48px; background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 0.882rem; min-height: 36px; }
+.link-btn { min-height: 48px; background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 12px; }
 .fl-bar { align-items: stretch; }
 </style>

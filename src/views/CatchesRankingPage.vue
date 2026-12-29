@@ -1,7 +1,10 @@
 <template>
   <div class="ranking">
+    <div class="pg-top">
+      <button type="button" class="pg-nav m-press" @click="goBack"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('common.backShort') }}</button>
+      <FishyButton />
+    </div>
     <header class="head">
-      <button type="button" class="back m-press m-color" :aria-label="t('common.back')" @click="goBack"><ChevronLeft :size="22" /></button>
       <div class="head-text">
         <h1>{{ title }}</h1>
         <p class="text-muted">{{ t('catchesRanking.subtitle') }}</p>
@@ -115,6 +118,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import FishyButton from '../components/FishyButton.vue'
 import { ChevronLeft, AlertTriangle, RefreshCw, Plus, Fish } from 'lucide-vue-next'
 import { useUserStore } from '../stores/users.js'
 import { useAuthStore } from '../stores/auth.js'

@@ -317,7 +317,7 @@ return toInitials(name)
 </script>
 
 <style scoped>
-  .page-header {
+  div.page-header {
     @apply flex items-center justify-between gap-4 mb-4;
   }
   .chat-title { @apply text-3xl font-bold text-foam; }

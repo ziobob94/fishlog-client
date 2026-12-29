@@ -229,7 +229,7 @@ watch([technique, waterType], () => { if (route.params.name) load(route.params.n
 </script>
 
 <style scoped>
-.page-header {
+div.page-header {
   @apply flex items-center gap-4 mb-4;
 }
 

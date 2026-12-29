@@ -562,6 +562,7 @@
 			"windFrom": "vento da {dir}",
 			"refreshOffline": "Sei offline: l'aggiornamento non è disponibile",
 			"locate": "Usa la mia posizione",
+			"locateShort": "Qui",
 			"locating": "Localizzazione in corso…",
 			"refreshWait": "Meteo appena aggiornato: riprova tra qualche secondo",
 			"refreshFailed": "Aggiornamento non riuscito: restano i dati di prima. Riprova tra poco.",
@@ -697,6 +698,7 @@
 		},
 		"share": {
 			"open": "Condividi uscita",
+			"openShort": "Condividi",
 			"title": "Condividi fuori dall'app",
 			"intro": "Crei un link che chiunque può aprire, anche senza account Fishlog. L'uscita resta com'è nell'app.",
 			"showsYes": "Si vedono: luogo, data, durata, catture, foto e il tuo nome.",
@@ -1358,6 +1360,7 @@
 		},
 		"view": {
 			"label": "Come vedere gli elenchi",
+			"short": "Vista",
 			"grid": "Griglia",
 			"list": "Elenco",
 			"large": "Schede grandi",

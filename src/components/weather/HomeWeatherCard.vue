@@ -58,10 +58,10 @@
           </template>
           <ChevronDown :size="18" aria-hidden="true" class="hw-chev" :class="{ 'is-open': open }" />
         </button>
-        <button v-if="open" type="button" class="hw-refresh m-press" :aria-disabled="locating || undefined" :aria-label="locateLabel" :title="locateLabel" @click="locate">
+        <button v-if="open" type="button" class="hw-refresh m-press" :data-w="t('home.weather.locateShort')" :aria-disabled="locating || undefined" :aria-label="locateLabel" :title="locateLabel" @click="locate">
           <span v-if="locating" class="m-spinner" style="width:14px;height:14px" aria-hidden="true"></span><LocateFixed v-else :size="16" aria-hidden="true" />
         </button>
-        <button v-if="open" type="button" class="hw-refresh m-press" :aria-disabled="refreshDisabled || undefined" :aria-label="refreshLabel" :title="refreshLabel" @click="refresh">
+        <button v-if="open" type="button" class="hw-refresh m-press" :data-w="t('weather.refreshShort')" :aria-disabled="refreshDisabled || undefined" :aria-label="refreshLabel" :title="refreshLabel" @click="refresh">
           <span v-if="refreshing" class="m-spinner" style="width:14px;height:14px" aria-hidden="true"></span><RefreshCw v-else :size="16" aria-hidden="true" />
         </button>
         <p v-if="refreshing" class="wx-sr" role="status">{{ t('weather.refreshing') }}</p>

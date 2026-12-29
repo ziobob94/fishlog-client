@@ -102,10 +102,6 @@ watch(period, load, { immediate: true })
 </script>
 
 <style scoped>
-.page-header {
-  @apply flex items-center gap-4 mb-4;
-}
-
 .icon-inline {
   @apply inline-flex items-center gap-2;
 }

@@ -104,7 +104,6 @@ async function onSubmit(payload, pendingPhotosByIndex, opts) {
 <style scoped>
 .ph-label { @apply text-sm font-semibold ml-1.5; }
 .ph-icon { @apply flex items-center justify-center h-11 px-3 rounded-xl text-foam bg-surface border border-border no-underline; }
-.page-header  { @apply flex items-center gap-4 mb-4; }
 .icon-inline  { display: inline-flex; align-items: center; gap: .35rem; }
 .error-banner { @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4; }
 .state-center { @apply flex items-center justify-center p-16; }

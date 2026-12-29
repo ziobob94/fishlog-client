@@ -265,7 +265,7 @@ async function siteRequest(requested) {
 
 <style scoped>
 .seller { @apply max-w-xl mx-auto; }
-.page-header { @apply flex items-center justify-between mb-4; }
+div.page-header { @apply flex items-center justify-between mb-4; }
 .flow { @apply flex flex-col gap-4; }
 .icon-inline { @apply inline-flex items-center gap-2; }
 .panel { @apply bg-surface border border-border/60 rounded-xl p-4 flex flex-col gap-2; }
