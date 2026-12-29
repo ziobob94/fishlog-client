@@ -28,7 +28,11 @@
         <details v-if="errorDetail" class="nb-detail"><summary>{{ t('nearby.technical') }}</summary><code>{{ errorDetail }}</code></details>
       </div>
 
-      <div v-if="!error" ref="mapEl" class="nb-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
+      <div v-if="!error" v-show="!mapError" ref="mapEl" class="nb-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
+      <div v-if="!error && mapError" class="nb-err nb-maperr" role="status">
+        <p>{{ mapError }}</p>
+        <details v-if="mapErrorDetail" class="nb-detail"><summary>{{ t('nearby.technical') }}</summary><code>{{ mapErrorDetail }}</code></details>
+      </div>
 
       <div v-if="!error && !shops.length" class="market-empty"><Store :size="20" /><p>{{ t('nearby.empty', { km: radiusKm }) }}</p></div>
 
@@ -76,6 +80,7 @@ const error = ref('')
 const selected = ref('')
 const limited = ref(false)
 const errorDetail = ref('')
+const mapError = ref(''), mapErrorDetail = ref('')
 const mapEl = ref(null)
 let map = null, markers = new Map()
 
@@ -94,7 +99,7 @@ function onPick(p) { if (p?.lat == null) return; origin.value = { lat: p.lat, ln
 function reset() { origin.value = null; shops.value = []; error.value = ''; state.value = 'idle'; map = null; markers = new Map() }
 
 async function search() {
-  state.value = 'loading'; error.value = ''; errorDetail.value = ''; selected.value = ''
+  state.value = 'loading'; error.value = ''; errorDetail.value = ''; mapError.value = ''; mapErrorDetail.value = ''; selected.value = ''
   if (!hasGoogleKey()) return fail(new Error('missing-key'))
   try {
     // Via libera dal server: conta la ricerca e applica i limiti impostati dall'admin (429 = limite raggiunto).
@@ -113,10 +118,12 @@ async function search() {
 
 async function drawMap() {
   if (!mapEl.value) return
+  mapError.value = ''; mapErrorDetail.value = ''
   try {
-    const { Map } = await loadMap()
+    const { Map: GMap } = await loadMap()   // GMap: non oscurare il Map di JavaScript (serve per i segnaposto)
+    if (!mapEl.value) return                // il contenitore può sparire durante l'attesa (cambio luogo, nuova ricerca)
     const g = window.google.maps
-    map = new Map(mapEl.value, { center: origin.value, zoom: 11, gestureHandling: 'cooperative', zoomControl: true, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false })
+    map = new GMap(mapEl.value, { center: origin.value, zoom: 11, gestureHandling: 'cooperative', zoomControl: true, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, clickableIcons: false })
     new g.Marker({ position: origin.value, map, title: t('nearby.you'), icon: { path: g.SymbolPath.CIRCLE, scale: 8, fillColor: '#0ea5e9', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } })
     markers = new Map()
     const bounds = new g.LatLngBounds(origin.value)
@@ -126,7 +133,15 @@ async function drawMap() {
       markers.set(s.id, m); bounds.extend({ lat: s.lat, lng: s.lng })
     })
     if (shops.value.length) map.fitBounds(bounds, 40)
-  } catch (e) { reportMapError(e); fail(e) }
+  } catch (e) {
+    // Un errore della mappa non deve nascondere la lista: si mostra solo un avviso al posto della mappa.
+    reportMapError(e)
+    const { kind, detail } = classifyPlacesError(e, placesStatus)
+    console.error('[nearby-shops:map]', kind, detail)
+    mapError.value = kind === 'unknown' ? t('nearby.mapError') : t(`nearby.err.${kind}`, { origin: location.origin })
+    mapErrorDetail.value = detail
+    map = null
+  }
 }
 
 // Messaggio specifico per causa (chiave mancante, dominio non consentito, API non abilitata…) + dettaglio tecnico espandibile.
@@ -169,6 +184,7 @@ onUnmounted(() => { map = null; markers = new Map() })
 .nb-closed { color: rgb(248 113 113); }
 .nb-actions { @apply flex flex-wrap items-center gap-2 mt-2; }
 .nb-err { @apply text-sm; color: rgb(248 113 113); }
+.nb-maperr { @apply mb-3; }
 .nb-detail { @apply mt-2 text-xs text-muted; }
 .nb-detail code { @apply block mt-1 break-words; }
 .nb-link { @apply underline; }
