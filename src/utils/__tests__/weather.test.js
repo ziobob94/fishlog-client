@@ -21,6 +21,9 @@ describe('direzione del vento', () => {
   it.each([[0, 'N', 180], [45, 'NE', 225], [90, 'E', 270], [180, 'S', 0], [270, 'O', 90], [360, 'N', 180], [-45, 'NO', 135]])('%i° → %s, freccia %i°', (deg, abbr, arrow) => {
     const w = windInfo(10, deg); expect(w.abbr).toBe(abbr); expect(w.arrow).toBe(arrow)
   })
+  it.each([[22, 'NNE', 'Grecale-Tramontana'], [247, 'OSO', 'Libeccio-Ponente'], [338, 'NNO', 'Maestrale-Tramontana'], [359, 'N', 'Tramontana']])('%i° ha anche i mezzi venti (%s)', (deg, abbr, wind) => {
+    const w = windInfo(10, deg); expect(w.abbr).toBe(abbr); expect(w.wind).toBe(wind)
+  })
   it('calmo = nessuna freccia e nessun testo di direzione', () => {
     expect(windInfo(1, 200)).toEqual({ calm: true, arrow: null, from: null, abbr: null, name: null, wind: null, deg: null })
   })
