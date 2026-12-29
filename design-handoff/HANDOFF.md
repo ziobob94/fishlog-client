@@ -1,5 +1,7 @@
 # FishLog — passaggio del nuovo design a Claude Code
 
+> **Aggiornamento 29 dicembre 2026:** lo stile attuale è in [`versione-semplice/LEGGIMI.md`](versione-semplice/LEGGIMI.md). Dove i due documenti si contraddicono, vale quello.
+
 Leggi questo file per primo. Descrive il restyling dell'interfaccia di `fishlog-client` (Vue 3 + Tailwind + Pinia + vue-i18n) disegnato su un canvas di 33 schermate. Qui trovi tutto il necessario per implementarlo.
 
 ## Contenuto della cartella
