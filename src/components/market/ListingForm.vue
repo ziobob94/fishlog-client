@@ -161,7 +161,7 @@ textarea.field { @apply py-3; }
 }
 .photo img { @apply w-full h-full object-cover; }
 .photo.cover { @apply border-ocean border-2; }
-.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-primary text-[0.7rem] font-extrabold px-2 py-0.5; }
+.cover-tag { @apply absolute bottom-1.5 left-1.5 rounded-md bg-sand text-on-primary text-xs font-extrabold px-2 py-0.5; }
 .photo-add {
   @apply flex flex-col items-center justify-center gap-1 border-2 border-dashed border-border bg-transparent text-ocean-text text-xs font-bold cursor-pointer;
 }

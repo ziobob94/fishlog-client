@@ -32,7 +32,7 @@
     <div v-if="media.length" class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr))">
       <div v-for="item in media" :key="item._id" class="flex flex-col gap-1.5">
         <div class="relative aspect-[4/3] bg-surface-2 rounded-sm overflow-hidden group">
-          <img v-if="item.type === 'photo'" :src="item.url" loading="lazy" class="w-full h-full object-cover" />
+          <img alt="" v-if="item.type === 'photo'" :src="item.url" loading="lazy" class="w-full h-full object-cover" />
           <video v-else :src="item.url" controls preload="metadata" class="w-full h-full object-cover" />
           <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <button class="overlay-btn" @click="lightboxItem = item"><Search :size="16" /></button>
@@ -61,7 +61,7 @@
       >
         <button class="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border-none text-white cursor-pointer text-base transition-colors"
           @click="lightboxItem = null"><X :size="18" /></button>
-        <img v-if="lightboxItem.type === 'photo'" :src="lightboxItem.url" class="max-w-[90vw] max-h-[90vh] object-contain rounded-sm" />
+        <img alt="" v-if="lightboxItem.type === 'photo'" :src="lightboxItem.url" class="max-w-[90vw] max-h-[90vh] object-contain rounded-sm" />
         <video v-else :src="lightboxItem.url" controls autoplay class="max-w-[90vw] max-h-[90vh] rounded-sm" />
       </div>
     </Teleport>

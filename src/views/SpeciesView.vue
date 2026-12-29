@@ -333,7 +333,7 @@ h3 > svg {
 }
 
 .legal-disclaimer {
-  @apply text-[0.7rem] text-muted italic mt-3 pt-2 border-t border-border;
+  @apply text-xs text-muted italic mt-3 pt-2 border-t border-border;
 }
 
 .gear-filters {
@@ -358,7 +358,7 @@ h3 > svg {
 }
 
 .calendar-count {
-  @apply text-[0.65rem] text-muted h-3;
+  @apply text-xs text-muted h-3;
 }
 
 .calendar-bar {
@@ -371,7 +371,7 @@ h3 > svg {
 }
 
 .calendar-month {
-  @apply text-[0.6rem] text-muted;
+  @apply text-xs text-muted;
 }
 
 .calendar-month-now {

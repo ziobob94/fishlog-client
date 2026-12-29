@@ -7,7 +7,7 @@
       <h2 class="hw-title">{{ t('home.weather.noPlaceTitle') }}</h2>
       <p>{{ denied ? t('home.weather.deniedText') : t('home.weather.noPlaceText') }}</p>
       <button v-if="!denied" type="button" class="fl-btn1 m-press hw-cta" :disabled="activating" @click="activate"><MapPin :size="18" aria-hidden="true" /> {{ activating ? t('home.globe.locating') : t('home.weather.activatePosition') }}</button>
-      <RouterLink :to="{ path: '/meteo', query: { modo: 'cerca' } }" class="m-press hw-cta" :class="denied ? 'fl-btn1' : 'hw-link'"><Search :size="18" aria-hidden="true" /> {{ denied ? t('home.weather.pickPlace') : t('home.weather.search') }}</RouterLink>
+      <RouterLink :to="{ path: '/meteo', query: { modo: 'cerca' } }" class="m-press hw-cta" :class="denied ? 'fl-btn1' : 'fl-btn2 hw-link'"><Search :size="18" aria-hidden="true" /> {{ denied ? t('home.weather.pickPlace') : t('home.weather.search') }}</RouterLink>
     </div>
 
     <!-- Errore -->
@@ -207,7 +207,7 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-hours::-webkit-scrollbar { display: none; }
 .hw-hours:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-hour { flex: 0 0 calc((100% - (var(--n) - 1) * 4px) / var(--n)); scroll-snap-align: start; }
-.hw-day { flex: none; scroll-snap-align: start; writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; padding-inline: 4px; border-right: 1px solid rgb(var(--color-border)); font-size: .72rem; font-weight: 700; color: rgb(var(--color-ocean-text)); white-space: nowrap; }
+.hw-day { flex: none; scroll-snap-align: start; writing-mode: vertical-rl; transform: rotate(180deg); align-self: stretch; text-align: center; padding-inline: 4px; border-right: 1px solid rgb(var(--color-border)); font-size: .75rem; font-weight: 700; color: rgb(var(--color-ocean-text)); white-space: nowrap; }
 @media (min-width: 768px) {
   .hw-more-in { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'now tiles' 'hours hours'; column-gap: 20px; align-items: center; }
   .hw-hours { --n: 8; }
@@ -216,17 +216,17 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
   .hw-now { grid-area: now; } .hw-grid { grid-area: tiles; } .hw-hours { grid-area: hours; }
 }
 .hw-hour { display: grid; justify-items: center; gap: 4px; font-size: .78rem; min-width: 0; }
-.hw-h-t { font-size: .72rem; color: rgb(var(--color-muted)); }
+.hw-h-t { font-size: .75rem; color: rgb(var(--color-muted)); }
 .hw-h-v { font-weight: 700; color: rgb(var(--color-foam)); }
 .hw-h-w { color: rgb(var(--color-ocean-text)); }
 .hw-h-w :deep(.wx-wind-tx) { display: none; }
 .hw-h-w :deep(svg) { width: 14px; height: 14px; }
-.hw-h-wv { font-size: .72rem; color: rgb(var(--color-muted)); }
+.hw-h-wv { font-size: .75rem; color: rgb(var(--color-muted)); }
 .hw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .hw-tile { background: rgb(var(--color-surface-2)); border-radius: 14px; padding: 12px; min-width: 0; border: 0; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: block; width: 100%; }
 .hw-tile:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-wide { grid-column: span 2; }
-.hw-dt { display: flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--color-muted)); }
+.hw-dt { display: flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: rgb(var(--color-muted)); }
 .hw-dd { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: rgb(var(--color-foam)); }
 .hw-v { font-size: 1.5rem; font-weight: 700; }
 .hw-tile small { font-size: .78rem; color: rgb(var(--color-muted)); }
@@ -234,8 +234,8 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-sub2 { flex-basis: 100%; }
 .hw-pt-falling { color: rgb(var(--color-sand-text)) !important; font-weight: 700; }
 .hw-pt-rising { color: rgb(var(--color-ocean-text)) !important; font-weight: 700; }
-.hw-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 800; font-size: .9rem; color: rgb(var(--color-foam)); text-decoration: none; border-radius: 10px; }
-.hw-link:hover { text-decoration: underline; }
+.hw-link { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; font-weight: 800; font-size: 1rem; color: rgb(var(--color-foam)); background: transparent; text-decoration: none; border-radius: 14px; }
+.hw-link:hover { background: rgb(var(--color-surface)); }
 .hw-link:focus-visible, .hw-place-link:focus-visible, .hw-cta:focus-visible, .hw-retry:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 .hw-empty { display: grid; gap: 10px; justify-items: start; }
 .hw-empty p, .hw-error p { margin: 0; color: rgb(var(--color-muted)); line-height: 1.45; font-size: .92rem; }
@@ -246,6 +246,6 @@ const refreshLabel = computed(() => refreshing.value ? t('weather.refreshing') :
 .hw-sk { display: grid; gap: 12px; }
 
 /* Tema chiaro: il bianco su ocean (3 130 195) dà 4,2:1, sotto AA; qui si usa ocean-dark (≈ 6:1). */
-:root[data-theme='light'] .hw-cta, :root[data-theme='light'] .hw-retry { background: rgb(var(--color-ocean-dark)); }
+:root[data-theme='light'] .hw-cta:not(.hw-link), :root[data-theme='light'] .hw-retry { background: rgb(var(--color-ocean-dark)); }
 :root[data-theme='light'] .hw-pt-falling { color: rgb(146 64 14) !important; }
 </style>

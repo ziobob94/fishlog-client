@@ -339,7 +339,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .date-separator span {
-    @apply text-[0.7rem] font-medium text-muted bg-surface-2 rounded-full px-2 py-0.5;
+    @apply text-xs font-medium text-muted bg-surface-2 rounded-full px-2 py-0.5;
   }
 
   .message-row {
@@ -385,7 +385,7 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   .message-meta {
-    @apply self-end flex items-center gap-1 text-[0.7rem] font-mono opacity-90 mt-0.5 whitespace-nowrap;
+    @apply self-end flex items-center gap-1 text-xs font-mono opacity-90 mt-0.5 whitespace-nowrap;
   }
 
   .message-edited {

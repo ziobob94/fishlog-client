@@ -69,7 +69,7 @@
       <summary><span>{{ t('globe.listToggle') }}</span><ChevronDown :size="18" aria-hidden="true" class="globe-list-chev" /></summary>
       <ul>
         <li v-for="s in spots" :key="s._id">
-          <RouterLink :to="`/session/${s._id}`" class="globe-row">
+          <RouterLink :to="`/session/${s._id}`" class="globe-row" :aria-label="`${s.title || s.location?.name || t('session.untitled')}, ${fmtDate(s.date)}`">
             <span class="globe-row-name">{{ s.title || s.location?.name || t('session.untitled') }}</span>
             <span class="globe-row-date">{{ fmtDate(s.date) }}</span>
             <ChevronRight :size="16" aria-hidden="true" class="globe-row-go" />

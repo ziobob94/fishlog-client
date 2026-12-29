@@ -304,7 +304,7 @@ onMounted(() => {
 .mk-icon::before { content: ''; position: absolute; inset: -4px; }
 .mk-icon-primary { @apply bg-ocean border-ocean text-on-primary; }
 .mk-count {
-  @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-[0.65rem] font-bold inline-flex items-center justify-center;
+  @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-xs font-bold inline-flex items-center justify-center;
 }
 .market-head { @apply flex items-center justify-between gap-2 mb-4; }
 .market-title { @apply text-3xl font-bold text-foam; }
@@ -322,7 +322,7 @@ onMounted(() => {
 }
 .filter-btn.active { @apply border-ocean text-ocean-text; background: var(--ocean-glow); }
 .filter-count-badge {
-  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-sand text-on-primary text-[0.65rem] font-bold px-1;
+  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-sand text-on-primary text-xs font-bold px-1;
 }
 
 .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }

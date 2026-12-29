@@ -4,7 +4,7 @@
 
     <div class="profile-grid">
       <!-- Credenziali -->
-      <section class="card">
+      <section class="card" style="order: 10">
         <h3>{{ t('profile.credentials.title') }}</h3>
 
         <p v-if="!features.passwordAuthEnabled" class="coming-soon mb-3">
@@ -90,6 +90,11 @@
           <button type="button" role="radio" :aria-checked="theme.mode === 'light'" class="theme-opt" :class="{ active: theme.mode === 'light' }" @click="theme.setMode('light')">
             <Sun :size="15" /> {{ t('profile.appearance.light') }}
           </button>
+        </div>
+        <p class="text-muted text-sm mt-4 mb-2">{{ t('profile.appearance.bigText') }}</p>
+        <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.bigText')">
+          <button type="button" role="radio" :aria-checked="!theme.bigText" class="theme-opt" :class="{ active: !theme.bigText }" @click="theme.setBigText(false)">{{ t('profile.appearance.textNormal') }}</button>
+          <button type="button" role="radio" :aria-checked="theme.bigText" class="theme-opt" :class="{ active: theme.bigText }" @click="theme.setBigText(true)">{{ t('profile.appearance.textBig') }}</button>
         </div>
         <p class="text-muted text-sm mt-4 mb-2">{{ t('profile.appearance.motion') }}</p>
         <div class="theme-toggle" role="radiogroup" :aria-label="t('profile.appearance.motion')">
