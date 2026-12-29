@@ -317,6 +317,7 @@ textarea.fl-inp { min-height: 96px; resize: none; line-height: 1.45; padding: 14
 .fl-bar .fl-btn1, .fl-bar .fl-btn2 { min-height: 50px; }
 .fl-switch { width: 52px; height: 32px; border-radius: 16px; border: 0; background: var(--border-light); position: relative; flex: none; padding: 0; cursor: pointer; transition: background var(--motion-fast); }
 .fl-switch.on { background: var(--ocean); }
+.fl-switch::before { content: ""; position: absolute; inset: -6px -2px; } /* area di tocco ≥ 44px */
 .fl-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left var(--motion-fast); }
 .fl-switch.on::after { left: 24px; }
 .fl-iconbtn { width: 44px; height: 44px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--foam); display: flex; align-items: center; justify-content: center; flex: none; cursor: pointer; text-decoration: none; }

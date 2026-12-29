@@ -439,6 +439,13 @@
 	},
 	"home": {
 		"now": { "label": "Adesso: meteo e attività dei pesci" },
+		"today": {
+			"morning": "Buongiorno!", "afternoon": "Buon pomeriggio!", "evening": "Buonasera!", "night": "Buonanotte!",
+			"morningName": "Buongiorno, {name}!", "afternoonName": "Buon pomeriggio, {name}!", "eveningName": "Buonasera, {name}!", "nightName": "Buonanotte, {name}!",
+			"sub": "Ecco cosa c'è oggi per te.",
+			"cta": "Vai a pescare",
+			"ctaSub": "Tre passi veloci"
+		},
 		"newSession": "Nuova uscita",
 		"ongoingTitle": "In corso",
 		"ongoingElapsed": "Uscita in corso · {h} h {m}",
@@ -848,6 +855,12 @@
 	},
 	"sessionForm": {
 		"essential": {
+			"stepOf": "Passo {n} di {total}",
+			"step1": "Dove sei?",
+			"step2": "Quando?",
+			"step3": "Come peschi?",
+			"next": "Avanti",
+			"back": "Indietro",
 			"detect": "Trova dove sono",
 			"detectSub": "Compiliamo noi luogo e meteo, tu non devi scrivere niente.",
 			"where": "Dove",

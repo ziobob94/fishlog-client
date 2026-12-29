@@ -307,7 +307,7 @@ onBeforeUnmount(() => { resizeObs?.disconnect(); spotMarkers.forEach(m => m.setM
 .globe-btn:disabled { @apply opacity-40 cursor-not-allowed; }
 .globe-btn[aria-pressed="true"] { @apply text-ocean-text border-ocean; }
 
-.globe-retry { @apply mt-2 block font-semibold text-ocean-text bg-transparent border-none p-0 cursor-pointer; }
+.globe-retry { @apply mt-2 block min-h-[44px] font-semibold text-ocean-text bg-transparent border-none p-0 cursor-pointer; }
 .globe-popup { @apply absolute left-2 right-2 bottom-2 z-10 rounded-lg bg-surface border border-border p-3 pr-12; }
 .globe-popup-close { @apply absolute right-1 top-1 w-11 h-11 flex items-center justify-center bg-transparent border-none text-muted cursor-pointer; }
 .globe-popup-list { @apply list-none flex flex-col gap-1 max-h-40 overflow-y-auto; }

@@ -223,7 +223,7 @@ async function removeMember(g, m) {
 
 .members-list { @apply flex flex-col gap-1.5; }
 .member-row   { @apply flex items-center justify-between gap-2; }
-.member-info  { @apply no-underline flex items-center gap-2 text-sm text-foam min-w-0 flex-1; }
+.member-info  { @apply no-underline flex items-center gap-2 min-h-[44px] text-sm text-foam min-w-0 flex-1; }
 .member-name  { @apply truncate; }
 
 .mini-avatar { @apply w-9 h-9 rounded-full object-cover; }

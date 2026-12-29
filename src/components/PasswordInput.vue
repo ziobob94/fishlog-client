@@ -40,11 +40,11 @@ defineEmits(['update:modelValue'])
 .password-input { @apply relative flex items-center; }
 .password-input input { @apply w-full pr-10; }
 .toggle-btn {
-  @apply absolute right-2 flex items-center justify-center text-muted;
+  @apply absolute flex items-center justify-center text-muted;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
+  padding: 0; min-width: 44px; min-height: 44px; right: 0;
 }
 .toggle-btn:hover { @apply text-ocean-text; }
 </style>

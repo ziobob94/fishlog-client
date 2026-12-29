@@ -12,7 +12,7 @@
         <FishLogo :size="32" />
       </RouterLink>
       <button
-        class="p-1 bg-transparent border-none cursor-pointer text-base transition-opacity duration-base"
+        class="p-3 bg-transparent border-none cursor-pointer text-base transition-opacity duration-base"
         :class="locked ? 'opacity-100' : 'opacity-40 hover:opacity-100'"
         :title="locked ? t('nav.unlock') : t('nav.lock')"
         @click="$emit('toggle-lock')"
@@ -190,7 +190,7 @@ return toInitials(name)
 
 <style scoped>
   .nav-item {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-sm text-sm font-semibold text-muted transition-all duration-base hover:bg-surface-2 hover:text-foam;
+    @apply flex items-center gap-2.5 px-3 py-2 min-h-[44px] rounded-sm text-sm font-semibold text-muted transition-all duration-base hover:bg-surface-2 hover:text-foam;
   }
 
   .nav-item.router-link-active {

@@ -15,7 +15,7 @@
     <div class="ml-auto flex items-center gap-1.5">
       <RouterLink
         to="/chat"
-        class="relative flex items-center justify-center w-9 h-9 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
+        class="relative flex items-center justify-center w-11 h-11 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
         :title="t('nav.chat')"
         :aria-label="t('nav.chat')"
       >
@@ -25,7 +25,7 @@
 
       <RouterLink
         to="/notifications"
-        class="relative flex items-center justify-center w-9 h-9 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
+        class="relative flex items-center justify-center w-11 h-11 rounded-lg text-foam bg-surface-2 hover:bg-surface-2/70 transition-colors border-none cursor-pointer"
         :title="t('notifications.title')"
         :aria-label="t('notifications.title')"
       >
@@ -40,7 +40,7 @@
 
       <div class="relative max-md:hidden" ref="createWrapper">
         <button
-          class="relative flex items-center justify-center w-9 h-9 rounded-lg text-ink bg-ocean hover:bg-ocean/90 transition-colors border-none cursor-pointer"
+          class="relative flex items-center justify-center w-11 h-11 rounded-lg text-ink bg-ocean hover:bg-ocean/90 transition-colors border-none cursor-pointer"
           :title="plusTitle"
           @click="onPlusClick"
         >
@@ -230,7 +230,7 @@ const statusTitle = computed(() => {
 
 <style scoped>
 .topbar-avatar {
-  @apply flex items-center justify-center w-9 h-9 rounded-full border border-ocean text-ocean-text font-bold text-xs overflow-hidden no-underline;
+  @apply flex items-center justify-center w-11 h-11 rounded-full border border-ocean text-ocean-text font-bold text-xs overflow-hidden no-underline;
   background: var(--ocean-glow);
 }
 .topbar-avatar img { @apply w-full h-full object-cover; }

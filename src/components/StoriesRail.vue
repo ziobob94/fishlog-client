@@ -50,6 +50,7 @@ onMounted(() => stories.fetchRail())
 .avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .plus { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%; background: var(--ocean); color: rgb(var(--color-on-primary)); border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.plus::before { content: ""; position: absolute; inset: -10px; } /* area di tocco ≥ 44px */
 .name { font-size: 12px; font-weight: 600; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foam); }
 .name.your { color: rgb(var(--color-ocean-text)); font-weight: 700; }
 </style>

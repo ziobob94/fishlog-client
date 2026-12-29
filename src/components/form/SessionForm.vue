@@ -3,24 +3,28 @@
 
     <!-- ═══ NUOVA USCITA: solo l'essenziale (luogo, quando, ambiente, tecnica) ═══ -->
     <div v-if="mode === 'essential'" class="essential">
-      <button type="button" class="detect-card" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
+      <div class="ess-steps" role="group" :aria-label="t('sessionForm.essential.stepOf', { n: essStep, total: 3 })">
+        <span v-for="n in 3" :key="n" class="ess-dot" :class="{ on: n <= essStep }" aria-hidden="true"></span>
+        <strong class="ess-step-t" aria-live="polite">{{ t('sessionForm.essential.stepOf', { n: essStep, total: 3 }) }} · {{ t(`sessionForm.essential.step${essStep}`) }}</strong>
+      </div>
+      <button v-show="essStep === 1" type="button" class="detect-card" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
         <span class="detect-icon"><span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:18px;height:18px"></span><RefreshCw v-else-if="hasAutoData" :size="22" /><MapPin v-else :size="22" /></span>
         <span class="detect-text">
           <strong>{{ gpsLoading ? t('sessionForm.fields.gpsDetecting') : (autoFilling ? t('sessionForm.autoFill.loading') : (hasAutoData ? t('sessionForm.autoFill.recalc') : t('sessionForm.essential.detect'))) }}</strong>
           <small>{{ t('sessionForm.essential.detectSub') }}</small>
         </span>
       </button>
-      <p v-if="autoFillMsg" class="autofill-result" :class="autoFillMsg.type">{{ autoFillMsg.text }}</p>
-      <p v-if="geocodeMsg" class="autofill-hint">{{ geocodeMsg }}</p>
+      <p v-if="essStep === 1 && autoFillMsg" class="autofill-result" :class="autoFillMsg.type">{{ autoFillMsg.text }}</p>
+      <p v-if="essStep === 1 && geocodeMsg" class="autofill-hint">{{ geocodeMsg }}</p>
 
-      <section>
+      <section v-show="essStep === 1">
         <label class="fl-lab" for="ess-where">{{ t('sessionForm.essential.where') }} <span class="req" :title="t('sessionForm.essential.required')">*</span></label>
         <PlaceInput id="ess-where" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" :invalid="!!essErr.where" required :placeholder="t('sessionForm.fields.locationNamePlaceholder')" @place="applyPlace" />
         <p v-if="essErr.where" id="ess-where-err" class="fl-error" role="alert">{{ t('sessionForm.essential.whereRequired') }}</p>
         <p v-if="f.location.coords.lat && f.location.coords.lng" class="fl-hint">{{ t('sessionForm.essential.detected') }}</p>
       </section>
 
-      <section>
+      <section v-show="essStep === 2">
         <span class="fl-lab">{{ t('sessionForm.essential.when') }} <span class="req" :title="t('sessionForm.essential.required')">*</span></span>
         <div class="ess-two">
           <input id="ess-date" v-model="f.date" type="date" v-ph="'gg/mm/aaaa'" class="fl-inp" :class="{ 'fl-err': essErr.date }" :aria-label="t('sessionForm.fields.dateLabel')" />
@@ -39,20 +43,20 @@
         </div>
       </section>
 
-      <section>
+      <section v-show="essStep === 3">
         <span class="fl-lab">{{ t('sessionForm.essential.water') }}</span>
         <div class="ess-chips">
           <button v-for="w in WATER_CHIPS" :key="w.v" type="button" class="fl-chip" :class="{ on: f.waterType === w.v }" :aria-pressed="f.waterType === w.v" @click="f.waterType = f.waterType === w.v ? '' : w.v"><component :is="w.icon" :size="16" aria-hidden="true" />{{ w.l }}</button>
         </div>
       </section>
 
-      <section>
+      <section v-show="essStep === 3">
         <span class="fl-lab">{{ t('sessionForm.fields.techniqueLabel') }}</span>
         <div class="ess-chips">
           <button v-for="t2 in TECHNIQUES" :key="t2.v" type="button" class="fl-chip" :class="{ on: f.technique === t2.v }" :aria-pressed="f.technique === t2.v" @click="f.technique = f.technique === t2.v ? '' : t2.v">{{ t2.l }}</button>
         </div>
       </section>
-      <p class="ess-foot">{{ t('sessionForm.essential.later') }}</p>
+      <p v-show="essStep === 3" class="ess-foot">{{ t('sessionForm.essential.later') }}</p>
     </div>
 
     <!-- ═══ MODIFICA USCITA (menuMode): elenco di voci → una pagina per sezione. Da md: elenco a sinistra, pagina a destra ═══ -->
@@ -370,10 +374,12 @@
       </div>
       <div v-if="!menuHome" class="form-actions-inner" :class="{ 'ess-actions': mode === 'essential' }">
         <button v-if="mode !== 'essential'" type="button" class="btn btn-ghost" @click="$emit('cancel')">{{ t('common.cancel') }}</button>
-        <button type="submit" :class="mode === 'essential' ? 'fl-btn1' : 'btn btn-primary'" :disabled="saving || !online">
+        <button v-if="mode === 'essential' && essStep < 3" type="button" class="fl-btn1" @click="essNext">{{ t('sessionForm.essential.next') }}</button>
+        <button v-if="mode !== 'essential' || essStep === 3" type="submit" :class="mode === 'essential' ? 'fl-btn1' : 'btn btn-primary'" :disabled="saving || !online">
           <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span>
           {{ saving ? t('sessionForm.saving') : (mode === 'essential' ? (concluded ? t('sessionForm.essential.save') : t('sessionForm.essential.start')) : (isEdit ? t('sessionForm.submitEdit') : t('sessionForm.submitCreate'))) }}
         </button>
+        <button v-if="mode === 'essential' && essStep > 1" type="button" class="fl-btn2" @click="essStep--">{{ t('sessionForm.essential.back') }}</button>
       </div>
     </div>
 
@@ -867,6 +873,19 @@
   }, { immediate: true })
 
   const essErr = ref({ where: false, date: false })
+  // «Nuova uscita» in 3 passi: dove → quando → come
+  const essStep = ref(1)
+  function essNext() {
+    if (essStep.value === 1) {
+      essErr.value.where = !f.value.location.name?.trim()
+      if (essErr.value.where) { nextTick(() => document.getElementById('ess-where')?.focus()); return }
+    } else if (essStep.value === 2) {
+      essErr.value.date = !f.value.date
+      if (essErr.value.date) { nextTick(() => document.getElementById('ess-date')?.focus()); return }
+    }
+    essStep.value++
+    nextTick(() => window.scrollTo({ top: 0 }))
+  }
   watch(() => f.value.location.name, v => { if (v?.trim()) essErr.value.where = false })
   watch(() => f.value.date, v => { if (v) essErr.value.date = false })
 
@@ -925,6 +944,7 @@
     // Campo obbligatorio vuoto: apre la sezione e porta lì l'utente, con
     // messaggio chiaro (altrimenti il browser non può evidenziare un campo
     // nascosto in una sezione chiusa e l'invio sembra non fare nulla).
+    if (props.mode === 'essential' && essStep.value < 3) { essNext(); return }
     if (props.mode === 'essential') {
       essErr.value = { where: !f.value.location.name?.trim(), date: !f.value.date }
       if (essErr.value.where || essErr.value.date) {
@@ -1126,6 +1146,10 @@
   .ess-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .form-actions-inner.ess-actions { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 16px; }
   .essential .field-missing { border-color: var(--border); }
+  .ess-steps { display: flex; align-items: center; gap: 8px; }
+  .ess-dot { width: 28px; height: 8px; border-radius: 4px; background: var(--border-light); transition: background var(--motion-fast); }
+  .ess-dot.on { background: var(--ocean); }
+  .ess-step-t { margin-left: 6px; font-size: 15px; font-weight: 700; color: var(--foam); }
   .ess-foot { color: var(--text-muted); font-size: 13px; text-align: center; margin: 0; }
   .fl-inp[type="date"], .fl-inp[type="time"] { display: flex; align-items: center; text-align: left; -webkit-appearance: none; appearance: none; }
 

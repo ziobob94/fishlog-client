@@ -415,7 +415,7 @@ const featuredCatch = computed(() => {
   }
   .post-author-link { @apply shrink-0 no-underline; }
   .comment-author { @apply no-underline text-foam; }
-  .post-author-name { @apply text-[15px] font-bold text-foam truncate no-underline; }
+  .post-author-name { @apply inline-flex items-center min-h-[44px] text-[15px] font-bold text-foam truncate no-underline; }
   .post-sub { @apply text-xs text-muted truncate; }
 
   .more-wrap { @apply relative; }
@@ -442,7 +442,7 @@ const featuredCatch = computed(() => {
   .post-lead { @apply flex flex-col gap-2 pt-1; }
   .post-lead-body { @apply text-[17px] leading-relaxed text-foam whitespace-pre-wrap break-words; }
   .post-lead .post-title { @apply text-lg; }
-  .comments-link { @apply self-start min-h-[36px] bg-transparent border-none px-0 -mt-1 text-sm text-muted cursor-pointer text-left; }
+  .comments-link { @apply self-start min-h-[44px] bg-transparent border-none px-0 -mt-1 text-sm text-muted cursor-pointer text-left; }
 
   .post-title {
     @apply font-bold text-base leading-snug;
