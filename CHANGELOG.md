@@ -1,3 +1,10 @@
+# [1.101.0](https://github.com/ziobob94/fishlog-client/compare/client-v1.100.1...client-v1.101.0) (2026-12-29)
+
+
+### Features
+
+* **market:** scheda «Vicino a te» con negozi di pesca ed esche ([#202](https://github.com/ziobob94/fishlog-client/issues/202)) ([5a11278](https://github.com/ziobob94/fishlog-client/commit/5a11278767561974d014f35a17ac40ad7874edda))
+
 ## [1.100.1](https://github.com/ziobob94/fishlog-client/compare/client-v1.100.0...client-v1.100.1) (2026-12-29)
 
 
