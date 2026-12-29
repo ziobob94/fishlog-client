@@ -1303,6 +1303,7 @@
 		"near": "Vicino a {place}",
 		"change": "Cambia",
 		"retry": "Riprova",
+		"limit": "Hai raggiunto il limite di ricerche. Riprova più tardi.",
 		"error": "Non riesco a cercare i negozi adesso, riprova tra poco.",
 		"mapLabel": "Mappa dei negozi di pesca",
 		"you": "Tu sei qui",

@@ -23,7 +23,7 @@
         <button type="button" class="btn btn-ghost btn-sm" @click="reset"><LocateFixed :size="14" aria-hidden="true" /> {{ t('nearby.change') }}</button>
       </div>
 
-      <p v-if="error" class="nb-err" role="alert">{{ error }} <button type="button" class="nb-link" @click="search">{{ t('nearby.retry') }}</button></p>
+      <p v-if="error" class="nb-err" role="alert">{{ error }} <button v-if="!limited" type="button" class="nb-link" @click="search">{{ t('nearby.retry') }}</button></p>
 
       <div v-if="!error" ref="mapEl" class="nb-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
 
@@ -59,6 +59,7 @@ import { useI18n } from 'vue-i18n'
 import { MapPin, LocateFixed, Navigation, Phone, Clock, Star, Store } from 'lucide-vue-next'
 import PlaceInput from '../form/PlaceInput.vue'
 import { loadMap, placesMessage, reportMapError, hasGoogleKey } from '../../utils/places.js'
+import api from '../../utils/api.js'
 import { findFishingShops, formatDistance, directionsUrl, telHref, todayHours, SHOP_RADIUS_M } from '../../utils/fishingShops.js'
 
 // Negozi di pesca ed esche vicino a te (Google Places). La posizione si chiede solo dopo un tocco esplicito.
@@ -70,6 +71,7 @@ const query = ref('')
 const shops = ref([])
 const error = ref('')
 const selected = ref('')
+const limited = ref(false)
 const mapEl = ref(null)
 let map = null, markers = new Map()
 
@@ -91,6 +93,13 @@ async function search() {
   state.value = 'loading'; error.value = ''; selected.value = ''
   if (!hasGoogleKey()) { error.value = t('placeInput.keyMissing'); state.value = 'ready'; return }
   try {
+    // Via libera dal server: conta la ricerca e applica i limiti impostati dall'admin (429 = limite raggiunto).
+    try { await api.post('/places/search') }
+    catch (e) {
+      if (e?.response?.status === 429) { shops.value = []; error.value = e.response.data?.error || t('nearby.limit'); state.value = 'ready'; limited.value = true; return }
+      if (e?.response) throw e   // errore del server (non 429): si mostra l'errore; senza risposta (rete) si prosegue
+    }
+    limited.value = false
     shops.value = await findFishingShops(origin.value)
   } catch (e) { reportMapError(e); shops.value = []; error.value = placesMessage(t) || t('nearby.error') }
   state.value = 'ready'
