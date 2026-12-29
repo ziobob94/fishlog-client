@@ -1,6 +1,6 @@
 <template>
   <figure class="wr">
-    <button type="button" class="wr-info m-press" :aria-label="t('weather.rose.info')" :title="t('weather.rose.info')" @click="openHistory"><Info :size="18" aria-hidden="true" /></button>
+    <button type="button" class="wr-info m-press" :aria-label="t('weather.rose.info')" :title="t('weather.rose.info')" @click="openHistory"><Info :size="16" aria-hidden="true" /><span>{{ t('weather.rose.infoLabel') }}</span></button>
     <svg viewBox="-60 -60 120 120" class="wr-svg" role="img" :aria-label="label">
       <circle r="46" class="wr-ring" />
       <circle r="30" class="wr-ring wr-ring-in" />
@@ -61,7 +61,8 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-tick { stroke: rgb(var(--color-muted)); stroke-width: 1; }
 .wr-tick-main { stroke-width: 1.6; }
 .wr-lbl { font-size: 9px; font-weight: 700; fill: rgb(var(--color-muted)); }
-.wr-info { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; border: 0; background: none; color: rgb(var(--color-muted)); display: grid; place-items: center; cursor: pointer; }
+.wr-info { position: absolute; top: -4px; right: -4px; min-height: 36px; padding: 0 12px 0 10px; gap: 6px; border: 1px solid rgb(var(--color-ocean-text) / .45); border-radius: 999px; background: rgb(var(--color-ocean-text) / .14); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.wr-info::before { content: ""; position: absolute; inset: -4px; }
 .wr-hit { cursor: pointer; outline: none; }
 .wr-hit:focus-visible circle { stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
 .wr-info:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); border-radius: 12px; }
