@@ -60,7 +60,7 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-ring-in { stroke-dasharray: 2 3; }
 .wr-tick { stroke: rgb(var(--color-muted)); stroke-width: 1; }
 .wr-tick-main { stroke-width: 1.6; }
-.wr-lbl { font-size: 9px; font-weight: 700; fill: rgb(var(--color-muted)); }
+.wr-lbl { font-size: 12px; font-weight: 700; fill: rgb(var(--color-muted)); }
 .wr-info { position: absolute; top: -6px; right: -6px; width: 44px; height: 44px; border: 0; background: none; color: rgb(var(--color-muted)); display: grid; place-items: center; cursor: pointer; }
 .wr-hit { cursor: pointer; outline: none; }
 .wr-hit:focus-visible circle { stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }

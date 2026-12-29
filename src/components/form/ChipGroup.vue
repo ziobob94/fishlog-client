@@ -51,6 +51,6 @@ function onKey(e, i) {
 .chip-sub { flex-direction: column; gap: 0; min-height: 56px; padding: 6px 4px; border-radius: 16px; }
 .chip-main { font-weight: 700; }
 .chip-sub .chip-main { font-size: 13px; }
-.chip-small { font-size: 11px; font-weight: 500; opacity: .85; }
+.chip-small { font-size: 12px; font-weight: 500; opacity: .85; }
 .chip:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
 </style>

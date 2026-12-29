@@ -11,7 +11,7 @@
       <ul v-if="query.trim().length >= 2" class="search-results">
         <li v-for="u in userStore.results" :key="u._id" class="search-result-row">
           <RouterLink :to="`/users/${u._id}`" class="member-info">
-            <img v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
+            <img alt="" v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(u) }}</span>
             <span class="member-text">
               <span class="member-name">{{ u.displayName || u.email }}</span>
@@ -36,7 +36,7 @@
       <div class="people-list">
         <div v-for="r in friendStore.received" :key="r._id" class="member-row">
           <RouterLink :to="`/users/${r.requester._id}`" class="member-info">
-            <img v-if="r.requester.avatar" :src="r.requester.avatar" class="mini-avatar" />
+            <img alt="" v-if="r.requester.avatar" :src="r.requester.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(r.requester) }}</span>
             <span class="member-text">
               <span class="member-name">{{ r.requester.displayName || r.requester.email }}</span>
@@ -57,7 +57,7 @@
       <div class="people-list">
         <div v-for="r in friendStore.sent" :key="r._id" class="member-row">
           <RouterLink :to="`/users/${r.recipient._id}`" class="member-info">
-            <img v-if="r.recipient.avatar" :src="r.recipient.avatar" class="mini-avatar" />
+            <img alt="" v-if="r.recipient.avatar" :src="r.recipient.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(r.recipient) }}</span>
             <span class="member-text">
               <span class="member-name">{{ r.recipient.displayName || r.recipient.email }}</span>
@@ -83,7 +83,7 @@
       <div v-else class="people-list">
         <div v-for="f in friendStore.friends" :key="f._id" class="member-row">
           <RouterLink :to="`/users/${f._id}`" class="member-info">
-            <img v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
+            <img alt="" v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
             <span v-else class="mini-placeholder">{{ initials(f) }}</span>
             <span class="member-text">
               <span class="member-name">{{ f.displayName || f.email }}</span>

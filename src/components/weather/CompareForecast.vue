@@ -48,7 +48,7 @@ const url = computed(() => threeBmeteoUrl(store.place))
 <style scoped>
 .cmp { display: grid; gap: 12px; }
 .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.cmp-badge { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px;
+.cmp-badge { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px;
   border: 1px solid rgb(var(--color-ocean-text)); color: rgb(var(--color-ocean-text)); background: rgb(var(--color-ocean) / .12); }
 .cmp-text { margin: 0; font-size: .95rem; line-height: 1.5; color: rgb(var(--color-muted)); }
 .cmp-text b { color: rgb(var(--color-foam)); }

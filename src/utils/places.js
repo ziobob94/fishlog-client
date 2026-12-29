@@ -88,7 +88,7 @@ export function reportMapError(e) { if (!placesStatus.error) fail('init', e?.mes
 // Testo per l'utente: motivo breve + cosa fare (+ codice Google tra parentesi per la diagnosi).
 export function placesMessage(t) {
   const c = placesStatus.code || ''
-  const tail = c ? ` (${c})` : (placesStatus.detail ? ` (${placesStatus.detail})` : '')
+  const tail = import.meta.env.DEV ? (c ? ` (${c})` : (placesStatus.detail ? ` (${placesStatus.detail})` : '')) : '' // dettagli tecnici solo in sviluppo; in console c'è già tutto
   if (!KEY || placesStatus.error === 'missing') return t('placeInput.keyMissing')
   switch (placesStatus.error) {
     case 'rejected': {

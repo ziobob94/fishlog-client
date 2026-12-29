@@ -167,12 +167,12 @@ function frecce(e, ids, set) {
 .pill.on { background: rgb(var(--color-ocean)); color: rgb(var(--color-on-primary)); border-color: rgb(var(--color-ocean)); }
 .tbl-wrap { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-.tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); padding: 8px 8px; border-bottom: 1px solid rgb(var(--color-border)); white-space: nowrap; }
+.tbl th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); padding: 8px 8px; border-bottom: 1px solid rgb(var(--color-border)); white-space: nowrap; }
 .tbl td { padding: 10px 8px; border-bottom: 1px solid rgb(var(--color-border) / .6); vertical-align: top; }
 .tbl .num { text-align: right; }
 .tbl tr.me td { background: rgb(var(--color-ocean) / .12); }
 .posto { display: inline-flex; min-width: 30px; height: 30px; padding: 0 6px; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid rgb(var(--color-border-light)); font-weight: 700; }
-.tag { display: inline-block; margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px dashed rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
+.tag { display: inline-block; margin-left: 6px; font-size: 12px; padding: 1px 6px; border-radius: 6px; border: 1px dashed rgb(var(--color-sand-text)); color: rgb(var(--color-sand-text)); }
 .tag.warn { border-color: rgb(var(--color-danger-text)); color: rgb(var(--color-danger-text)); }
 .sqbadge { display: inline-block; min-width: 24px; text-align: center; border: 1px solid rgb(var(--color-border-light)); border-radius: 6px; font-weight: 700; font-size: 12px; }
 .sub { font-size: 12px; color: rgb(var(--color-muted)); }

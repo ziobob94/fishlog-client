@@ -65,14 +65,7 @@
         <span class="w-5 text-center flex justify-center"><MessageCircle :size="16" /></span> {{ t('nav.chat') }}
         <span v-if="chat.unreadCount" class="nav-badge">{{ chat.unreadCount }}</span>
       </RouterLink>
-      <div class="nav-item nav-item-disabled" :title="t('home.hub.comingSoon')">
-        <span class="w-5 text-center flex justify-center"><MessageSquare :size="16" /></span> {{ t('nav.forum') }}
-        <span class="nav-soon-badge badge badge-sand">{{ t('home.hub.comingSoon') }}</span>
-      </div>
-      <div class="nav-item nav-item-disabled" :title="t('home.hub.comingSoon')">
-        <span class="w-5 text-center flex justify-center"><BookOpen :size="16" /></span> {{ t('nav.culture') }}
-        <span class="nav-soon-badge badge badge-sand">{{ t('home.hub.comingSoon') }}</span>
-      </div>
+
 
       <RouterLink to="/market" class="nav-item mt-1" @click="$emit('close')">
         <span class="w-5 text-center flex justify-center"><ShoppingBag :size="16" /></span> {{ t('nav.market') }}
@@ -126,7 +119,7 @@
           >{{ initials }}</span>
           <div class="flex flex-col gap-0.5 min-w-0">
             <span class="text-sm font-semibold truncate text-foam">{{ auth.user?.displayName }}</span>
-            <span class="badge badge-ocean" style="font-size:.6rem; align-self:flex-start">{{ auth.user?.role }}</span>
+            <span class="badge badge-ocean" style="font-size:.75rem; align-self:flex-start">{{ auth.user?.role }}</span>
           </div>
         </RouterLink>
         <button class="btn btn-ghost btn-sm w-full" @click="logout">{{ t('nav.logout') }}</button>
@@ -215,11 +208,11 @@ return toInitials(name)
   }
 
   .nav-badge {
-    @apply ml-auto bg-danger text-white text-[0.65rem] font-bold rounded-full px-1.5 py-0.5 leading-none;
+    @apply ml-auto bg-danger text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none;
   }
 
   .nav-section-label {
-    @apply px-3 pt-4 pb-1 text-[0.68rem] font-bold uppercase tracking-wide text-muted;
+    @apply px-3 pt-4 pb-1 text-xs font-bold uppercase tracking-wide text-muted;
   }
 
   .nav-section-label:first-child {
@@ -239,6 +232,6 @@ return toInitials(name)
   }
 
   .nav-soon-badge {
-    @apply ml-auto text-[0.6rem] px-1.5 py-0.5 leading-none;
+    @apply ml-auto text-xs px-1.5 py-0.5 leading-none;
   }
 </style>

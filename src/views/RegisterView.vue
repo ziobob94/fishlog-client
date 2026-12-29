@@ -137,7 +137,7 @@ async function handleRegister() {
 }
 .terms-check input { @apply mt-0.5 shrink-0; }
 .terms-check a { @apply text-ocean-text hover:underline; }
-.oauth-terms-note { @apply text-[0.68rem] text-muted text-center mt-2; }
+.oauth-terms-note { @apply text-xs text-muted text-center mt-2; }
 .oauth-terms-note a { @apply text-ocean-text hover:underline; }
 .auth-switch { @apply text-muted text-sm text-center mt-5; }
 .coming-soon { @apply flex items-center gap-2 text-muted text-sm; }
