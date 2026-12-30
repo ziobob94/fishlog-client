@@ -28,7 +28,7 @@ PAGINE = {
  'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0', 1, 'B6-Quanto-e-grande'),
  'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
- 'giornate-scegli': ('/sessions?scegli=1', 0, 'D10-Scegli-le-giornate'), 'giornata-pesce': ('/session/s1?pesce=c1', 0, 'D3-Un-pesce'), 'giornata-numeri': ('/session/s1?numeri=1', 0, 'D11-Tutti-i-numeri'), 'giornata-foto': ('/session/s1?foto=1', 0, 'D17-Foto-e-video'),
+ 'miei-pesci': ('/utenti/u1/catture', 0, 'E1-I-miei-pesci'), 'fila': ('/utenti/u1/catture?fila=1', 0, 'E7-Dal-piu-grande'), 'specie-mese': ('/species?mese=1', 0, 'E8-Che-mese'), 'giornate-scegli': ('/sessions?scegli=1', 0, 'D10-Scegli-le-giornate'), 'giornata-pesce': ('/session/s1?pesce=c1', 0, 'D3-Un-pesce'), 'giornata-numeri': ('/session/s1?numeri=1', 0, 'D11-Tutti-i-numeri'), 'giornata-foto': ('/session/s1?foto=1', 0, 'D17-Foto-e-video'),
  'cambia': ('/session/s1/edit', 0, 'D4-Cambia-i-dati'),
  'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
  'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),

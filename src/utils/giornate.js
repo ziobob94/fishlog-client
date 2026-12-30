@@ -88,3 +88,24 @@ export function seconds(v) {
   const m = /(\d+(?:[.,]\d+)?)/.exec(String(v ?? ''))
   return m ? Number(m[1].replace(',', '.')) : null
 }
+
+// Mese di un punto delle statistiche: «2026-10» oppure { month: 10, year: 2026 }
+export function monthParts(m) {
+  if (typeof m?.month === 'string') {
+    const [y, mo] = m.month.split('-').map(Number)
+    return { year: y, month: mo }
+  }
+  return { year: m?.year, month: Number(m?.month) }
+}
+
+// Il posto dove si va più spesso (almeno 2 giornate), contato dal nome
+export function topPlaceOf(sessions) {
+  const c = new Map()
+  for (const s of sessions || []) {
+    const n = (s?.location?.name || '').trim()
+    if (n) c.set(n, (c.get(n) || 0) + 1)
+  }
+  let top = null
+  for (const [name, n] of c) if (!top || n > top.n) top = { name, n }
+  return top && top.n >= 2 ? top : null
+}
