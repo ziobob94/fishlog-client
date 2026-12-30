@@ -16,13 +16,13 @@
           <ul class="io-nlist" :class="{ new: g.key === 'new' }">
             <li v-for="n in g.items" :key="n._id">
               <div class="io-nrow">
+                <component :is="n.actor?._id ? RouterLink : 'span'" :to="n.actor?._id ? `/users/${n.actor._id}` : undefined" class="io-avw" :aria-label="n.actor?._id ? t('notifications.openProfile', { name: name(n) }) : undefined" @click="onOpen(n)">
+                  <span class="io-av" :style="n.actor?.avatar ? undefined : { background: toneFor(n.actor) }" aria-hidden="true"><img v-if="n.actor?.avatar" :src="n.actor.avatar" alt="" /><template v-else>{{ initials(n.actor) }}</template></span>
+                  <span v-if="!n.read" class="io-dot" :aria-label="t('notifications.unread')" role="img"></span>
+                </component>
                 <component :is="isLinked(n) ? RouterLink : 'div'" :to="isLinked(n) ? linkFor(n) : undefined" class="io-nmain" @click="onOpen(n)">
-                  <span class="io-avw">
-                    <span class="io-av" :style="n.actor?.avatar ? undefined : { background: toneFor(n.actor) }" aria-hidden="true"><img v-if="n.actor?.avatar" :src="n.actor.avatar" alt="" /><template v-else>{{ initials(n.actor) }}</template></span>
-                    <span v-if="!n.read" class="io-dot" :aria-label="t('notifications.unread')" role="img"></span>
-                  </span>
                   <span class="io-ntx">
-                    <b><template v-if="'post_comment comment_reply'.includes(n.type) && n.data?.preview">{{ name(n) }} {{ t(`notifications.messages.${n.type}`) }}: «{{ n.data.preview }}»</template><template v-else>{{ name(n) }} {{ t(`notifications.messages.${n.type}`) }}</template></b>
+                    <b><template v-if="['post_comment', 'comment_reply'].includes(n.type) && n.data?.preview">{{ name(n) }} {{ t(`notifications.messages.${n.type}`) }}: «{{ n.data.preview }}»</template><template v-else>{{ name(n) }} {{ t(`notifications.messages.${n.type}`) }}</template></b>
                     <span>{{ timeAgo(n.createdAt) }}</span>
                   </span>
                   <ChevronRight v-if="isLinked(n)" class="io-chev" :size="22" aria-hidden="true" />

@@ -28,7 +28,7 @@
           <li v-for="u in users" :key="u._id" class="io-person">
             <div class="io-person-top">
               <span class="io-av" :style="u.avatar ? undefined : { background: toneFor(u) }" aria-hidden="true"><img v-if="u.avatar" :src="u.avatar" alt="" /><template v-else>{{ initialsOf(u) }}</template></span>
-              <span class="io-rt"><b>{{ u.displayName || u.email }}</b><span>{{ u.email }}, {{ t('admin.io.since') }} {{ fmtMonth(u.createdAt) }}</span></span>
+              <span class="io-rt"><b>{{ u.displayName || u.email }}</b><span class="io-em">{{ u.email }}</span><span>{{ t('admin.io.since') }} {{ fmtMonth(u.createdAt) }}</span></span>
             </div>
             <div class="io-two keep">
               <label class="io-select">
@@ -112,7 +112,7 @@
           <h2>{{ t('admin.quota.title') }}</h2>
           <p class="io-p">{{ t('admin.quota.line', { count: quota.count, quota: quota.quota, percent: quota.percent }) }}</p>
           <div class="io-quota" role="progressbar" :aria-valuenow="Math.min(100, quota.percent)" aria-valuemin="0" aria-valuemax="100" :aria-label="t('admin.quota.title')"><span :style="{ width: Math.min(100, quota.percent) + '%' }" :class="{ blocked: quota.blocked }"></span></div>
-          <p class="io-mu">{{ t('admin.quota.rules', { warn: quota.warnAt.join('% e '), stop: quota.stopPct, remaining: quota.remaining }) }}</p>
+          <p class="io-mu">{{ t('admin.quota.rules', { warn: (quota.warnAt || []).join('% e '), stop: quota.stopPct, remaining: quota.remaining }) }}</p>
         </div>
         <p class="io-mu">{{ t('admin.config.intro') }}</p>
         <div v-if="loadingConfig" class="io-state"><div class="m-spinner"></div></div>
@@ -396,13 +396,21 @@ async function fetchRegulations() {
   try {
     const { data } = await api.get('/regulations/admin', { params: { search: regulationSearch.value || undefined } })
     regulations.value = data.data
+    applyEditing()
   } finally { loadingRegulations.value = false }
 }
 const debouncedSearchRegulations = useDebouncedFn(() => fetchRegulations(), 320)
 
 function resetRegulationForm() { Object.assign(regulationForm, emptyRegulationForm()) }
 function newRegulation() { resetRegulationForm(); router.push(to('legge')) }
-function editRegulation(r) { Object.assign(regulationForm, r); router.push(to('legge')) }
+// La pagina si ricrea a ogni cambio di «?parte=»: la norma da cambiare viaggia nell'indirizzo («&legge=») e si ricarica dall'elenco
+function editRegulation(r) { router.push({ path: '/admin', query: { parte: 'legge', legge: r._id } }) }
+function applyEditing() {
+  const id = route.query.legge
+  if (parte.value !== 'legge' || !id) return
+  const r = regulations.value.find(x => x._id === id)
+  if (r) Object.assign(regulationForm, r)
+}
 
 async function saveRegulation() {
   savingRegulation.value = true
