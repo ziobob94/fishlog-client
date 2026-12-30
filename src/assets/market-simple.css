@@ -89,7 +89,7 @@
 .mk-desc { margin: 0; line-height: 1.45; white-space: pre-line; overflow-wrap: break-word; }
 .mk-seller { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); color: var(--fg); text-decoration: none; flex-wrap: wrap; }
 .mk-seller:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
-.mk-av { width: 56px; height: 56px; border-radius: 50%; background: var(--ok); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; flex: none; overflow: hidden; }
+.mk-av { width: 56px; height: 56px; border-radius: 50%; background: var(--ok); color: var(--bg); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; flex: none; overflow: hidden; }
 .mk-av img { width: 100%; height: 100%; object-fit: cover; }
 .mk-sub { margin: 0; color: var(--fg2); font-size: .95rem; line-height: 1.3; }
 
