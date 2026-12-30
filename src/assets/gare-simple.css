@@ -106,3 +106,16 @@
 .gs-del { color: var(--dg) !important; border-color: var(--dg) !important; }
 .gs-card-in { display: grid; gap: 12px; }
 .gs-field { display: block; min-width: 0; }
+
+/* Scritte grandi su telefoni stretti: niente cerchio con l'iniziale nelle classifiche, riquadri uno sotto l'altro */
+@media (max-width: 400px) {
+  :root[data-text='large'] .gs-rank .gs-av, :root[data-text='xlarge'] .gs-rank .gs-av { display: none; }
+  :root[data-text='large'] .gs-tiles, :root[data-text='xlarge'] .gs-tiles { grid-template-columns: 1fr; }
+  :root[data-text='large'] .gs-result, :root[data-text='xlarge'] .gs-result { grid-template-columns: 1fr; }
+  :root[data-text='xlarge'] .gs-rank .gs-num { font-size: 1.4rem; }
+}
+:root[data-text='xlarge'] .gs-result { grid-template-columns: 1fr; }
+
+/* Righe con un'etichetta a destra (C'è, Da pesare, Pesa): con le scritte normali restano su una riga sola */
+@media (min-width: 361px) { :root:not([data-text='large']):not([data-text='xlarge']) .gs-nowrap { flex-wrap: nowrap; } }
+.gs-nowrap .sx-rt { min-width: 0; flex-basis: 6rem; }

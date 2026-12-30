@@ -27,5 +27,5 @@ const scrivi = (e) => { const v = e.target.value; if (v === '') return; emit('up
 
 <style scoped>
 .fs-val input { text-align: right; }
-@supports (field-sizing: content) { .fs-val input { width: auto; min-width: 1.4ch; } }
+@supports (field-sizing: content) { .fs-val input { width: auto; min-width: 48px; } }
 </style>

@@ -36,7 +36,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Check, ChevronRight, Plus, Dices, Scale, Trophy, Users, BookOpen, Printer, Link2, Copy } from 'lucide-vue-next'
 import PageHeader from '../PageHeader.vue'
-import { fipsasApi } from '../../composables/useFipsas.js'
+import { fipsasApi, leggiCache } from '../../composables/useFipsas.js'
 import { passoCorrente } from '../../utils/gareFlusso.js'
 
 const props = defineProps({ prova: { type: Object, required: true } })
@@ -47,14 +47,15 @@ const giudice = computed(() => !!props.prova.isJudge)
 const base = computed(() => `/gare/${props.prova._id}`)
 const giorno = computed(() => new Date(props.prova.data).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }))
 
-const info = ref({ concorrenti: [], squadreCompleteN: 0, squadreIncomplete: [] })
-const cl = ref({ settori: [] })
+const info = ref(leggiCache('concorrenti', props.prova._id) || { concorrenti: [], squadreCompleteN: 0, squadreIncomplete: [] })
+const cl = ref(leggiCache('classifiche', props.prova._id) || { settori: [] })
 onMounted(async () => {
   try { info.value = await fipsasApi.concorrenti(props.prova._id) } catch { /* resta vuoto: la pagina funziona lo stesso */ }
   try { cl.value = await fipsasApi.classifiche(props.prova._id) } catch { /* idem */ }
 })
 
-const persone = computed(() => info.value.concorrenti.length)
+// senza elenco (niente rete e mai visto) le persone si contano dai settori del sorteggio
+const persone = computed(() => info.value.concorrenti.length || cl.value.settori.reduce((s, x) => s + x.totale, 0))
 const squadre = computed(() => info.value.squadreCompleteN + info.value.squadreIncomplete.length)
 const sorteggiata = computed(() => !!props.prova.sorteggio?.confirmedAt)
 const presenti = computed(() => cl.value.settori.flatMap((s) => s.righe).filter((r) => r.stato === 'presente'))
@@ -64,7 +65,7 @@ const settoriN = computed(() => cl.value.settori.length)
 
 const passi = computed(() => [
   { id: 'prova', to: `${base.value}/prova`, fatto: true, titolo: t('gare.hub.dati'), sotto: props.prova.campoDiGara || t('gare.hub.datiSotto') },
-  { id: 'iscritti', to: `${base.value}/iscritti`, fatto: persone.value > 0, titolo: t('gare.hub.chi'), sotto: persone.value ? t('gare.hub.chiSotto', { n: persone.value, s: squadre.value }) : t('gare.hub.chiVuoto') },
+  { id: 'iscritti', to: `${base.value}/iscritti`, fatto: persone.value > 0, titolo: t('gare.hub.chi'), sotto: !persone.value ? t('gare.hub.chiVuoto') : info.value.concorrenti.length ? t('gare.hub.chiSotto', { n: persone.value, s: squadre.value }) : t('gare.hub.chiSoloPersone', { n: persone.value }) },
   { id: 'sorteggio', to: `${base.value}/sorteggio`, fatto: sorteggiata.value, titolo: t('gare.hub.sorteggio'), sotto: sorteggiata.value ? t('gare.hub.sorteggioSotto', { s: settoriN.value, n: props.prova.regole.concorrentiPerSettore }) : t('gare.hub.sorteggioDaFare') },
   { id: 'pesatura', to: `${base.value}/pesatura`, fatto: tuttiPesati.value, titolo: t('gare.hub.pesatura'), sotto: !sorteggiata.value ? t('gare.hub.pesaturaPrima') : tuttiPesati.value ? t('gare.hub.pesaturaFinita', { a: pesati.value, b: presenti.value.length }) : t('gare.hub.pesaturaSotto', { a: pesati.value, b: presenti.value.length }) },
   { id: 'classifiche', to: `${base.value}/classifiche`, fatto: false, titolo: t('gare.hub.classifica'), sotto: tuttiPesati.value ? t('gare.hub.classificaPronta') : t('gare.hub.classificaPrima') },

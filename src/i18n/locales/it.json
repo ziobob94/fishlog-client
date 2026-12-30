@@ -2971,7 +2971,8 @@
 			"giudiciSotto": "{n} assegnato | {n} assegnati",
 			"copia": "Copia per la prossima prova",
 			"copiaSotto": "Stesse persone e regole",
-			"soloLettura": "Le cose da fare le può cambiare solo chi organizza la gara."
+			"soloLettura": "Le cose da fare le può cambiare solo chi organizza la gara.",
+			"chiSoloPersone": "{n} persone"
 		},
 		"dati": {
 			"titolo": "Dati della gara",

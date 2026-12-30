@@ -45,7 +45,7 @@
         <h2 class="sx-h">{{ g.titolo }}</h2>
         <ul class="sx-list">
           <li v-for="c in g.righe" :key="c._id">
-            <component :is="org ? RouterLink : 'div'" v-bind="org ? { to: { query: { c: c._id } } } : {}" class="sx-row" :class="{ 'm-press': org }">
+            <component :is="org ? RouterLink : 'div'" v-bind="org ? { to: { query: { c: c._id } } } : {}" class="sx-row gs-nowrap" :class="{ 'm-press': org }">
               <GaraAvatar :name="c.nome || c.cognome" />
               <span class="sx-rt"><b>{{ nomeDi(c) }}</b><span>{{ sottoRiga(c) }}</span></span>
               <span class="gs-st" :class="`gs-st-${c.stato === 'presente' ? 'ok' : c.stato === 'retrocesso' ? 'sun' : 'dg'}`">{{ c.stato === 'presente' ? t('gare.stato.presenteBreve') : t(`gare.stato.${c.stato}`) }}</span>
@@ -65,7 +65,7 @@ import { useI18n } from 'vue-i18n'
 import { Plus, Search, Lock, Check, X, ChevronDown, Trash2, AlertTriangle, HelpCircle } from 'lucide-vue-next'
 import PageHeader from '../PageHeader.vue'
 import GaraAvatar from './GaraAvatar.vue'
-import { fipsasApi } from '../../composables/useFipsas.js'
+import { fipsasApi, leggiCache } from '../../composables/useFipsas.js'
 import { useToast } from '../../composables/useToast.js'
 import { confirmDialog } from '../../composables/useConfirm.js'
 import { raggruppaPerSquadra } from '../../utils/gareFlusso.js'
@@ -78,10 +78,10 @@ const { toast } = useToast()
 const org = computed(() => props.prova.ruolo === 'organizer')
 const bloccato = computed(() => !!props.prova.sorteggio?.confirmedAt)
 
-const info = ref({ concorrenti: [], squadreIncomplete: [], squadreCompleteN: 0, societa: 0, senzaSquadra: 0 })
-const caricamento = ref(true), fallito = ref(false)
+const info = ref(leggiCache('concorrenti', props.prova._id) || { concorrenti: [], squadreIncomplete: [], squadreCompleteN: 0, societa: 0, senzaSquadra: 0 })
+const caricamento = ref(!info.value.concorrenti.length), fallito = ref(false)
 async function carica() {
-  caricamento.value = true; fallito.value = false
+  caricamento.value = !info.value.concorrenti.length; fallito.value = false
   try { info.value = await fipsasApi.concorrenti(props.prova._id) } catch { fallito.value = true } finally { caricamento.value = false }
 }
 onMounted(carica)

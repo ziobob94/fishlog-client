@@ -29,7 +29,7 @@ import PesaturaPanel from '../../components/fipsas/PesaturaPanel.vue'
 import ClassifichePagina from '../../components/fipsas/ClassifichePagina.vue'
 import StampaPanel from '../../components/fipsas/StampaPanel.vue'
 import LinkGara from '../../components/fipsas/LinkGara.vue'
-import { fipsasApi } from '../../composables/useFipsas.js'
+import { fipsasApi, leggiCache } from '../../composables/useFipsas.js'
 import '../../assets/weather-simple.css'
 import '../../assets/fishing-simple.css'
 import '../../assets/gare-simple.css'
@@ -40,13 +40,15 @@ const route = useRoute(), router = useRouter()
 const viste = { '': GaraHub, prova: DatiGara, regole: RegoleGara, giudici: GiudiciGara, iscritti: IscrittiPanel, aggiungi: AggiungiPersone, sorteggio: SorteggioPanel, pesatura: PesaturaPanel, classifiche: ClassifichePagina, stampa: StampaPanel, link: LinkGara }
 const sezione = computed(() => (route.params.sezione in viste ? route.params.sezione : ''))
 const vista = computed(() => viste[sezione.value])
-const prova = ref(null), caricamento = ref(true), errore = ref(''), riprova = ref(false)
+// se c'è l'ultima copia salvata si parte da quella (senza attesa, e senza rete) e intanto arriva la nuova
+const prova = ref(leggiCache('prova', route.params.id)), caricamento = ref(!prova.value), errore = ref(''), riprova = ref(false)
 
 async function ricarica() { prova.value = await fipsasApi.get(route.params.id) }
 const aggiorna = async (p) => { prova.value = { ...(prova.value || {}), ...p }; await ricarica() }
 async function avvia() {
-  caricamento.value = true; errore.value = ''
+  caricamento.value = !prova.value; errore.value = ''
   try { await ricarica() } catch (e) {
+    if (prova.value && !e.response) return   // senza rete resta la copia salvata
     const nonTrovata = e.response?.status === 404
     errore.value = nonTrovata ? t('gare.nonTrovata') : t('common.error'); riprova.value = !nonTrovata
   } finally { caricamento.value = false }

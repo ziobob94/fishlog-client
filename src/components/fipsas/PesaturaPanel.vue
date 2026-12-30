@@ -50,7 +50,7 @@
           <p v-if="sett.chiuso" class="sx-tip"><Lock :size="22" aria-hidden="true" /> <span>{{ t('gare.pesatura.chiuso') }}</span></p>
           <ul class="sx-list" :aria-label="t('gare.pesatura.elenco', { l: corrente })">
             <li v-for="r in righeVista" :key="r.id" :class="{ 'gs-hi': r.id === prossimoId && puoModificare }">
-              <component :is="puoModificare ? 'button' : 'div'" class="sx-row" :class="{ 'm-press': puoModificare, 'gs-row-static': !puoModificare }" :type="puoModificare ? 'button' : undefined" @click="puoModificare && vaiA(r.id)">
+              <component :is="puoModificare ? 'button' : 'div'" class="sx-row gs-nowrap" :class="{ 'm-press': puoModificare, 'gs-row-static': !puoModificare }" :type="puoModificare ? 'button' : undefined" @click="puoModificare && vaiA(r.id)">
                 <span class="gs-num">{{ r.gara }}</span>
                 <GaraAvatar v-if="r.pesato || r.stato !== 'presente'" :name="r.nome || r.cognome" />
                 <span v-else class="gs-o" aria-hidden="true"><Users :size="24" /></span>
@@ -78,7 +78,7 @@ import { WifiOff, Scale, Plus, X, Undo2, Check, Lock, Unlock, Users, AlertTriang
 import PageHeader from '../PageHeader.vue'
 import GaraAvatar from './GaraAvatar.vue'
 import GaraStepper from './GaraStepper.vue'
-import { fipsasApi, salvaPesata, fmtPos, fmtPunti } from '../../composables/useFipsas.js'
+import { fipsasApi, leggiCache, salvaPesata, fmtPos, fmtPunti } from '../../composables/useFipsas.js'
 import { useOfflineStore } from '../../stores/offline.js'
 import { useToast } from '../../composables/useToast.js'
 import { confirmDialog } from '../../composables/useConfirm.js'
@@ -100,9 +100,9 @@ const mie = (i) => i.meta?.kind === 'fipsas-pesata' && i.meta.provaId === props.
 const inCoda = computed(() => offline.outbox.filter((i) => mie(i) && i.status !== 'error').length)
 const nomeDi = (c) => [c.nome, c.cognome].filter(Boolean).join(' ')
 
-const dati = ref({ settori: [] })
+const dati = ref(leggiCache('classifiche', props.prova._id) || { settori: [] })
 let iniziato = false
-const corrente = ref('A'), caricamento = ref(true), fallito = ref(false)
+const corrente = ref('A'), caricamento = ref(!dati.value.settori.length), fallito = ref(false)
 // valori scritti in locale (anche offline) in attesa del server: id concorrente -> pesata
 const locale = reactive({})
 const settori = computed(() => dati.value.settori)
@@ -112,7 +112,7 @@ const pesatiTot = computed(() => settori.value.reduce((s, x) => s + x.pesati, 0)
 const totaleTot = computed(() => settori.value.reduce((s, x) => s + x.totale, 0))
 
 async function carica() {
-  if (!settori.value.length) caricamento.value = true   // il primo giro mostra l'attesa; gli aggiornamenti dopo un salvataggio no
+  caricamento.value = !settori.value.length   // senza copia il primo giro mostra l'attesa; gli aggiornamenti no
   fallito.value = false
   try {
     dati.value = await fipsasApi.classifiche(props.prova._id)
