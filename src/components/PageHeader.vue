@@ -9,7 +9,7 @@
       <button v-else-if="toggleSidebar" type="button" class="ph-nav md:hidden" :aria-label="t('nav.menu')" @click="toggleSidebar">
         <Menu :size="22" aria-hidden="true" /><span>{{ t('nav.menuShort') }}</span>
       </button>
-      <FishyButton v-if="fishy" class="ph-fishy" />
+      <FishyButton v-if="fishy" class="ph-fishy" :always="fishy === 'always'" />
     </div>
     <div class="ph-row2">
       <h1 class="ph-title"><slot name="title">{{ title }}</slot></h1>
@@ -22,6 +22,7 @@
       </div>
     </div>
     <p v-if="subtitle" class="ph-sub">{{ subtitle }}</p>
+    <slot name="below" />
     <svg class="ph-wave" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10C30 1 60 1 100 9s80 12 120 4 70-12 110-4 40 4 60 1v12H0Z" fill="var(--bg)" /></svg>
   </header>
   <!-- Intestazione di flusso (moduli e conferme, senza barra in basso): niente Fishy -->
@@ -57,7 +58,7 @@ const props = defineProps({
   sticky: { type: Boolean, default: false },
   compact: { type: Boolean, default: false },  // intestazione di flusso: titolo 18px, riga sotto, freccia chevron
   tone: { type: String, default: '' },         // casa, pesca, gior, pesci, amici, merc, gare, io (di norma si capisce dal percorso)
-  fishy: { type: Boolean, default: true }      // Fishy in alto a destra (si nasconde da solo nei moduli, senza barra in basso, e sul computer, dove sta nella barra in alto)
+  fishy: { type: [Boolean, String], default: true }      // Fishy in alto a destra (si nasconde da solo nei moduli, senza barra in basso, e sul computer, dove sta nella barra in alto)
 })
 
 const { t } = useI18n()

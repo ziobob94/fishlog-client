@@ -2,57 +2,98 @@
   <form @submit.prevent="handleSubmit" class="session-form" :class="{ 'is-menu': menuMode }" novalidate>
 
     <!-- ═══ NUOVA USCITA: solo l'essenziale (luogo, quando, ambiente, tecnica) ═══ -->
-    <div v-if="mode === 'essential'" class="essential">
-      <button type="button" class="detect-card" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
-        <span class="detect-icon"><span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:18px;height:18px"></span><RefreshCw v-else-if="hasAutoData" :size="22" /><MapPin v-else :size="22" /></span>
-        <span class="detect-text">
-          <strong>{{ gpsLoading ? t('sessionForm.fields.gpsDetecting') : (autoFilling ? t('sessionForm.autoFill.loading') : (hasAutoData ? t('sessionForm.autoFill.recalc') : t('sessionForm.essential.detect'))) }}</strong>
-          <small>{{ t('sessionForm.essential.detectSub') }}</small>
-        </span>
+    <div v-if="mode === 'essential'" class="essential fs-page fs-tall">
+      <!-- Dove peschi? (B1): «Sei qui» con il posto, poi «Un mio posto» e «Un altro posto» -->
+      <section v-if="hasPlace" class="fs-here" :aria-label="placeSource === 'here' ? t('fishing.where.here') : t('fishing.where.chosen')">
+        <div class="fs-here-top">
+          <span class="sx-o sx-o-sea" aria-hidden="true"><MapPin :size="26" /></span>
+          <span class="sx-rt"><b>{{ placeSource === 'here' ? t('fishing.where.here') : t('fishing.where.chosen') }}</b><span>{{ f.location.name }}</span></span>
+          <span class="fs-here-tick" aria-hidden="true"><Check :size="26" :stroke-width="3" /></span>
+        </div>
+        <svg class="fs-map" viewBox="0 0 330 130" role="img" :aria-label="t('fishing.where.mapAlt')">
+          <rect width="330" height="130" fill="#9ad8de" /><path d="M0 70c40-16 90-8 140 6s120 20 190-6v60H0Z" fill="#f2dcb0" /><path d="M0 92c60-10 120 6 180 14s100 4 150-8v32H0Z" fill="#d9e8bf" /><path d="M215 84l14 46" stroke="#fff" stroke-width="5" stroke-linecap="round" /><path d="M20 112c70-10 160 2 300-8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M165 22a14 14 0 0 1 14 14c0 11-14 28-14 28s-14-17-14-28a14 14 0 0 1 14-14Z" fill="#c8431b" stroke="#2b1d14" stroke-width="2.5" /><circle cx="165" cy="36" r="5" fill="#fff" />
+        </svg>
+      </section>
+      <button v-else type="button" class="sx-btn sx-btn-here m-press" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
+        <span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:20px;height:20px"></span><MapPin v-else :size="24" aria-hidden="true" />
+        {{ gpsLoading || autoFilling ? t('fishing.where.detecting') : t('fishing.where.hereFind') }}
       </button>
-      <p v-if="autoFillMsg" class="autofill-result" :class="autoFillMsg.type">{{ autoFillMsg.text }}</p>
-      <p v-if="geocodeMsg" class="autofill-hint">{{ geocodeMsg }}</p>
+      <p v-if="autoFillMsg" class="fs-hint" :class="autoFillMsg.type === 'error' ? 'fs-err' : ''" role="status">{{ autoFillMsg.text }}</p>
+      <p v-if="geocodeMsg" class="fs-hint">{{ geocodeMsg }}</p>
 
-      <section>
-        <label class="fl-lab" for="ess-where">{{ t('sessionForm.essential.where') }} <span class="req" :title="t('sessionForm.essential.required')">*</span></label>
-        <PlaceInput id="ess-where" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" :invalid="!!essErr.where" required :placeholder="t('sessionForm.fields.locationNamePlaceholder')" @place="applyPlace" />
-        <p v-if="essErr.where" id="ess-where-err" class="fl-error" role="alert">{{ t('sessionForm.essential.whereRequired') }}</p>
-        <p v-if="f.location.coords.lat && f.location.coords.lng" class="fl-hint">{{ t('sessionForm.essential.detected') }}</p>
+      <ul class="sx-list" role="list">
+        <li>
+          <button type="button" class="sx-row m-press" @click="mineOpen = true">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><Star :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('fishing.where.mine') }}</b><span>{{ t('fishing.where.mineSub') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button>
+        </li>
+        <li>
+          <button type="button" class="sx-row m-press" :aria-expanded="otherOpen" @click="otherOpen = !otherOpen">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><Search :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('fishing.where.other') }}</b><span>{{ t('fishing.where.otherSub') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" :style="otherOpen ? 'transform: rotate(90deg)' : ''" />
+          </button>
+        </li>
+      </ul>
+      <section v-if="otherOpen || essErr.where" class="fs-own">
+        <label class="fs-lab" for="ess-where">{{ t('fishing.where.other') }}</label>
+        <PlaceInput id="ess-where" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" plain :invalid="!!essErr.where" required :placeholder="t('fishing.where.otherPlaceholder')" @place="p => { placeSource = 'other'; applyPlace(p) }" ref="whereInput" />
+        <p v-if="essErr.where" id="ess-where-err" class="fs-err" role="alert">{{ t('sessionForm.essential.whereRequired') }}</p>
+        <button type="button" class="sx-btn m-press" @click="whereInput?.openMap()"><Globe :size="22" aria-hidden="true" /> {{ t('fishing.where.pickMap') }}</button>
       </section>
 
       <section>
-        <span class="fl-lab">{{ t('sessionForm.essential.when') }} <span class="req" :title="t('sessionForm.essential.required')">*</span></span>
-        <div class="ess-two">
-          <input id="ess-date" v-model="f.date" type="date" v-ph="'gg/mm/aaaa'" class="fl-inp" :class="{ 'fl-err': essErr.date }" :aria-label="t('sessionForm.fields.dateLabel')" />
-          <input v-model="f.startTime" type="time" v-ph="'--:--'" class="fl-inp" :aria-label="t('sessionForm.fields.startTimeLabel')" />
-        </div>
-        <p v-if="essErr.date" class="fl-error" role="alert">{{ t('sessionForm.essential.dateRequired') }}</p>
-        <div class="ess-switch">
-          <span>{{ t('sessionForm.essential.alreadyDone') }}</span>
-          <button type="button" class="fl-switch" :class="{ on: concluded }" role="switch" :aria-checked="concluded" :aria-label="t('sessionForm.essential.alreadyDone')" @click="concluded = !concluded"></button>
-        </div>
-        <div v-if="concluded" class="ess-end">
-          <label class="fl-lab" for="ess-end">{{ t('sessionForm.fields.endTimeLabel') }}</label>
-          <input id="ess-end" v-model="f.endTime" type="time" v-ph="'--:--'" class="fl-inp" />
-          <label class="fl-lab" for="ess-end-date">{{ t('sessionMenu.endDateLabel') }}</label>
-          <input id="ess-end-date" v-model="f.endDate" type="date" :min="f.date || undefined" v-ph="'gg/mm/aaaa'" class="fl-inp" />
+        <span class="fs-lab" id="ess-water">{{ t('fishing.where.water') }}</span>
+        <div class="fs-chips" role="group" aria-labelledby="ess-water">
+          <button v-for="w in WATER_CHIPS" :key="w.v" type="button" :aria-pressed="f.waterType === w.v" @click="f.waterType = f.waterType === w.v ? '' : w.v">{{ w.l }}</button>
         </div>
       </section>
 
       <section>
-        <span class="fl-lab">{{ t('sessionForm.essential.water') }}</span>
-        <div class="ess-chips">
-          <button v-for="w in WATER_CHIPS" :key="w.v" type="button" class="fl-chip" :class="{ on: f.waterType === w.v }" :aria-pressed="f.waterType === w.v" @click="f.waterType = f.waterType === w.v ? '' : w.v"><component :is="w.icon" :size="16" aria-hidden="true" />{{ w.l }}</button>
+        <span class="fs-lab" id="ess-tech">{{ t('fishing.where.how') }}</span>
+        <div class="fs-chips" role="group" aria-labelledby="ess-tech">
+          <button v-for="t2 in TECHNIQUES" :key="t2.v" type="button" :aria-pressed="f.technique === t2.v" @click="f.technique = f.technique === t2.v ? '' : t2.v">{{ t2.l }}</button>
         </div>
       </section>
 
-      <section>
-        <span class="fl-lab">{{ t('sessionForm.fields.techniqueLabel') }}</span>
-        <div class="ess-chips">
-          <button v-for="t2 in TECHNIQUES" :key="t2.v" type="button" class="fl-chip" :class="{ on: f.technique === t2.v }" :aria-pressed="f.technique === t2.v" @click="f.technique = f.technique === t2.v ? '' : t2.v">{{ t2.l }}</button>
+      <!-- Quando: di norma «adesso»; si cambia solo se serve (e quando la giornata è già passata) -->
+      <section class="fs-own">
+        <div class="fs-here-top">
+          <span class="sx-o" aria-hidden="true"><Clock :size="24" /></span>
+          <span class="sx-rt"><b>{{ t('fishing.where.when') }}</b><span>{{ concluded ? t('fishing.where.pastDay') : (whenOpen ? '' : whenSummary) }}</span></span>
+          <button v-if="!concluded" type="button" class="fs-link" :aria-expanded="whenOpen" @click="whenOpen = !whenOpen">{{ t('fishing.where.whenChange') }}</button>
         </div>
+        <template v-if="whenOpen || concluded || essErr.date">
+          <div class="fs-two">
+            <label><span class="fs-lab">{{ t('sessionForm.fields.dateLabel') }}</span><input id="ess-date" v-model="f.date" type="date" class="fs-inp" :aria-invalid="essErr.date || undefined" /></label>
+            <label><span class="fs-lab">{{ t('sessionForm.fields.startTimeLabel') }}</span><input v-model="f.startTime" type="time" class="fs-inp" /></label>
+          </div>
+          <p v-if="essErr.date" class="fs-err" role="alert">{{ t('sessionForm.essential.dateRequired') }}</p>
+          <div v-if="concluded" class="fs-two">
+            <label><span class="fs-lab">{{ t('sessionForm.fields.endTimeLabel') }}</span><input id="ess-end" v-model="f.endTime" type="time" class="fs-inp" /></label>
+            <label><span class="fs-lab">{{ t('sessionMenu.endDateLabel') }}</span><input id="ess-end-date" v-model="f.endDate" type="date" :min="f.date || undefined" class="fs-inp" /></label>
+          </div>
+        </template>
       </section>
-      <p class="ess-foot">{{ t('sessionForm.essential.later') }}</p>
+
+      <BottomSheet v-model="mineOpen" :label="t('fishing.where.mine')">
+        <div class="fs-sheet">
+          <h2>{{ t('fishing.where.mine') }}</h2>
+          <p v-if="!favorites.places.length" class="sx-note">{{ t('fishing.where.noSaved') }}</p>
+          <ul v-else class="sx-list" role="list">
+            <li v-for="p in favorites.places" :key="p.id">
+              <button type="button" class="sx-row m-press" @click="pickMine(p)">
+                <span class="sx-o sx-o-sun" aria-hidden="true"><Star :size="24" /></span>
+                <span class="sx-rt"><b>{{ p.name }}</b></span>
+                <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+        </div>
+      </BottomSheet>
     </div>
 
     <!-- ═══ MODIFICA USCITA (menuMode): elenco di voci → una pagina per sezione. Da md: elenco a sinistra, pagina a destra ═══ -->
@@ -362,17 +403,27 @@
     </BottomSheet>
 
     <!-- AZIONI -->
-    <div v-if="menuMode ? (menuHome && (!online || error)) : true" class="form-actions">
-      <div v-if="mode !== 'essential' && (!online || error)" class="form-status" role="alert" :class="{ off: !online }">
+    <div v-if="mode === 'essential'" class="fs-bar">
+      <div class="fs-bar-in">
+        <p v-if="!online" class="fs-hint" role="status">{{ t('sessionMenu.offline') }}</p>
+        <button type="submit" class="sx-btn sx-btn-main m-press" :disabled="saving">
+          <span v-if="saving" class="m-spinner" style="width:20px;height:20px"></span><template v-else><Fish :size="26" aria-hidden="true" /></template>
+          {{ saving ? t('sessionForm.saving') : (concluded ? t('fishing.where.alreadySave') : t('fishing.where.start')) }}
+        </button>
+        <button type="button" class="fs-link" :aria-pressed="concluded" @click="concluded = !concluded">{{ concluded ? t('fishing.where.nowInstead') : t('fishing.where.already') }}</button>
+      </div>
+    </div>
+    <div v-else-if="menuMode ? (menuHome && (!online || error)) : true" class="form-actions">
+      <div v-if="(!online || error)" class="form-status" role="alert" :class="{ off: !online }">
         <template v-if="!online"><WifiOff :size="16" /> {{ t('sessionMenu.offline') }}</template>
         <template v-else><AlertTriangle :size="16" /> {{ t('sessionMenu.saveError') }}
           <button type="button" class="status-retry" :disabled="saving" @click="handleSubmit">{{ t('sessionMenu.retry') }}</button></template>
       </div>
-      <div v-if="!menuHome" class="form-actions-inner" :class="{ 'ess-actions': mode === 'essential' }">
-        <button v-if="mode !== 'essential'" type="button" class="btn btn-ghost" @click="$emit('cancel')">{{ t('common.cancel') }}</button>
-        <button type="submit" :class="mode === 'essential' ? 'fl-btn1' : 'btn btn-primary'" :disabled="saving || !online">
+      <div v-if="!menuHome" class="form-actions-inner">
+        <button type="button" class="btn btn-ghost" @click="$emit('cancel')">{{ t('common.cancel') }}</button>
+        <button type="submit" class="btn btn-primary" :disabled="saving || !online">
           <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span>
-          {{ saving ? t('sessionForm.saving') : (mode === 'essential' ? (concluded ? t('sessionForm.essential.save') : t('sessionForm.essential.start')) : (isEdit ? t('sessionForm.submitEdit') : t('sessionForm.submitCreate'))) }}
+          {{ saving ? t('sessionForm.saving') : (isEdit ? t('sessionForm.submitEdit') : t('sessionForm.submitCreate')) }}
         </button>
       </div>
     </div>
@@ -382,7 +433,7 @@
 
 <script setup>
   import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-  import { ChevronRight, ArrowLeft, MapPin, RefreshCw, Trash2, FileText, Waves, Star, Eye, StickyNote, WifiOff, AlertTriangle, Check, Lock, Compass, CloudSun, Sun, Cloud, CloudRain, Wind, CloudFog, Droplet, Droplets } from 'lucide-vue-next'
+  import { Search, Globe, Clock, Fish, ChevronRight, ArrowLeft, MapPin, RefreshCw, Trash2, FileText, Waves, Star, Eye, StickyNote, WifiOff, AlertTriangle, Check, Lock, Compass, CloudSun, Sun, Cloud, CloudRain, Wind, CloudFog, Droplet, Droplets } from 'lucide-vue-next'
   const MENU_ICONS = { general: FileText, location: MapPin, rating: Star, waterweather: Waves, visibility: Eye, notes: StickyNote }
   import { useI18n } from 'vue-i18n'
   import ChipGroup from './ChipGroup.vue'
@@ -402,6 +453,9 @@
   import { sessionMinutes } from '../../utils/sessionTime.js'
   import { useToast } from '../../composables/useToast.js'
   import { confirmDialog } from '../../composables/useConfirm.js'
+  import { useFavoritesStore } from '../../stores/favorites.js'
+  import '../../assets/weather-simple.css'
+  import '../../assets/fishing-simple.css'
 
   const { t, tm, rt, locale } = useI18n()
   const { toast } = useToast()
@@ -423,12 +477,57 @@
   // ─── Nuova uscita essenziale e menu «Dati uscita» ─────────────────────────────
 
   const concluded = ref(false)
+  // Dove peschi? (B1)
+  const favorites = useFavoritesStore()
+  const placeSource = ref('here')          // 'here' (il telefono), 'mine' (un posto salvato), 'other' (scritto o sulla mappa)
+  const mineOpen = ref(false), otherOpen = ref(false), whenOpen = ref(false)
+  const whereInput = ref(null)
+  const hasPlace = computed(() => !!f.value.location.name?.trim())
+  const whenSummary = computed(() => {
+    const today = new Date().toISOString().slice(0, 10)
+    const day = !f.value.date || String(f.value.date).slice(0, 10) === today ? t('fishing.where.whenNow') : new Date(f.value.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })
+    return f.value.startTime ? `${day} · ${t('fishing.where.whenFrom', { time: f.value.startTime.replace(/^0/, '') })}` : day
+  })
+  function pickMine(p) {
+    placeSource.value = 'mine'
+    f.value.location.name = p.name
+    applyPlace({ name: p.name, lat: p.lat, lng: p.lon ?? p.lng }, true)
+    mineOpen.value = false
+  }
+  // Bozza della nuova uscita sul telefono: se si torna indietro o si chiude l'app, luogo e scelte restano
+  const NEW_DRAFT = 'fl-new-session-draft'
+  const ESS_KEYS = ['location', 'waterType', 'technique', 'date', 'startTime']
+  function essDraftSave() {
+    try {
+      const o = {}; for (const k of ESS_KEYS) o[k] = f.value[k]
+      if (!o.location?.name && !o.waterType && !o.technique) { localStorage.removeItem(NEW_DRAFT); return }
+      localStorage.setItem(NEW_DRAFT, JSON.stringify({ at: Date.now(), o, placeSource: placeSource.value }))
+    } catch { /* niente spazio */ }
+  }
+  function essDraftLoad() {
+    try {
+      const r = JSON.parse(localStorage.getItem(NEW_DRAFT) || 'null')
+      if (!r || Date.now() - r.at > 24 * 3600 * 1000) return
+      const { location, waterType, technique } = r.o
+      if (location?.name) { f.value.location = { ...f.value.location, ...location, coords: { ...f.value.location.coords, ...(location.coords || {}) } }; skipNameGeocode = true; if (location.coords?.lat) appliedKey = `${location.coords.lat},${location.coords.lng}` }
+      if (waterType) f.value.waterType = waterType
+      if (technique) f.value.technique = technique
+      placeSource.value = r.placeSource || 'other'
+    } catch { /* bozza illeggibile */ }
+  }
   // Nuova uscita: l'ora di inizio parte da adesso (modificabile)
   onMounted(() => {
     if (props.mode === 'essential' && !f.value.startTime) {
       const d = new Date()
       f.value.startTime = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
     }
+  })
+  onMounted(() => {
+    if (props.mode !== 'essential') return
+    essDraftLoad()
+    watch(() => [f.value.location, f.value.waterType, f.value.technique, placeSource.value], essDraftSave, { deep: true })
+    // Se il telefono ha già il permesso della posizione, «Sei qui» si compila da solo
+    if (!hasPlace.value && navigator.permissions?.query) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && !hasPlace.value) autoFillWeatherAndSea() }).catch(() => {})
   })
   const activeSection = ref(null)
   const menuMode = computed(() => props.isEdit && props.mode !== 'essential')
@@ -948,6 +1047,7 @@
     payload.endDate = payload.endDate && payload.endDate > payload.date ? payload.endDate : null
     baseSnap.value = formSnap()
     sectionSavePending = menuMode.value
+    if (props.mode === 'essential') { try { localStorage.removeItem(NEW_DRAFT) } catch { /* niente */ } }
     emit('submit', payload, undefined, { concluded: props.mode === 'essential' && concluded.value, inPlace: menuMode.value })
   }
 </script>

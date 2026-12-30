@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('nav.newSession')" back compact />
+    <PageHeader :title="t('fishing.where.title')" :subtitle="t('fishing.where.sub')" back="/sessions" fishy="always" tone="pesca" />
 
     <div v-if="error" class="error-banner" style="display:inline-flex;align-items:center;gap:.4rem"><AlertTriangle :size="16" /> {{ error }}</div>
 

@@ -25,8 +25,12 @@ PAGINE = {
  'meteo-giorno': ('/meteo/giorno/2026-12-30', 0, 'A4-Un-altro-giorno'), 'posti': ('/posti', 0, 'A5-I-miei-posti'), 'meteo-cerca': ('/meteo/posto', 0, 'A6-Quale-posto'), 'meteo-mare': ('/meteo/mare', 0, 'A7-Il-mare'), 'meteo-vento': ('/meteo/vento', 0, 'A8-Il-vento'),
  'meteo-numeri': ('/meteo/numeri', 0, 'A9-Altri-numeri'), 'meteo-giorni': ('/meteo/giorni', 0, 'A10-Prossimi-giorni'), 'meteo-ore': ('/meteo/ore', 0, 'A11-Ora-per-ora'), 'meteo-pesci': ('/meteo/pesci', 0, 'A12-I-pesci-oggi'), 'dove': ('/dove-ho-pescato', 0, 'E6-Dove-ho-pescato'),
  'posti-ordine': ('/posti/ordine', 0, 'A13-Metti-in-ordine'), 'meteo-storia': ('/meteo/storia', 0, 'A14-La-storia-dei-venti'),
- 'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0', 1, 'B6-Quanto-e-grande'),
- 'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
+ 'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0?passo=misure', 1, 'B6-Quanto-e-grande'),
+ 'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'),
+ 'in-corso-vuota': ('/session/s9/edit', 2, 'B2-Appena-iniziato'), 'pesce-quale': ('/session/s9/catch/new', 1, 'B4-Che-pesce-hai-preso'), 'pesce-cerca': ('/session/s9/catch/new?passo=cerca', 1, 'B5-Cerca-un-pesce'),
+ 'pesce-bravo': ('/session/s9/catch/0?passo=foto', 1, 'B7-Bravo'), 'pesce-altro': ('/session/s9/catch/0?passo=altro', 1, 'B8-Altri-particolari'), 'pesce-amo': ('/session/s9/catch/0?passo=amo', 1, 'B11-Amo-piombo-e-filo'),
+ 'pesce-manca': ('/session/s9/catch/new?passo=manca', 1, 'B13-Manca-un-pesce'),
+ 'pesce-ora': ('/session/s1/catch/0?passo=ora', 0, 'B12-L-ora-non-torna', {'fl-catch-draft:s1:0': {'species': 'Spigola', 'time': '13:10'}}), 'chiusa': ('/session/s1/close?fatto=1', 0, 'B10-Bella-giornata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
  'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
  'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),
@@ -52,7 +56,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for modo in A.modi.split(','):
         tema, _, testo = modo.partition('+')
-        for corso in (0, 1):
+        for corso in (0, 1, 2):
             lista = [n for n in nomi if PAGINE[n][1] == corso]
             if not lista: continue
             c = b.new_context(viewport={'width': A.larghezza, 'height': 844}, is_mobile=A.larghezza < 700, has_touch=A.larghezza < 700, locale='it-IT', timezone_id='Europe/Rome', reduced_motion='reduce', service_workers='block')
@@ -70,7 +74,9 @@ with sync_playwright() as p:
                 return r.continue_() if 'gstatic' in h else r.abort()
             c.route('**/*', rete)
             for n in lista:
-                g = c.new_page(); g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
+                g = c.new_page()
+                if len(PAGINE[n]) > 3: g.add_init_script('for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify({at:Date.now(),draft:v}))' % json.dumps(PAGINE[n][3]))
+                g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
                 g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
                 x = g.evaluate(open(os.path.join(QUI, 'verifiche.js')).read()); x['errori'] = err; rap[f'{modo}/{n}'] = x
                 foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto)

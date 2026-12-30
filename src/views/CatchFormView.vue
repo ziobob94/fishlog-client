@@ -1,150 +1,301 @@
 <template>
-  <div class="catch-page">
-    <PageHeader :title="isNew ? t('session.ongoing.newCatch') : t('session.ongoing.editCatch')" back compact>
-      <button v-if="!isNew && ready" type="button" class="ph-trash" :aria-label="t('catchPage.deleteAria')" :disabled="saving" @click="remove"><Trash2 :size="20" /></button>
-    </PageHeader>
-
+  <div class="fs-flow">
     <div v-if="!ready" class="state-center"><div class="m-spinner"></div></div>
 
-    <form v-else class="catch-form" novalidate @submit.prevent="save(false)">
-      <div v-if="!online" class="info-banner" role="status"><WifiOff :size="16" /> {{ t('catchPage.offline') }}</div>
-      <div v-if="error" class="error-banner" role="alert">
-        <span class="eb-text"><AlertTriangle :size="16" /> {{ t('catchPage.saveError') }}</span>
-        <button type="button" class="eb-retry" :disabled="saving || !online" @click="save(false)">{{ t('catchPage.retry') }}</button>
+    <template v-else>
+      <!-- ───── Passi: B4 (quale), B5 (cerca), B6 (quanto è grande), B7 (foto e salva) ───── -->
+      <div v-if="inSteps" class="fs-top">
+        <button type="button" class="fs-back m-press" @click="back"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('fishing.step.back') }}</button>
+        <template v-if="isNew && stepN">
+          <span class="fs-steps" aria-hidden="true"><i v-for="n in 3" :key="n" :class="{ on: n <= stepN }"></i></span>
+          <b class="fs-stepn">{{ t('fishing.step.of', { n: stepN }) }}</b>
+        </template>
+      </div>
+      <PageHeader v-else :title="headerTitle" :subtitle="headerSub" :back="depth() > 0 ? true : leaveTo" :fishy="false" tone="pesca" />
+
+      <div v-if="error" class="fs-banner fs-banner-dg" role="alert">
+        <AlertTriangle :size="22" aria-hidden="true" /><span>{{ t('fishing.done.saveError') }}</span>
+        <button type="button" :disabled="saving" @click="save(false)">{{ t('fishing.done.retry') }}</button>
       </div>
 
-      <!-- Foto della cattura in alto (altezza 210 px) -->
-      <CatchGallery v-if="savedMedia.length" ref="gallery" :media="savedMedia" :can-delete="canDeleteMedia" :meta="viewerMeta" @remove="removeSaved" />
-
-      <!-- Banner dell'uscita -->
-      <div v-if="session" class="session-banner">
-        <span class="sb-lab">{{ isNew ? t('catchPage.sessionBanner') : t('session.view.sections.catches', { n: session.catches?.length || 0 }) }}</span>
-        <strong class="sb-title">{{ session.title || session.location?.name || t('session.untitled') }}</strong>
-        <span class="fl-mono sb-meta">{{ bannerMeta }}</span>
-      </div>
-
-      <!-- Che pesce è? -->
-      <section>
-        <label class="fl-lab" for="species-quickadd-input">{{ t('session.ongoing.whichFish') }} <span class="req" aria-hidden="true">*</span></label>
-        <SpeciesQuickAdd v-model="speciesQuery" :location="store.current?.location" :selected="draft.species" :show-label="false" @add="chooseSpecies">
-          <template #actions>
-            <button type="button" class="fl-chip use-name" :disabled="speciesQuery.trim().length < 2" @click="chooseSpecies(speciesQuery.trim())">
-              {{ t('session.ongoing.useName') }}
-            </button>
-          </template>
-        </SpeciesQuickAdd>
-      </section>
-
-      <template v-if="draft.species">
-        <!-- Misure -->
-        <section>
-          <span class="fl-lab">{{ t('session.ongoing.measures') }}</span>
-          <div class="two-cols">
-            <label class="measure">
-              <span class="m-lab">{{ t('session.ongoing.weight') }}</span>
-              <span class="m-row"><input v-model.number="draft.weightKg" class="fl-mono m-inp" inputmode="decimal" type="number" step="0.01" min="0" :aria-label="t('session.ongoing.weightAria')" placeholder="0" /><span class="m-unit">kg</span></span>
-            </label>
-            <label class="measure">
-              <span class="m-lab">{{ t('session.ongoing.length') }}</span>
-              <span class="m-row"><input v-model.number="draft.lengthCm" class="fl-mono m-inp" inputmode="decimal" type="number" step="0.5" min="0" :aria-label="t('session.ongoing.lengthAria')" placeholder="0" /><span class="m-unit">cm</span></span>
-            </label>
-          </div>
-        </section>
-
-        <!-- Rilasciato -->
-        <section class="released">
-          <span class="rel-icon"><RefreshCw :size="22" /></span>
-          <span class="rel-text"><strong>{{ t('session.ongoing.releasedShort') }}</strong><small>{{ t('session.ongoing.releasedSub') }}</small></span>
-          <button type="button" class="fl-switch" :class="{ on: draft.released }" role="switch" :aria-checked="!!draft.released" :aria-label="t('session.ongoing.releasedShort')" @click="draft.released = !draft.released"></button>
-        </section>
-
-        <!-- Foto -->
-        <section>
-          <span class="fl-lab">{{ t('session.ongoing.photos') }}</span>
-          <div class="two-cols">
-            <label class="photo-btn primary">
-              <Camera :size="24" /> {{ t('session.ongoing.takePhoto') }}
-              <input type="file" accept="image/*" capture="environment" class="sr-only" @change="pickPhotos" />
-            </label>
-            <label class="photo-btn">
-              <Image :size="24" /> {{ t('session.ongoing.gallery') }}
-              <input type="file" accept="image/*,video/*" multiple class="sr-only" @change="pickPhotos" />
-            </label>
-          </div>
-          <div v-if="savedMedia.length || pendingPreviews.length" class="photo-grid">
-            <div v-for="(m, i) in savedMedia" :key="m._id || m.url" class="pg-cell">
-              <button type="button" class="pg-open" :aria-label="t('catchGallery.open', { n: i + 1, total: savedMedia.length })" @click="gallery?.open(i, $event.currentTarget)">
-                <CatchThumb :media="[m]" fluid />
-              </button>
-              <button v-if="canDeleteMedia" type="button" class="pg-x" :aria-label="t('catchGallery.remove')" :disabled="!online" @click="removeSaved(m)"><span><X :size="12" :stroke-width="3" /></span></button>
-            </div>
-            <div v-for="(p, i) in pendingPreviews" :key="p.key" class="pg-cell pending">
-              <span class="pg-open" role="img" :aria-label="t('catchGallery.uploading')">
-                <CatchThumb :media="[p]" fluid />
-                <span class="pg-wait"><span class="m-spinner" style="width:18px;height:18px"></span></span>
-              </span>
-              <button type="button" class="pg-x" :aria-label="t('catchGallery.removeLocal')" @click="removePending(i)"><span><X :size="12" :stroke-width="3" /></span></button>
-            </div>
-            <label class="pg-more">
-              <Plus :size="20" aria-hidden="true" /> {{ t('catchGallery.more') }}
-              <input type="file" accept="image/*,video/*" multiple class="sr-only" @change="pickPhotos" />
-            </label>
-          </div>
-          <p v-if="photos.length" class="photo-note pending"><Hourglass :size="14" aria-hidden="true" /> {{ t('session.ongoing.photosPending', { n: photos.length }) }}</p>
-          <p v-else-if="savedMedia.length" class="photo-note">{{ t('session.ongoing.photosSaved', { n: savedMedia.length }) }}</p>
-        </section>
-
-        <!-- Altri dettagli -->
-        <section>
-          <button type="button" class="more-row" :aria-expanded="showMore" aria-controls="more-details" @click="showMore = !showMore">
-            <span>
-              <strong>{{ t('session.ongoing.otherDetails') }}</strong>
-              <small>{{ t('session.ongoing.otherDetailsSub') }}</small>
-            </span>
-            <ChevronRight :size="20" :class="{ open: showMore }" />
+      <!-- B4: che pesce hai preso? -->
+      <main v-if="page === 'pesce'" class="fs-page">
+        <h1 class="fs-title">{{ t('fishing.pick.title') }}</h1>
+        <p class="fs-sub">{{ t('fishing.pick.sub') }}</p>
+        <div class="fs-tiles">
+          <button v-for="s in tiles" :key="s" type="button" class="fs-tile m-press" :aria-pressed="same(draft.species, s)" @click="choose(s)">
+            <img v-if="fishArtUrl(s)" :src="fishArtUrl(s)" alt="" draggable="false" /><Fish v-else :size="54" aria-hidden="true" />
+            <span v-if="same(draft.species, s)" class="fs-tick"><i><Check :size="20" :stroke-width="3.2" /></i> {{ s }}</span>
+            <span v-else>{{ s }}</span>
           </button>
-          <div v-if="showMore" id="more-details" class="more-grid">
-            <label v-for="f in DETAIL_FIELDS" :key="f.key" class="field">
-              <span class="fl-lab">{{ f.raw ? t(f.raw) : t(`catchesSection.${f.label}`) }}</span>
-              <select v-if="f.key === 'baitType'" v-model="draft.baitType" class="fl-inp">
-                <option value="">--</option>
-                <option value="naturale">{{ t('catchesSection.baitTypeNatural') }}</option>
-                <option value="artificiale">{{ t('catchesSection.baitTypeArtificial') }}</option>
-                <option value="misto">{{ t('catchesSection.baitTypeMixed') }}</option>
-              </select>
-              <input v-else-if="f.key === 'time'" id="catch-time" v-model="draft.time" class="fl-inp fl-mono" type="time" :aria-invalid="blocked" aria-describedby="catch-time-err" v-ph="'--:--'" />
-              <input v-else-if="f.num" v-model.number="draft[f.key]" class="fl-inp" type="number" inputmode="decimal" step="any" min="0" />
-              <input v-else v-model="draft[f.key]" class="fl-inp" :type="f.type || 'text'" :list="f.key === 'baitUsed' ? 'catch-bait-suggestions' : undefined" v-ph="'--:--'" />
-            </label>
+          <button type="button" class="fs-tile fs-tile-unk m-press" :aria-pressed="same(draft.species, t('fishing.pick.unknownName'))" @click="choose(t('fishing.pick.unknownName'))">
+            <Fishy expression="perplesso" expr="perplesso" :size="76" />
+            <span>{{ t('fishing.pick.unknown') }}<small>{{ t('fishing.pick.unknownSub') }}</small></span>
+          </button>
+        </div>
+        <button type="button" class="sx-btn m-press" @click="go('cerca')"><Search :size="22" aria-hidden="true" /> {{ t('fishing.pick.search') }}</button>
+      </main>
+
+      <!-- B5: cerca un pesce -->
+      <main v-else-if="page === 'cerca'" class="fs-page">
+        <h1 class="fs-title">{{ t('fishing.search.title') }}</h1>
+        <label class="fs-inp-ic">
+          <Search :size="24" aria-hidden="true" />
+          <input ref="searchEl" v-model="query" class="fs-inp" type="text" autocomplete="off" :placeholder="t('fishing.search.placeholder')" :aria-label="t('fishing.search.title')" />
+        </label>
+        <button v-if="query" type="button" class="fs-link" @click="query = ''"><X :size="20" aria-hidden="true" /> {{ t('fishing.search.clear') }}</button>
+        <ul v-if="results.length" class="sx-list" role="list">
+          <li v-for="r in results" :key="r.gbifKey || r._id || r.scientificName">
+            <button type="button" class="sx-row m-press" @click="choose(nameOf(r), true)">
+              <FishThumb :species="nameOf(r)" />
+              <span class="sx-rt"><b>{{ nameOf(r) }}</b><span v-if="r.matchedAlias">{{ t('fishing.search.also', { name: r.matchedAlias }) }}</span><span v-else-if="r.scientificName">{{ r.scientificName }}</span></span>
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+            </button>
+          </li>
+        </ul>
+        <p v-else-if="searching" class="sx-note" role="status">{{ t('fishing.search.loading') }}</p>
+        <p v-else-if="query.trim().length >= 2" class="sx-note" role="status">{{ t('fishing.search.none') }}</p>
+        <section class="sx-card">
+          <h2 class="sx-t">{{ t('fishing.search.notFound') }}</h2>
+          <p class="sx-p">{{ t('fishing.search.notFoundText') }}</p>
+          <button type="button" class="sx-btn m-press" @click="writeName"><Pencil :size="22" aria-hidden="true" /> {{ t('fishing.search.write') }}</button>
+          <button type="button" class="fs-link" @click="go('manca')">{{ t('fishing.search.missing') }}</button>
+        </section>
+      </main>
+
+      <!-- B6: quanto è grande? -->
+      <main v-else-if="page === 'misure'" class="fs-page">
+        <h1 class="fs-title">{{ t('fishing.size.title') }}</h1>
+        <div class="fs-pic">
+          <img v-if="fishArtUrl(draft.species)" :src="fishArtUrl(draft.species)" alt="" draggable="false" /><Fish v-else :size="110" aria-hidden="true" />
+          <span class="fs-ruler" aria-hidden="true"></span>
+        </div>
+        <section class="fs-meas">
+          <b id="m-len">{{ t('fishing.size.length') }}</b>
+          <div class="fs-mrow">
+            <button type="button" class="fs-pm m-press" :aria-label="t('fishing.size.lengthLess')" @click="bump('lengthCm', -1, { start: 31, decimals: 0 })"><Minus :size="34" :stroke-width="3" aria-hidden="true" /></button>
+            <span class="fs-val"><input v-model="lenText" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="m-len" :placeholder="t('fishing.size.empty')" /><span>{{ t('fishing.size.cm') }}</span></span>
+            <button type="button" class="fs-pm m-press" :aria-label="t('fishing.size.lengthMore')" @click="bump('lengthCm', 1, { start: 29, decimals: 0 })"><Plus :size="34" :stroke-width="3" aria-hidden="true" /></button>
           </div>
         </section>
+        <section class="fs-meas">
+          <b id="m-wei">{{ t('fishing.size.weight') }}</b>
+          <div class="fs-mrow">
+            <button type="button" class="fs-pm m-press" :aria-label="t('fishing.size.weightLess')" @click="bump('weightKg', -0.1, { start: 0.6, decimals: 1 })"><Minus :size="34" :stroke-width="3" aria-hidden="true" /></button>
+            <span class="fs-val"><input v-model="weiText" type="text" inputmode="decimal" autocomplete="off" aria-labelledby="m-wei" :placeholder="t('fishing.size.empty')" /><span>{{ t('fishing.size.kg') }}</span></span>
+            <button type="button" class="fs-pm m-press" :aria-label="t('fishing.size.weightMore')" @click="bump('weightKg', 0.1, { start: 0.4, decimals: 1 })"><Plus :size="34" :stroke-width="3" aria-hidden="true" /></button>
+          </div>
+          <p class="fs-hint">{{ t('fishing.size.unknown') }}</p>
+        </section>
+        <div class="fs-switch">
+          <span id="m-rel">{{ t('fishing.size.released') }}</span>
+          <span class="fs-seg2" role="group" aria-labelledby="m-rel">
+            <button type="button" :aria-pressed="!!draft.released" @click="draft.released = true">{{ t('fishing.size.yes') }}</button>
+            <button type="button" :aria-pressed="!draft.released" @click="draft.released = false">{{ t('fishing.size.no') }}</button>
+          </span>
+        </div>
+      </main>
 
-        <!-- Ora fuori dalla fascia dell'uscita -->
-        <section v-if="windowCheck.ok === false || extension" id="catch-time-err" class="time-err" :class="{ resolved: !blocked }" role="alert">
-          <template v-if="blocked">
-            <p class="te-msg"><AlertTriangle :size="16" /> {{ windowMessage }}</p>
-            <div class="te-actions">
-              <button type="button" class="fl-btn2 te-btn" @click="extendSession">{{ windowCheck.side === 'before' ? t('catchPage.extendStart', { time: windowCheck.time }) : t('catchPage.extendEnd', { time: windowCheck.time }) }}</button>
-              <button type="button" class="fl-btn2 te-btn" @click="pickOtherTime">{{ t('catchPage.pickOther') }}</button>
+      <!-- B7: bravo, foto e salva (anche «il tuo pesce» quando lo si modifica) -->
+      <main v-else-if="page === 'foto'" class="fs-page fs-tall">
+        <div v-if="isNew" class="fs-bravo">
+          <FishyAnimated state="ok" :size="190" />
+          <h1 class="fs-title">{{ headline ? t('fishing.done.bravo', { art: headline }) : t('fishing.done.bravoUnknown') }}</h1>
+          <p v-if="measures">{{ measures }}</p>
+        </div>
+        <template v-else>
+          <div class="fs-bravo">
+            <FishThumb :species="draft.species" :media="savedMedia" large />
+            <h1 class="fs-title">{{ draft.species }}</h1>
+            <p v-if="measures">{{ measures }}</p>
+          </div>
+          <div class="fs-two">
+            <button type="button" class="sx-btn m-press" @click="go('pesce')"><Fish :size="22" aria-hidden="true" /> {{ t('fishing.done.changeFish') }}</button>
+            <button type="button" class="sx-btn m-press" @click="go('misure')"><Ruler :size="22" aria-hidden="true" /> {{ t('fishing.done.changeSize') }}</button>
+          </div>
+        </template>
+
+        <div v-if="!online" class="fs-banner" role="status"><WifiOff :size="22" aria-hidden="true" /><span>{{ t('fishing.done.offlineNote') }}</span></div>
+        <div v-if="blocked" class="fs-banner fs-banner-dg" role="alert"><AlertTriangle :size="22" aria-hidden="true" /><span>{{ windowMessage }}</span><button type="button" @click="go('ora')">{{ t('fishing.timeFix.title') }}</button></div>
+
+        <section class="sx-card">
+          <div v-if="!savedMedia.length && !pendingPreviews.length" class="fs-here-top">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><Camera :size="26" /></span>
+            <span class="sx-rt"><b>{{ t('fishing.done.photoTitle') }}</b><span>{{ t('fishing.done.photoSub') }}</span></span>
+          </div>
+          <template v-else>
+            <h2 class="sx-t">{{ t('fishing.done.yourPhotos') }}</h2>
+            <div class="fs-gal-hidden"><CatchGallery v-if="savedMedia.length" ref="gallery" :media="savedMedia" :can-delete="canDeleteMedia" :meta="viewerMeta" @remove="removeSaved" /></div>
+            <div class="fs-photos">
+              <div v-for="(m, i) in savedMedia" :key="m._id || m.url" class="fs-ph">
+                <button type="button" class="fs-ph-open" :aria-label="t('catchGallery.open', { n: i + 1, total: savedMedia.length })" @click="gallery?.open(i, $event.currentTarget)"><CatchThumb :media="[m]" fluid /></button>
+                <button v-if="canDeleteMedia" type="button" class="fs-ph-x" @click="removeSaved(m)"><X :size="18" :stroke-width="3" aria-hidden="true" /> {{ t('fishing.done.photoRemove') }}</button>
+              </div>
+              <div v-for="(p, i) in pendingPreviews" :key="p.key" class="fs-ph">
+                <span class="fs-ph-open"><CatchThumb :media="[p]" fluid /></span>
+                <span class="fs-ph-wait">{{ t('fishing.done.photoPending') }}</span>
+                <button type="button" class="fs-ph-x" @click="removePending(i)"><X :size="18" :stroke-width="3" aria-hidden="true" /> {{ t('fishing.done.photoRemove') }}</button>
+              </div>
             </div>
           </template>
-          <p v-else class="te-msg ok">
-            <Check :size="16" /> {{ extension.side === 'before' ? t('catchPage.willExtendStart', { time: extension.time }) : t('catchPage.willExtendEnd', { time: extension.time }) }}
-            <button type="button" class="te-undo" @click="extension = null">{{ t('catchPage.undoExtend') }}</button>
-          </p>
         </section>
-      </template>
+        <button type="button" class="fs-link" @click="go('altro')">{{ t('fishing.done.moreLink') }}</button>
+        <button v-if="!isNew" type="button" class="fs-link fs-link-dg" :disabled="saving" @click="remove">{{ t('fishing.done.deleteFish') }}</button>
+        <p class="fs-hint">{{ t('fishing.done.draftKept') }}</p>
+      </main>
+
+      <!-- B8: altri particolari -->
+      <main v-else-if="page === 'altro'" class="fs-page">
+        <section>
+          <span id="o-bait" class="fs-lab">{{ t('fishing.more.bait') }}</span>
+          <div class="fs-chips" role="group" aria-labelledby="o-bait">
+            <button v-for="b in baitChips" :key="b" type="button" :aria-pressed="same(draft.baitUsed, b)" @click="draft.baitUsed = same(draft.baitUsed, b) ? '' : b">{{ b }}</button>
+            <button type="button" :aria-pressed="baitOther" @click="baitOtherOpen = !baitOtherOpen">{{ t('fishing.more.baitOtherChip') }}</button>
+          </div>
+          <input v-if="baitOther" v-model="draft.baitUsed" class="fs-inp" style="margin-top:10px" type="text" :placeholder="t('fishing.more.baitPlaceholder')" :aria-label="t('fishing.more.baitOther')" list="catch-bait-suggestions" />
+        </section>
+        <section>
+          <span id="o-btype" class="fs-lab">{{ t('fishing.more.baitType') }}</span>
+          <div class="fs-chips" role="group" aria-labelledby="o-btype">
+            <button v-for="o in BAIT_TYPES" :key="o.v" type="button" :aria-pressed="draft.baitType === o.v" @click="draft.baitType = draft.baitType === o.v ? '' : o.v">{{ t(`fishing.more.${o.k}`) }}</button>
+          </div>
+        </section>
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.more.presentation') }}</span>
+          <span class="fs-inp-ic"><Anchor :size="22" aria-hidden="true" /><input v-model="draft.baitPresentation" class="fs-inp" type="text" :placeholder="t('fishing.more.presentationPh')" /></span>
+        </label>
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.more.time') }}</span>
+          <span class="fs-inp-ic"><Clock :size="22" aria-hidden="true" /><input id="catch-time" v-model="draft.time" class="fs-inp" type="time" :aria-invalid="blocked || undefined" /></span>
+          <span class="fs-hint">{{ t('fishing.more.timeHint') }}</span>
+        </label>
+        <div v-if="blocked" class="fs-banner fs-banner-dg" role="alert"><AlertTriangle :size="22" aria-hidden="true" /><span>{{ windowMessage }}</span><button type="button" @click="go('ora')">{{ t('fishing.timeFix.title') }}</button></div>
+        <div class="fs-two">
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.more.far') }}</span><input v-model.number="draft.distance" class="fs-inp" type="number" inputmode="decimal" min="0" step="any" :placeholder="t('fishing.more.farPh')" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.more.dir') }}</span><input v-model="draft.direction" class="fs-inp" type="text" :placeholder="t('fishing.more.dirPh')" /></label>
+        </div>
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.more.fight') }}</span>
+          <span class="fs-inp-ic"><Clock :size="22" aria-hidden="true" /><input v-model.number="draft.fightMinutes" class="fs-inp" type="number" inputmode="numeric" min="0" step="1" :placeholder="t('fishing.more.fightPh')" /></span>
+        </label>
+        <ul class="sx-list" role="list"><li>
+          <button type="button" class="sx-row m-press" @click="go('amo')">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><Anchor :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('fishing.more.rig') }}</b><span>{{ t('fishing.more.rigSub') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button>
+        </li></ul>
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.more.notes') }}</span>
+          <textarea v-model="draft.notes" class="fs-inp" rows="3" :placeholder="t('fishing.more.notesPh')"></textarea>
+        </label>
+      </main>
+
+      <!-- B11: amo, piombo e filo -->
+      <main v-else-if="page === 'amo'" class="fs-page">
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.rig.name') }}</span>
+          <input v-model="draft.rigUsed" class="fs-inp" type="text" />
+          <span class="fs-hint">{{ t('fishing.rig.nameHint') }}</span>
+        </label>
+        <section>
+          <span id="r-type" class="fs-lab">{{ t('fishing.rig.type') }}</span>
+          <div class="fs-chips" role="group" aria-labelledby="r-type">
+            <button v-for="o in rigTypes" :key="o.v" type="button" :aria-pressed="same(draft.rigType, o.v)" @click="draft.rigType = same(draft.rigType, o.v) ? '' : o.v">{{ o.l }}</button>
+          </div>
+        </section>
+        <div class="fs-two">
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.hookSize') }}</span><input v-model="draft.hookSize" class="fs-inp" type="text" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.hookType') }}</span><input v-model="draft.hookType" class="fs-inp" type="text" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.sinkerW') }}</span><input v-model.number="draft.sinkerWeight" class="fs-inp" type="number" inputmode="decimal" min="0" step="any" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.sinkerType') }}</span><input v-model="draft.sinkerType" class="fs-inp" type="text" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.line') }}</span><input v-model.number="draft.lineMainLb" class="fs-inp" type="number" inputmode="decimal" min="0" step="any" /></label>
+          <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.leader') }}</span><input v-model.number="draft.leaderLb" class="fs-inp" type="number" inputmode="decimal" min="0" step="any" /></label>
+        </div>
+        <label class="fs-field"><span class="fs-lab">{{ t('fishing.rig.swivel') }}</span><input v-model="draft.swivel" class="fs-inp" type="text" :placeholder="t('fishing.rig.swivelPh')" /></label>
+        <ul class="sx-list" role="list"><li>
+          <button type="button" class="sx-row m-press" @click="glossOpen = true">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><HelpCircle :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('fishing.rig.help') }}</b><span>{{ t('fishing.rig.helpSub') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button>
+        </li></ul>
+        <BottomSheet v-model="glossOpen" :label="t('fishing.rig.helpTitle')">
+          <div class="fs-sheet">
+            <h2>{{ t('fishing.rig.helpTitle') }}</h2>
+            <p v-for="k in GLOSS" :key="k" class="sx-p">{{ t(`fishing.rig.glossary.${k}`) }}</p>
+            <button type="button" class="sx-btn sx-btn-main m-press" @click="glossOpen = false">{{ t('fishing.rig.done') }}</button>
+          </div>
+        </BottomSheet>
+      </main>
+
+      <!-- B12: l'ora non torna -->
+      <main v-else-if="page === 'ora'" class="fs-page">
+        <div class="fs-fishycard">
+          <Fishy expr="perplesso" :size="110" />
+          <p v-if="fix" class="sx-p">{{ t('fishing.timeFix.written') }} <b>{{ fix.time }}</b>{{ t('fishing.timeFix.butDay') }} {{ fix.side === 'before' ? t('fishing.timeFix.started') : t('fishing.timeFix.ended') }} <b>{{ fix.side === 'before' ? session?.startTime : session?.endTime }}</b>.</p>
+        </div>
+        <div v-if="fix" class="fs-opts" role="radiogroup" :aria-label="t('fishing.timeFix.title')">
+            <button type="button" class="sx-row fs-opt m-press" role="radio" :aria-checked="fixChoice === 'extend'" :class="{ on: fixChoice === 'extend' }" @click="fixChoice = 'extend'">
+              <span class="sx-o sx-o-sun" aria-hidden="true"><Clock :size="24" /></span>
+              <span class="sx-rt"><b>{{ t('fishing.timeFix.extend') }}</b><span>{{ fix.side === 'before' ? t('fishing.timeFix.extendStart', { time: fix.time }) : t('fishing.timeFix.extendEnd', { time: fix.time }) }}</span></span>
+              <span class="fs-radio" aria-hidden="true"><Check v-if="fixChoice === 'extend'" :size="22" :stroke-width="3.2" /></span>
+            </button>
+            <button type="button" class="sx-row fs-opt m-press" role="radio" :aria-checked="fixChoice === 'wrong'" :class="{ on: fixChoice === 'wrong' }" @click="fixChoice = 'wrong'">
+              <span class="sx-o sx-o-sea" aria-hidden="true"><Pencil :size="24" /></span>
+              <span class="sx-rt"><b>{{ t('fishing.timeFix.wrong') }}</b><span>{{ t('fishing.timeFix.wrongSub') }}</span></span>
+              <span class="fs-radio" aria-hidden="true"><Check v-if="fixChoice === 'wrong'" :size="22" :stroke-width="3.2" /></span>
+            </button>
+        </div>
+      </main>
+
+      <!-- B13: manca un pesce? -->
+      <main v-else-if="page === 'manca'" class="fs-page">
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.missing.name') }}</span>
+          <span class="fs-inp-ic"><Fish :size="22" aria-hidden="true" /><input v-model="missingName" class="fs-inp" type="text" autocomplete="off" /></span>
+        </label>
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.missing.more') }}</span>
+          <textarea v-model="missingNote" class="fs-inp" rows="3" :placeholder="t('fishing.missing.morePh')"></textarea>
+        </label>
+        <p class="fs-banner fs-banner-ok"><Check :size="22" aria-hidden="true" /><span>{{ t('fishing.missing.meanwhile') }}</span></p>
+      </main>
+
+      <!-- Barre in basso, sempre visibili -->
+      <div v-if="barKind" class="fs-bar">
+        <div class="fs-bar-in">
+          <template v-if="barKind === 'next'">
+            <button type="button" class="sx-btn sx-btn-main m-press" :disabled="!canNext" @click="next">{{ t('fishing.pick.next') }}</button>
+          </template>
+          <template v-else-if="barKind === 'save'">
+            <template v-if="page === 'foto'">
+              <label class="sx-btn sx-btn-main m-press fs-file"><Camera :size="26" aria-hidden="true" /> {{ t('fishing.done.take') }}
+                <input type="file" accept="image/*,video/*" capture="environment" class="sr-only" @change="pickPhotos" /></label>
+              <label class="sx-btn m-press fs-file"><ImageIcon :size="22" aria-hidden="true" /> {{ t('fishing.done.gallery') }}
+                <input type="file" accept="image/*,video/*" multiple class="sr-only" @change="pickPhotos" /></label>
+            </template>
+            <div :class="isNew && page === 'foto' && session?.status === 'ongoing' ? 'fs-bar-two' : ''">
+              <button type="button" class="sx-btn m-press" :class="{ 'sx-btn-main': page !== 'foto' }" :disabled="saving || !draft.species?.trim()" @click="save(false)">
+                <span v-if="saving" class="m-spinner" style="width:20px;height:20px"></span><Check v-else :size="22" :stroke-width="3" aria-hidden="true" /> {{ t('fishing.done.save') }}
+              </button>
+              <button v-if="isNew && page === 'foto' && session?.status === 'ongoing'" type="button" class="sx-btn m-press" :disabled="saving || !draft.species?.trim()" @click="save(true)"><Plus :size="22" aria-hidden="true" /> {{ t('fishing.done.saveMore') }}</button>
+            </div>
+          </template>
+          <template v-else-if="barKind === 'back'">
+            <button type="button" class="sx-btn sx-btn-main m-press" @click="back"><Check :size="26" :stroke-width="3" aria-hidden="true" /> {{ t('fishing.more.save') }}</button>
+          </template>
+          <template v-else-if="barKind === 'fix'">
+            <button type="button" class="sx-btn sx-btn-main m-press" @click="confirmFix"><Check :size="26" :stroke-width="3" aria-hidden="true" /> {{ t('fishing.timeFix.ok') }}</button>
+          </template>
+          <template v-else-if="barKind === 'send'">
+            <button type="button" class="sx-btn sx-btn-main m-press" :disabled="missingName.trim().length < 2 || sending" @click="sendMissing"><Send :size="24" aria-hidden="true" /> {{ t('fishing.missing.send') }}</button>
+          </template>
+        </div>
+      </div>
 
       <datalist id="catch-bait-suggestions"><option v-for="b in baitSuggestions" :key="b" :value="b" /></datalist>
-
-      <div v-if="draft.species" class="fl-bar">
-        <button type="submit" class="fl-btn1" :disabled="saving || blocked || !online">
-          <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span>
-          {{ isNew ? t('session.ongoing.saveCatch') : t('catchPage.saveChanges') }}
-        </button>
-        <button v-if="isNew && session?.status === 'ongoing'" type="button" class="bar-link" :disabled="saving || blocked || !online" @click="save(true)">{{ t('session.ongoing.saveAndAnother') }}</button>
-      </div>
-    </form>
+    </template>
   </div>
 </template>
 
@@ -152,22 +303,29 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, Camera, Image, ChevronRight, RefreshCw, Trash2, WifiOff, Check, Plus, X, Hourglass } from 'lucide-vue-next'
+import { AlertTriangle, Camera, Image as ImageIcon, ChevronLeft, ChevronRight, Check, Plus, Minus, X, Search, Pencil, Fish, Ruler, Clock, Anchor, HelpCircle, Send, WifiOff } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
+import Fishy from '../components/Fishy.vue'
+import FishyAnimated from '../components/FishyAnimated.vue'
+import FishThumb from '../components/fishing/FishThumb.vue'
 import CatchGallery from '../components/CatchGallery.vue'
 import CatchThumb from '../components/CatchThumb.vue'
-import SpeciesQuickAdd from '../components/form/SpeciesQuickAdd.vue'
+import BottomSheet from '../components/motion/BottomSheet.vue'
 import { useSessionStore } from '../stores/sessions.js'
 import { useAuthStore } from '../stores/auth.js'
 import api from '../utils/api.js'
 import { visibleMedia, isAuthor } from '../utils/catchMedia.js'
 import { useToast } from '../composables/useToast.js'
 import { useBaitSuggestions } from '../composables/useBaitSuggestions.js'
+import { useSpecies } from '../composables/useSpecies.js'
 import { useOnline } from '../composables/useOnline.js'
-import { useUnsavedGuard } from '../composables/useUnsavedGuard.js'
 import { confirmDialog } from '../composables/useConfirm.js'
 import { setLastCatchChange } from '../composables/useUndoCatch.js'
 import { checkCatchTime } from '../utils/catchWindow.js'
+import { fishArtUrl, COMMON_FISH } from '../utils/fishArt.js'
+import { STEPS, stepNumber, canAdvance, guardPage, measuresLine, stepValue, saveDraft, loadDraft, clearDraft, resumeStep, catchHeadline, timeFixOptions } from '../utils/catchFlow.js'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -176,173 +334,256 @@ const store = useSessionStore()
 const auth = useAuthStore()
 const { toast } = useToast()
 const { fetchBaitSuggestions } = useBaitSuggestions()
+const { fetchSuggestions, searchSpecies, reportMissingSpecies } = useSpecies()
 const online = useOnline()
 
 const sessionId = route.params.id
 const isNew = computed(() => route.params.index === 'new')
-const editIndex = computed(() => isNew.value ? null : Number(route.params.index))
+const editIndex = computed(() => (isNew.value ? null : Number(route.params.index)))
+const draftIndex = () => (isNew.value ? 'new' : String(editIndex.value))
+const leaveTo = `/session/${sessionId}/edit`
+const startPos = window.history.state?.position ?? 0
+const depth = () => (window.history.state?.position ?? 0) - startPos
 
-// Tutti i campi che prima erano nell'elenco lungo della cattura, ora dietro «Altri dettagli».
-const DETAIL_FIELDS = [
-  { key: 'time', label: 'timeLabel', type: 'time' },
-  { key: 'fightMinutes', raw: 'session.ongoing.fight', num: true },
-  { key: 'baitUsed', label: 'baitUsedLabel' },
-  { key: 'baitType', label: 'baitTypeLabel' },
-  { key: 'baitPresentation', label: 'baitPresentationLabel' },
-  { key: 'rigUsed', label: 'rigUsedLabel' },
-  { key: 'rigType', label: 'rigTypeLabel' },
-  { key: 'hookSize', label: 'hookSizeLabel' },
-  { key: 'hookType', label: 'hookTypeLabel' },
-  { key: 'sinkerWeight', label: 'sinkerWeightLabel', num: true },
-  { key: 'sinkerType', label: 'sinkerTypeLabel' },
-  { key: 'lineMainLb', label: 'lineMainLabel', num: true },
-  { key: 'leaderLb', label: 'leaderLabel', num: true },
-  { key: 'swivel', label: 'swivelLabel' },
-  { key: 'distance', label: 'distanceLabel', num: true },
-  { key: 'direction', label: 'directionLabel' },
-  { key: 'notes', label: 'notesLabel' }
-]
-
+const BAIT_TYPES = [{ v: 'naturale', k: 'natural' }, { v: 'artificiale', k: 'artificial' }, { v: 'misto', k: 'mixed' }]
+const GLOSS = ['montatura', 'scorrevole', 'fissa', 'paternoster', 'amo', 'piombo', 'filo', 'terminale', 'girella']
 const emptyDraft = () => ({ species: '', weightKg: null, lengthCm: null, fightMinutes: null, released: false })
 
 const ready = ref(false)
 const error = ref(null)
 const saving = ref(false)
 const draft = ref(emptyDraft())
-const speciesQuery = ref('')
 const photos = ref([])
-const showMore = ref(false)
 const baitSuggestions = ref([])
-const extension = ref(null) // { side: 'after' | 'before', time } — estensione dell'uscita applicata al salvataggio
+const extension = ref(null)       // { side, time }: allungamento della giornata applicato al salvataggio
 const snapshot = ref('')
+const glossOpen = ref(false)
+const baitOtherOpen = ref(false)
+const fixChoice = ref('extend')
+const gallery = ref(null)
+const searchEl = ref(null)
+const same = (a, b) => !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase()
 
 const session = computed(() => store.current)
-const bannerMeta = computed(() => {
-  const s = session.value
-  if (!s) return ''
-  const d = s.date ? new Date(s.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
-  const endDay = s.endDate && String(s.endDate).slice(0, 10) > String(s.date || '').slice(0, 10)
-    ? new Date(s.endDate).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''
-  const range = s.startTime ? `${s.startTime}${s.endTime ? '–' + [endDay, s.endTime].filter(Boolean).join(' ') : ''}` : ''
-  return [d, range].filter(Boolean).join(' · ')
-})
+const cur = computed(() => (route.query.passo ? String(route.query.passo) : ''))
+const page = computed(() => guardPage(cur.value || (isNew.value ? 'pesce' : 'foto'), draft.value))
+const inSteps = computed(() => STEPS.includes(page.value) || page.value === 'cerca')
+const stepN = computed(() => (page.value === 'cerca' ? 1 : stepNumber(page.value)))
+const barKind = computed(() => ({ pesce: 'next', misure: 'next', foto: 'save', altro: 'save', amo: 'back', ora: 'fix', manca: 'send' })[page.value] || '')
+const canNext = computed(() => canAdvance(page.value, draft.value))
 
-// Ora della cattura fuori dalla fascia dell'uscita conclusa: Salva resta disabilitato finché non si risolve.
-const windowCheck = computed(() => checkCatchTime(session.value, draft.value.time))
-const extended = computed(() => !!extension.value && extension.value.time === draft.value.time && extension.value.side === windowCheck.value.side)
-const blocked = computed(() => windowCheck.value.ok === false && !extended.value)
-const windowMessage = computed(() => windowCheck.value.side === 'before'
-  ? t('catchPage.outsideBefore', { time: windowCheck.value.time, start: session.value?.startTime })
-  : t('catchPage.outsideAfter', { time: windowCheck.value.time, end: session.value?.endTime }))
+const headerTitle = computed(() => ({ altro: t('fishing.more.title'), amo: t('fishing.rig.title'), ora: t('fishing.timeFix.title'), manca: t('fishing.missing.title') })[page.value] || '')
+const headerSub = computed(() => ({ altro: t('fishing.more.sub'), amo: t('fishing.rig.sub'), manca: t('fishing.missing.sub') })[page.value] || '')
+const measures = computed(() => measuresLine(draft.value))
+const headline = computed(() => catchHeadline(draft.value.species))
 
-function extendSession() { extension.value = { side: windowCheck.value.side, time: windowCheck.value.time } }
-async function pickOtherTime() {
-  extension.value = null
-  showMore.value = true
-  await nextTick()
-  const el = document.getElementById('catch-time')
-  el?.focus(); el?.scrollIntoView?.({ block: 'center' })
+// Navigazione: ogni passo è una voce della cronologia, così «Indietro» del telefono torna al passo prima.
+function go(p) { router.push({ query: { ...route.query, passo: p } }) }
+function back() {
+  if (depth() > 0) router.back()
+  else router.push(leaveTo)
+}
+function next() {
+  if (!canNext.value) return
+  if (!isNew.value) { back(); return }               // in modifica si torna al riepilogo del pesce
+  go(page.value === 'pesce' ? 'misure' : 'foto')
 }
 
-// `media` fuori dallo stato «da salvare»: le foto si eliminano subito, non fanno parte della bozza.
+// ─── Bozza sul telefono ───
 const dirtyState = () => JSON.stringify([{ ...draft.value, media: undefined }, photos.value.length, extension.value])
-const guard = useUnsavedGuard(() => ready.value && !saving.value && dirtyState() !== snapshot.value)
+watch(draft, d => {
+  if (!ready.value) return
+  if (!isNew.value && dirtyState() === snapshot.value) { clearDraft(localStorage, sessionId, draftIndex()); return }
+  saveDraft(localStorage, sessionId, draftIndex(), d)
+}, { deep: true })
 
 onMounted(async () => {
   if (store.current?._id !== sessionId) await store.fetchSession(sessionId)
-  const session = store.current
-  if (!session) { router.replace('/sessions'); return }
+  const s = store.current
+  if (!s) { router.replace('/sessions'); return }
   if (!isNew.value) {
-    const c = session.catches?.[editIndex.value]
-    if (!c) { router.replace(`/session/${sessionId}/edit`); return }
+    const c = s.catches?.[editIndex.value]
+    if (!c) { router.replace(leaveTo); return }
     draft.value = { ...emptyDraft(), ...c }
-    showMore.value = DETAIL_FIELDS.some(f => draft.value[f.key])
+  }
+  const saved = loadDraft(localStorage, sessionId, draftIndex())
+  snapshot.value = dirtyState()
+  if (saved) {
+    draft.value = { ...draft.value, ...saved, media: draft.value.media }
+    if (isNew.value && !cur.value) router.replace({ query: { passo: resumeStep(saved) } })
   }
   ready.value = true
-  snapshot.value = dirtyState()
-  try { baitSuggestions.value = await fetchBaitSuggestions() } catch { /* opzionale */ }
+  loadTiles()
+  try { baitSuggestions.value = await fetchBaitSuggestions() } catch { /* facoltativo */ }
 })
 
-function chooseSpecies(name) {
+// ─── B4: i pesci più comuni (di qui, se si sa il posto) ───
+const suggested = ref([])
+async function loadTiles() {
+  const { lat, lng } = session.value?.location?.coords || {}
+  try { suggested.value = (await fetchSuggestions({ lat, lng, region: session.value?.location?.region })).map(s => s.species).filter(Boolean) } catch { suggested.value = [] }
+}
+const tiles = computed(() => {
+  const out = []
+  const add = n => { if (n && !out.some(o => same(o, n))) out.push(n) }
+  const want = draft.value.species && !same(draft.value.species, t('fishing.pick.unknownName')) ? draft.value.species : ''
+  suggested.value.slice(0, 5).forEach(add)
+  COMMON_FISH.forEach(n => out.length < 5 && add(n[0].toUpperCase() + n.slice(1)))
+  if (want && !out.some(o => same(o, want))) out.splice(out.length >= 5 ? 4 : out.length, 1, want)
+  return out.slice(0, 5)
+})
+function choose(name, fromSearch) {
   if (!name) return
   draft.value.species = name
-  speciesQuery.value = ''
+  query.value = ''
+  if (fromSearch) {
+    // da «Cerca un pesce» si torna al primo passo con il pesce scelto e si va dritti avanti
+    if (isNew.value) router.replace({ query: { passo: 'misure' } }); else back()
+  }
 }
 
-const gallery = ref(null)
+// ─── B5: cerca ───
+const query = ref('')
+const results = ref([])
+const searching = ref(false)
+const nameOf = r => r.commonNameIt || r.commonNameEn || r.scientificName
+let searchTimer = null
+watch(query, q => {
+  clearTimeout(searchTimer)
+  if (q.trim().length < 2) { results.value = []; searching.value = false; return }
+  searching.value = true
+  searchTimer = setTimeout(async () => {
+    try { results.value = await searchSpecies(q) } catch { results.value = [] }
+    searching.value = false
+  }, 300)
+})
+watch(page, p => { if (p === 'ora' && ready.value && !fix.value) router.replace({ query: { passo: 'altro' } }) })
+watch(page, async p => { if (p === 'cerca') { await nextTick(); searchEl.value?.focus() } })
+function writeName() {
+  const n = query.value.trim()
+  if (n.length < 2) { searchEl.value?.focus(); return }
+  choose(n, true)
+}
+
+// ─── B6: più e meno ───
+const numText = key => computed({
+  get: () => (draft.value[key] == null || Number.isNaN(draft.value[key]) ? '' : String(draft.value[key]).replace('.', ',')),
+  set: v => { const n = parseFloat(String(v).replace(',', '.')); draft.value[key] = Number.isFinite(n) && n >= 0 ? n : null }
+})
+const lenText = numText('lengthCm')
+const weiText = numText('weightKg')
+function bump(key, delta, opts) {
+  draft.value[key] = stepValue(draft.value[key], delta, { ...opts, min: 0 })
+  if (draft.value[key] === 0) draft.value[key] = null
+}
+
+// ─── B7: foto ───
 const savedMedia = computed(() => visibleMedia(draft.value.media))
 const canDeleteMedia = computed(() => !isNew.value && isAuthor(session.value, auth.user?._id || auth.user?.id))
 const viewerMeta = computed(() => {
-  const d = draft.value
-  const measures = [d.lengthCm != null ? `${d.lengthCm} cm` : '', d.weightKg != null ? `${d.weightKg} kg` : ''].filter(Boolean).join(' · ')
-  const s = session.value
+  const d = draft.value, s = session.value
   const date = s?.date ? new Date(s.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : ''
-  return { title: d.species, measures, when: [date, d.time, s?.location?.name].filter(Boolean).join(' · ') }
+  return { title: d.species, measures: measuresLine(d), when: [date, d.time, s?.location?.name].filter(Boolean).join(' · ') }
 })
-
-// Anteprime delle foto scelte e non ancora inviate (si liberano quando cambiano o alla chiusura).
 const pendingPreviews = ref([])
 watch(photos, list => {
   pendingPreviews.value.forEach(p => URL.revokeObjectURL(p.url))
   pendingPreviews.value = list.map((f, i) => ({ key: `${f.name}-${f.size}-${i}`, url: URL.createObjectURL(f), type: f.type?.startsWith('video') ? 'video' : 'photo', caption: '' }))
-}, { deep: false })
-onBeforeUnmount(() => pendingPreviews.value.forEach(p => URL.revokeObjectURL(p.url)))
-function removePending(i) { photos.value = photos.value.filter((_, k) => k !== i) }
-
+})
+onBeforeUnmount(() => { pendingPreviews.value.forEach(p => URL.revokeObjectURL(p.url)); clearTimeout(searchTimer) })
+const removePending = i => { photos.value = photos.value.filter((_, k) => k !== i) }
+function pickPhotos(e) { const files = [...e.target.files]; e.target.value = ''; photos.value = [...photos.value, ...files] }
 async function removeSaved(m) {
   const c = draft.value
   if (!online.value || !c._id || !m._id) return
   if (!(await confirmDialog(t('catchGallery.deleteConfirm'), { title: t('catchGallery.deleteTitle'), confirmLabel: t('common.delete') }))) return
-  try {
-    await api.delete(`/media/${sessionId}/catch/${c._id}/${m._id}`)
-  } catch {
-    toast(t('catchGallery.deleteFailed'), { type: 'error' })
-    return
-  }
+  try { await api.delete(`/media/${sessionId}/catch/${c._id}/${m._id}`) } catch { toast(t('catchGallery.deleteFailed'), { type: 'error' }); return }
   draft.value = { ...c, media: (c.media || []).filter(x => x._id !== m._id) }
   const sc = store.current?.catches?.[editIndex.value]
   if (sc) sc.media = (sc.media || []).filter(x => x._id !== m._id)
 }
 
-function pickPhotos(event) {
-  const files = [...event.target.files]
-  event.target.value = ''
-  photos.value = [...photos.value, ...files]
+// ─── B8: esche ───
+const baitChips = computed(() => {
+  const base = ['Gambero', 'Verme', 'Sarda', 'Finta']
+  const out = []
+  ;[...baitSuggestions.value.slice(0, 3), ...base].forEach(b => { if (b && !out.some(o => same(o, b))) out.push(b) })
+  return out.slice(0, 4)
+})
+const baitOther = computed(() => baitOtherOpen.value || (!!draft.value.baitUsed && !baitChips.value.some(b => same(b, draft.value.baitUsed))))
+// B11: tipi di montatura; un valore scritto in altro modo resta com'è
+const rigTypes = computed(() => {
+  const base = [{ v: 'scorrevole', l: t('fishing.rig.sliding') }, { v: 'fissa', l: t('fishing.rig.fixed') }, { v: 'paternoster', l: t('fishing.rig.paternoster') }]
+  const v = draft.value.rigType
+  return v && !base.some(o => same(o.v, v)) ? [...base, { v, l: v }] : base
+})
+
+// ─── Ora fuori dalla giornata (B12) ───
+const windowCheck = computed(() => checkCatchTime(session.value, draft.value.time))
+const extended = computed(() => !!extension.value && extension.value.time === draft.value.time && extension.value.side === windowCheck.value.side)
+const blocked = computed(() => windowCheck.value.ok === false && !extended.value)
+const fix = computed(() => timeFixOptions(windowCheck.value))
+const windowMessage = computed(() => windowCheck.value.side === 'before'
+  ? t('catchPage.outsideBefore', { time: windowCheck.value.time, start: session.value?.startTime })
+  : t('catchPage.outsideAfter', { time: windowCheck.value.time, end: session.value?.endTime }))
+async function confirmFix() {
+  if (fixChoice.value === 'extend' && fix.value) {
+    extension.value = { side: fix.value.side, time: fix.value.time }
+    await save(false)
+  } else {
+    extension.value = null
+    router.replace({ query: { passo: 'altro' } })
+    await nextTick()
+    const el = document.getElementById('catch-time'); el?.focus(); el?.scrollIntoView?.({ block: 'center' })
+  }
 }
 
+// ─── B13: manca un pesce ───
+const missingName = ref('')
+const missingNote = ref('')
+const sending = ref(false)
+watch(page, p => { if (p === 'manca' && !missingName.value) missingName.value = query.value.trim() })
+async function sendMissing() {
+  const n = missingName.value.trim()
+  if (n.length < 2 || sending.value) return
+  sending.value = true
+  try { await reportMissingSpecies(n, missingNote.value.trim()); toast(t('fishing.missing.sent'), { type: 'success' }) }
+  catch { toast(t('fishing.missing.failed'), { type: 'warning' }) }
+  sending.value = false
+  draft.value.species = n
+  missingName.value = ''; missingNote.value = ''
+  if (isNew.value) router.replace({ query: { passo: 'misure' } }); else back()
+}
+
+// ─── Salvataggio ───
 function cleanDraft() {
   const out = { ...draft.value, species: draft.value.species.trim() }
   for (const k of Object.keys(out)) if (out[k] === '' || out[k] === null || Number.isNaN(out[k])) delete out[k]
   if (draft.value.baitType === '') out.baitType = ''
   return out
 }
-
+const snapshotOf = s => ({ catches: JSON.parse(JSON.stringify(s?.catches || [])), startTime: s?.startTime, endTime: s?.endTime })
+function leaveAfterSave(kind, catchId, previous) {
+  clearDraft(localStorage, sessionId, draftIndex())
+  if (session.value?.status === 'ongoing') { router.replace(leaveTo); return }
+  setLastCatchChange({ sessionId, catchId, previous, kind })
+  router.replace(`/session/${sessionId}`)
+}
 async function persist(payload) {
   error.value = null
   const result = await store.updateSession(sessionId, payload)
   if (!result) error.value = store.error || 'error'
   return result
 }
-
-const snapshotOf = s => ({ catches: JSON.parse(JSON.stringify(s?.catches || [])), startTime: s?.startTime, endTime: s?.endTime })
-
-// Dopo il salvataggio su un'uscita conclusa si torna al dettaglio: cattura evidenziata e «Annulla».
-function leaveAfterSave(kind, catchId, previous) {
-  guard.allowLeave()
-  if (session.value?.status === 'ongoing') { router.replace(`/session/${sessionId}/edit`); return }
-  setLastCatchChange({ sessionId, catchId, previous, kind })
-  router.replace(`/session/${sessionId}`)
-}
-
-// Salvataggio esplicito: «Salva cattura» torna alla scheda, «Salva e aggiungine un'altra» riparte da zero.
 async function save(another) {
-  if (!draft.value.species?.trim() || blocked.value || !online.value || saving.value) return
+  if (!draft.value.species?.trim() || saving.value) return
+  if (blocked.value) { go('ora'); return }
   saving.value = true
   const previous = snapshotOf(store.current)
   const current = store.current?.catches || []
   const entry = cleanDraft()
   const index = isNew.value ? current.length : editIndex.value
-  const list = isNew.value ? [...current, entry] : current.map((c, i) => i === index ? { ...c, ...entry } : c)
+  const list = isNew.value ? [...current, entry] : current.map((c, i) => (i === index ? { ...c, ...entry } : c))
   const payload = { catches: list }
   if (extension.value && extended.value) payload[extension.value.side === 'before' ? 'startTime' : 'endTime'] = extension.value.time
 
@@ -351,7 +592,7 @@ async function save(another) {
 
   const saved = result.catches?.[index]
   if (photos.value.length) {
-    if (saved?._id) {
+    if (saved?._id && !result._pending) {
       await store.uploadCatchMedia(sessionId, saved._id, photos.value)
       await store.fetchSession(sessionId)
     } else {
@@ -359,20 +600,20 @@ async function save(another) {
     }
   }
   saving.value = false
+  if (result._pending) toast(t('fishing.day.offlineSaved'), { type: 'info' })
 
   if (another) {
     toast(t('session.ongoing.fishSaved'), { type: 'success' })
-    draft.value = emptyDraft(); photos.value = []; showMore.value = false; extension.value = null
+    clearDraft(localStorage, sessionId, 'new')
+    draft.value = emptyDraft(); photos.value = []; extension.value = null
     snapshot.value = dirtyState()
     window.scrollTo({ top: 0 })
-    if (!isNew.value) router.replace(`/session/${sessionId}/catch/new`)
+    router.replace({ params: { ...route.params, index: 'new' }, query: { passo: 'pesce' } })
   } else {
     leaveAfterSave(isNew.value ? 'added' : 'updated', saved?._id, previous)
   }
 }
-
 async function remove() {
-  if (!online.value) return
   if (!(await confirmDialog(t('catchPage.deleteConfirm'), { title: t('catchPage.deleteTitle'), confirmLabel: t('common.delete') }))) return
   saving.value = true
   const previous = snapshotOf(store.current)
@@ -384,66 +625,19 @@ async function remove() {
 </script>
 
 <style scoped>
-.catch-form { display: flex; flex-direction: column; gap: 26px; max-width: 640px; padding: 0 0 calc(130px + env(safe-area-inset-bottom)); }
+.fs-flow { min-width: 0; }
 .state-center { display: flex; justify-content: center; padding: 4rem; }
-.error-banner { align-items: center; background: rgba(240,80,80,.1); border: 1px solid var(--danger); border-radius: 14px; color: rgb(var(--color-danger-text)); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem; }
-.eb-text { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
-.eb-retry { background: none; border: 1px solid currentColor; border-radius: 10px; color: inherit; cursor: pointer; font-weight: 700; min-height: 48px; padding: 0 14px; }
-.eb-retry:disabled { opacity: .5; cursor: default; }
-.info-banner { display: flex; align-items: center; gap: .5rem; background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px; color: var(--foam); padding: .75rem 1rem; font-size: 0.882rem; }
-.session-banner { display: flex; flex-direction: column; gap: 2px; background: rgb(var(--color-sea-deep)); border: 1px solid var(--border); border-radius: 18px 18px 18px 6px; padding: 12px 16px; }
-.sb-lab { font-size: 0.882rem; color: var(--text-muted); font-weight: 600; }
-.sb-title { font-family: var(--font-display); color: var(--foam); font-size: 1.059rem; font-weight: 800; }
-.sb-meta { color: rgb(var(--color-ocean-text)); font-size: 0.882rem; }
-.ph-trash { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: 0; color: rgb(var(--color-danger-text)); cursor: pointer; border-radius: 12px; }
-.ph-trash:focus-visible, .te-undo:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.time-err { border: 1px solid var(--danger); background: rgba(240,80,80,.08); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.time-err.resolved { border-color: var(--border-light); background: var(--surface); }
-.te-msg { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin: 0; color: rgb(var(--color-danger-text)); font-weight: 600; font-size: 0.882rem; }
-.te-msg.ok { color: var(--foam); }
-.te-actions { display: flex; flex-direction: column; gap: 8px; }
-.te-btn { min-height: 48px; }
-.te-undo { background: none; border: 0; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; min-height: 48px; padding: 0 6px; margin-left: auto; }
-.use-name { min-height: 52px; border-radius: 14px; white-space: nowrap; }
-.use-name:disabled { opacity: .5; }
+.fs-flow > .fs-top { margin-bottom: 14px; }
+.fs-field { display: block; min-width: 0; }
+.fs-file { cursor: pointer; }
+.fs-file:focus-within { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.fs-banner-ok { background: var(--okb); margin: 0; }
+.fs-banner-ok svg { color: var(--ok); }
 
-.two-cols { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.measure { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; margin: 0; text-transform: none; letter-spacing: 0; }
-.m-lab { font-size: 0.882rem; color: var(--text-muted); font-weight: 600; }
-.m-row { display: flex; align-items: baseline; gap: 6px; }
-.m-inp, .m-inp:focus { width: 100%; min-width: 0; min-height: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: none; color: var(--foam); font-size: 2rem; letter-spacing: -.04em; padding: 0; }
-.m-unit { font-size: 0.882rem; color: var(--text-muted); }
-
-.released { display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; min-height: 64px; box-sizing: border-box; }
-.rel-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(74, 222, 128, .14); color: rgb(var(--color-success-text)); display: flex; align-items: center; justify-content: center; flex: none; }
-.rel-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.rel-text strong { font-size: 0.882rem; font-weight: 800; color: var(--foam); }
-.rel-text small { font-size: 0.882rem; color: var(--text-muted); }
-
-.photo-btn { min-height: 84px; border-radius: 18px; border: 1px dashed var(--border-light); background: var(--surface); color: var(--foam); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 0.882rem; cursor: pointer; margin: 0; text-transform: none; letter-spacing: 0; }
-.photo-btn.primary { border-color: rgb(var(--color-ocean-text)); background: rgba(14, 165, 233, .08); color: rgb(var(--color-ocean-text)); }
-.photo-note { color: rgb(var(--color-success-text)); font-size: 0.9rem; margin-top: .5rem; }
-.photo-note.pending { color: rgb(var(--color-sand-text)); display: flex; align-items: center; gap: 6px; }
-.photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.pg-cell { position: relative; }
-.pg-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; position: relative; border-radius: 16px 16px 16px 6px; }
-.pg-open:focus-visible, .pg-x:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.pg-x { position: absolute; top: -10px; right: -10px; width: 48px; height: 48px; display: flex; align-items: flex-start; justify-content: flex-end; padding: 10px; border: 0; background: none; cursor: pointer; z-index: 1; }
-.pg-x span { width: 22px; height: 22px; border-radius: 50%; background: rgb(11 22 35 / .85); color: #f1f5f9; display: flex; align-items: center; justify-content: center; }
-.pg-x:disabled { opacity: .5; cursor: default; }
-.pg-cell.pending :deep(img) { filter: brightness(.45); }
-.pg-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #f1f5f9; }
-.pg-more { margin: 0; aspect-ratio: 1; min-height: 48px; border-radius: 16px 16px 16px 6px; border: 1px dashed rgb(var(--color-ocean-text) / .6); color: rgb(var(--color-ocean-text)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.882rem; font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; }
-.pg-more:focus-within { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-
-.more-row { align-items: center; background: none; border: none; border-top: 1px solid var(--border); color: var(--foam); cursor: pointer; display: flex; justify-content: space-between; padding: 16px 0 6px; text-align: left; width: 100%; }
-.more-row span { display: flex; flex-direction: column; gap: 2px; }
-.more-row strong { font-size: 0.941rem; font-weight: 800; }
-.more-row small { color: var(--text-muted); font-size: 0.882rem; }
-.more-row svg { color: rgb(var(--color-ocean-text)); }
-.more-row svg.open { transform: rotate(90deg); }
-.more-grid { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
-.field { display: flex; flex-direction: column; margin: 0; }
-
-.bar-link { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 1rem; min-height: 48px; padding: 0 12px; }
+.fs-radio { margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--bd2); display: flex; align-items: center; justify-content: center; }
+.fs-opt.on .fs-radio { background: var(--pb); border-color: var(--pb); color: var(--onp); }
+.fs-fishycard p { margin: 0; }
+.fs-fishycard :deep(b) { font-weight: 900; }
+.fs-gal-hidden { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
