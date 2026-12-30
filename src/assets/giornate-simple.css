@@ -1,0 +1,99 @@
+/* Giornate e pesci, versione semplice (D1–D19, E1–E9). Si appoggia a weather-simple.css (sx-*) e fishing-simple.css (fs-*). */
+.gs-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; max-width: 640px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.gs-page:has(> .fs-bar) { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.gs-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.gs-f { display: block; min-width: 0; }
+.gs-f .fs-lab { margin-top: 0; }
+.gs-filters { display: grid; gap: 18px; }
+.gs-empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 16px 8px; }
+.gs-empty p { margin: 0; max-width: 28ch; }
+.gs-empty .sx-btn { max-width: 360px; }
+
+/* Elenco di giornate */
+.gs-month { display: grid; gap: 12px; }
+.gs-month .sx-h { margin: 8px 0 0; font-size: 1.5rem; }
+.gs-now { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 24px; border: 3px solid var(--sun); background: var(--b-pesca); color: var(--fg); text-decoration: none; min-width: 0; flex-wrap: wrap; }
+.gs-now:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.gs-now-o { width: 56px; height: 56px; border-radius: 50%; background: var(--pb); color: var(--onp); display: flex; align-items: center; justify-content: center; flex: none; }
+.gs-sess { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); color: var(--fg); text-decoration: none; min-width: 0; }
+.gs-sess:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.gs-sess-th { width: 104px; height: 104px; border-radius: 22px; background: var(--b-casa); display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden; color: var(--ac); }
+.gs-sess-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gs-sess-th img.gs-art { width: 88%; height: auto; object-fit: contain; }
+.gs-sess-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gs-sess-t > b { font-size: 1.2rem; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.gs-sess-d { color: var(--fg2); line-height: 1.3; overflow-wrap: break-word; }
+.gs-sess-n { font-weight: 800; overflow-wrap: break-word; }
+.gs-wait { display: inline-flex; align-items: center; gap: 6px; color: var(--sunt); font-weight: 800; font-size: .95rem; }
+@media (max-width: 360px) { .gs-sess-th { width: 84px; height: 84px; } }
+:root[data-text='xlarge'] .gs-sess-th { width: 72px; height: 72px; }
+
+/* Domande con Fishy (D9, D18) */
+.gs-ask { display: grid; justify-items: center; gap: 12px; text-align: center; padding-bottom: 4px; }
+.gs-ask h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.8rem; line-height: 1.1; margin: 0; overflow-wrap: break-word; }
+.gs-ask p { margin: 0; max-width: 32ch; line-height: 1.4; }
+.gs-ask .sx-btn { max-width: 440px; }
+.sx-btn.gs-ask-danger, .sx-btn.gs-danger { border-color: var(--dg); color: var(--dg); }
+.gs-hide { display: none; }
+
+/* Una giornata, un pesce (D2, D3, D11) */
+.gs-group { display: grid; gap: 12px; min-width: 0; }
+.gs-group > .sx-h { margin: 8px 0 0; }
+.gs-hero { border-radius: 28px; overflow: hidden; background: var(--b-casa); border: 2px solid var(--bd); }
+.gs-hero-art { height: min(56vw, 260px); display: flex; align-items: center; justify-content: center; color: var(--ac); }
+.gs-hero-art img { width: min(260px, 70%); height: auto; max-height: 90%; object-fit: contain; }
+.gs-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
+.gs-tiles > div { flex: 1 1 0; min-width: 96px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 6px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); }
+.gs-tiles b { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1; display: flex; align-items: baseline; gap: 4px; }
+.gs-tiles b small { font-family: var(--font-sans, inherit); font-size: 1.05rem; font-weight: 800; }
+.gs-tiles span { font-weight: 800; color: var(--fg2); }
+@media (max-width: 380px) { .gs-tiles b { font-size: 32px; } }
+.gs-how { gap: 10px; }
+.gs-how .fs-fishycard h2 { font-size: 1.45rem; }
+.gs-stars { display: flex; gap: 2px; margin-top: 4px; }
+.gs-stars svg { width: 26px; height: 26px; fill: none; stroke: var(--sunt); stroke-width: 1.8; stroke-linejoin: round; }
+.gs-stars svg.on { fill: var(--sun); }
+.gs-pre { white-space: pre-wrap; }
+.gs-sum { font-weight: 800; color: var(--fg); }
+.gs-hl { animation: gs-hl 1.6s ease 1; }
+@keyframes gs-hl { from { background: var(--sunb); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .gs-hl { animation: none; background: var(--sunb); } }
+.gs-map { border-radius: 24px; overflow: hidden; border: 2px solid var(--bd); }
+.gs-pair { margin-top: 4px; }
+.gs-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.gs-th { display: block; padding: 0; border: 3px solid transparent; border-radius: 22px; background: none; min-width: 0; cursor: pointer; }
+.gs-th.on { border-color: var(--pb); }
+.gs-th :deep(.catch-thumb) { width: 100%; height: auto; aspect-ratio: 1; }
+.gs-thumbs > .mu { align-self: stretch; }
+
+/* Pagine a schermo intero sopra le altre (D8) */
+.gs-over { position: fixed; inset: 0; z-index: 900; background: var(--bg); overflow-y: auto; display: block; }
+.gs-ovh { position: relative; background: var(--b-gior); padding: calc(14px + env(safe-area-inset-top)) 16px 34px; display: grid; gap: 8px; }
+.gs-ovh::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 22px; background: var(--bg); clip-path: path('M0 10C30 1 60 1 100 9s80 12 120 4 70-12 110-4 40 4 60 1v12H0Z'); }
+.gs-ovh .fs-back { justify-self: start; }
+.gs-ovh .fs-title { margin: 4px 0 0; }
+.gs-ovh .fs-sub { margin: 0; }
+.gs-over-body { display: grid; gap: 16px; padding: 8px 16px calc(150px + env(safe-area-inset-bottom)); max-width: 640px; margin: 0 auto; }
+.gs-prev { grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+.gs-prev-art { width: 84px; height: 84px; border-radius: 20px; background: var(--b-casa); display: flex; align-items: center; justify-content: center; color: var(--ac); overflow: hidden; }
+.gs-prev-art img { width: 90%; }
+.gs-yn { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gs-yn li { display: flex; align-items: flex-start; gap: 10px; font-weight: 700; }
+.gs-yn li svg { flex: none; color: var(--ok); margin-top: 1px; }
+.gs-no li svg { color: var(--dg); }
+.gs-c { text-align: center; }
+
+/* Cambia i dati (D4–D7, D12–D15) */
+.gs-form { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.gs-form:has(> .fs-bar) { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.gs-form label { display: block; min-width: 0; }
+.gs-form label.sx-row { display: flex; }
+.gs-ok { color: var(--ok); flex: none; }
+.gs-radio { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--bd2); display: flex; align-items: center; justify-content: center; margin-left: auto; }
+.gs-radio.on { background: var(--pb); border-color: var(--pb); color: var(--onp); }
+.sx-row.gs-sel { background: var(--hi); }
+.gs-grp { position: relative; }
+.gs-chk { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.gs-grp:focus-within { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: -3px; border-radius: 22px; }
+.gs-big { min-height: 200px; }
+.gs-form .fs-meas { margin: 0; }

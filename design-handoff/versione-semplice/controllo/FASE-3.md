@@ -1,4 +1,4 @@
-# Controllo fase 3 (e18011a): quasi approvata, 5 ritocchi
+# Controllo fase 3: APPROVATA su 646a9d4 (prima e18011a: 5 ritocchi, fatti)
 
 Branch `claude/versione-semplice-fase1b`, commit 8bef14d, 0632a7a, 405907d, e18011a. Immagine: `confronto-fase-3.png` (Fishy in tema Sera: la scritta bianca sul fondo azzurro).
 
