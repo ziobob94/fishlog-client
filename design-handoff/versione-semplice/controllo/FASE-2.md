@@ -1,6 +1,6 @@
 # Controllo della fase 2, Casa e meteo
 
-Branch `claude/versione-semplice-fase1b` (`46ce9b0`, `652831d`), 30 dicembre 2026. **Esito: la fase 2 non è ancora finita.** Casa e «Che tempo fa» sono vicine ai disegni. Restano cinque difetti e dieci pagine da rifare come nei disegni. Immagine: `confronto-fase-2.png`.
+Branch `claude/versione-semplice-fase1b` (`46ce9b0`, `652831d`), 30 dicembre 2026. **Esito: la fase 2 non è ancora finita.** Casa e «Che tempo fa» sono vicine ai disegni. Restano cinque difetti e undici schermate (A4–A14) da rifare come nei disegni. Immagine: `confronto-fase-2.png`.
 
 ## A posto
 
