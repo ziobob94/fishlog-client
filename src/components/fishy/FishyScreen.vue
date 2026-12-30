@@ -430,6 +430,7 @@ onMounted(() => closeBtn.value?.focus({ preventScroll: true }))
 .fz-body { flex: 1; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; padding: 8px 16px calc(210px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .fz-bubble { margin: 0; padding: 14px 16px; max-width: 92%; border-radius: 24px 24px 8px 24px; font-weight: 800; line-height: 1.35; overflow-wrap: break-word; }
 .fz-bubble-me { justify-self: end; background: var(--ac); color: #fff; }
+[data-theme='dark'] .fz-bubble-me { color: #06202c; }
 .fz-time { margin: 0; text-align: center; font-weight: 800; }
 .fz-wavebars { display: flex; align-items: center; justify-content: center; gap: 8px; height: 110px; }
 .fz-wavebars i { width: 10px; height: var(--h); border-radius: 6px; background: var(--pb); }

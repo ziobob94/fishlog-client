@@ -50,7 +50,7 @@ def tap(g,name,exact=False):
     l=g.get_by_role('button',name=name,exact=exact).or_(g.get_by_role('link',name=name,exact=exact)); l.first.click(); g.wait_for_timeout(450)
 def txt(g,t): g.get_by_text(t).first.wait_for(timeout=4000)
 def avvia(g,c):
-    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia'); tap(g,'Mare',True); g.wait_for_timeout(400); tap(g,'Inizia adesso'); g.wait_for_timeout(600); txt(g,'Ho preso un pesce')
+    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia'); g.wait_for_timeout(400); tap(g,'Inizia adesso'); g.wait_for_timeout(600); txt(g,'Ho preso un pesce')
     if OFF:  # il service worker del telefono ha già in cache le pagine: qui le carico prima di spegnere la rete
         tap(g,'Ho finito'); txt(g,'Com'); g.go_back(); g.wait_for_timeout(500); txt(g,'Ho preso un pesce')
 def pesce(g,nome='Spigola',len_=None,foto=False):
@@ -102,11 +102,11 @@ def t_ora_fuori(g,c):
     if OFF: assert 'passo' not in g.url
     if not OFF: assert ST['patches'][-1].get('startTime')=='03:10', ST['patches'][-1]
 def t_passata(g,c):
-    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia'); tap(g,'Mare',True)
+    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia')
     if OFF: ST.update(off=True); c.set_offline(False); g.evaluate("window.dispatchEvent(new Event('offline'))")
     tap(g,'Ci sono già stato'); g.wait_for_timeout(600); g.screenshot(path='/tmp/passata-%s.png'%('off' if OFF else 'on'))
 def t_avvio_rete(g,c):
-    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia'); tap(g,'Mare',True)
+    go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia')
     if OFF: ST.update(off=True); g.evaluate("window.dispatchEvent(new Event('offline'))")
     tap(g,'Inizia adesso'); g.wait_for_timeout(900); g.screenshot(path='/tmp/avvio-%s.png'%('off' if OFF else 'on')); print('   url',g.url)
 def t_fishy(g,c):
@@ -119,7 +119,7 @@ def t_fishy(g,c):
     g.locator('#fz-typed').fill("Ho preso una spigola da due chili")
     if OFF: ST.update(off=True); g.evaluate("window.dispatchEvent(new Event('offline'))")
     tap(g,'Manda a Fishy'); g.wait_for_timeout(1200); g.screenshot(path='/tmp/f2-%s.png'%OFF)
-    g.get_by_text(re.compile('Fatto|Sono in coda|senza internet|Salvato',re.I)).first.wait_for(timeout=3000)
+    g.get_by_text(re.compile('Fatto|Me lo sono segnato|Non c.è internet|Salvato',re.I)).first.wait_for(timeout=3000)
     tap(g,'Chiudi',True) if g.get_by_role('button',name='Chiudi',exact=True).count() else None
 def t_altro(g,c):
     avvia(g,c); tap(g,'Ho preso un pesce'); tap(g,'Spigola'); tap(g,'Avanti'); tap(g,'Avanti'); tap(g,'Aggiungi esca, ora e note')

@@ -26,7 +26,7 @@ PAGINE = {
  'meteo-numeri': ('/meteo/numeri', 0, 'A9-Altri-numeri'), 'meteo-giorni': ('/meteo/giorni', 0, 'A10-Prossimi-giorni'), 'meteo-ore': ('/meteo/ore', 0, 'A11-Ora-per-ora'), 'meteo-pesci': ('/meteo/pesci', 0, 'A12-I-pesci-oggi'), 'dove': ('/dove-ho-pescato', 0, 'E6-Dove-ho-pescato'),
  'posti-ordine': ('/posti/ordine', 0, 'A13-Metti-in-ordine'), 'meteo-storia': ('/meteo/storia', 0, 'A14-La-storia-dei-venti'),
  'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0?passo=misure', 1, 'B6-Quanto-e-grande'),
- 'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'),
+ 'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'in-corso-vuota': ('/session/s9/edit', 2, 'B2-Appena-iniziato'), 'pesce-quale': ('/session/s9/catch/new', 1, 'B4-Che-pesce-hai-preso'), 'pesce-cerca': ('/session/s9/catch/new?passo=cerca', 1, 'B5-Cerca-un-pesce'),
  'pesce-bravo': ('/session/s9/catch/0?passo=foto', 1, 'B7-Bravo'), 'pesce-altro': ('/session/s9/catch/0?passo=altro', 1, 'B8-Altri-particolari'), 'pesce-amo': ('/session/s9/catch/0?passo=amo', 1, 'B11-Amo-piombo-e-filo'),
  'pesce-manca': ('/session/s9/catch/new?passo=manca', 1, 'B13-Manca-un-pesce'),

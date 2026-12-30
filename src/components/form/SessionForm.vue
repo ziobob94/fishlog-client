@@ -525,6 +525,7 @@
   onMounted(() => {
     if (props.mode !== 'essential') return
     essDraftLoad()
+    if (!f.value.waterType) f.value.waterType = 'mare'   // come nel disegno: l'ultima scelta, altrimenti Mare
     watch(() => [f.value.location, f.value.waterType, f.value.technique, placeSource.value], essDraftSave, { deep: true })
     // Se il telefono ha già il permesso della posizione, «Sei qui» si compila da solo
     if (!hasPlace.value && navigator.permissions?.query) navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && !hasPlace.value) autoFillWeatherAndSea() }).catch(() => {})

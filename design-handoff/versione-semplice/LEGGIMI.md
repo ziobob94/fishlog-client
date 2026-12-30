@@ -10,6 +10,8 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 | `componenti/pezzi.css` | Misure di bottoni, elenchi, campi, barra in basso. |
 | `componenti/pesce-*.svg` | 8 pesci disegnati. |
 | `componenti/icone-24px.json` | Tracciati delle icone (viewBox 24, tratto 2.2). Vanno bene anche le equivalenti di lucide già in uso. |
+| `PROSSIMO.md` | Il lavoro da fare adesso e come ci si passa il lavoro. Si parte da qui. |
+| `generatore/` | Gli script che creano i disegni. Non fanno parte dell'app. |
 | `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-2b.md`. |
 | `sorgenti/` | HTML delle schermate: da lì si copiano valori esatti e disegni (mare e barchetta in `A1`, onda sotto l'intestazione in tutte). |
 

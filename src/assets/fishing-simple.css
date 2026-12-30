@@ -134,8 +134,8 @@ textarea.fs-inp { min-height: 112px; padding-top: 14px; resize: vertical; line-h
 /* Chiusura */
 .fs-fishycard { display: flex; align-items: center; gap: 14px; }
 .fs-fishycard h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; margin: 0; overflow-wrap: break-word; }
-.fs-stars { display: flex; justify-content: space-between; gap: 6px; }
-.fs-star { flex: 1; max-width: 64px; min-height: 56px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--bd2); cursor: pointer; padding: 0; }
+.fs-stars { display: flex; justify-content: space-between; gap: 2px; }
+.fs-star { flex: 1 1 48px; min-width: 48px; max-width: 64px; min-height: 56px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--bd2); cursor: pointer; padding: 0; }
 .fs-star svg { width: 100%; max-width: 52px; height: auto; stroke: currentColor; fill: none; }
 .fs-star.on { color: var(--sun); }
 .fs-star.on svg { fill: var(--sun); stroke: var(--sunt); }
@@ -150,7 +150,7 @@ textarea.fs-inp { min-height: 112px; padding-top: 14px; resize: vertical; line-h
 @media (max-width: 380px) { .fs-three b { font-size: 28px; } }
 .fs-big { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); text-align: left; }
 .fs-big > div { display: flex; flex-direction: column; min-width: 0; }
-.fs-big small { color: var(--fg2); font-weight: 600; }
+.fs-big small { color: var(--fg2); font-weight: 600; font-size: max(15px, 1em); }
 .fs-big b { font-size: 1.2rem; font-weight: 800; overflow-wrap: break-word; }
 .fs-ghost { display: grid; place-items: center; }
 
