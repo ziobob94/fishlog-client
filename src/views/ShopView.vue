@@ -1,57 +1,73 @@
 <template>
-  <div>
-    <div class="page-header">
-      <RouterLink to="/market" class="btn btn-ghost btn-sm">{{ t('common.back') }}</RouterLink>
-    </div>
+  <!-- G4 · La vetrina di un negozio: chi è, «Scrivi» e «Chiama», indirizzo, sito, consegna e le cose in vendita. -->
+  <div class="mk">
+    <PageHeader :title="shop ? (shop.name || shop.displayName) : t('market.shops.title')" :subtitle="shop ? sub : ''" back />
 
-    <div v-if="loading" class="state-center"><div class="m-spinner"></div></div>
-
-    <div v-else-if="!shop" class="state-center">
-      <p class="text-muted">{{ t('market.shops.notFound') }}</p>
-    </div>
+    <div v-if="loading" class="mk-state" role="status"><div class="m-spinner"></div></div>
+    <div v-else-if="!shop" class="mk-state"><Store :size="40" aria-hidden="true" /><p>{{ t('market.shops.notFound') }}</p>
+      <button type="button" class="sx-btn m-press" @click="load"><RefreshCw :size="22" aria-hidden="true" /> {{ t('common.retry') }}</button></div>
 
     <template v-else>
-      <div class="card shop-head">
-        <img v-if="shop.logo || shop.avatar" :src="shop.logo || shop.avatar" class="avatar" alt="" />
-        <span v-else class="avatar-placeholder">{{ initials }}</span>
-        <div class="min-w-0">
-          <h2 class="truncate">{{ shop.name || shop.displayName }}</h2>
-          <p v-if="shop.name" class="text-muted text-sm truncate">{{ shop.displayName }}</p>
-          <p v-if="shop.description" class="text-muted text-sm mt-2">{{ shop.description }}</p>
-        </div>
+      <div class="mk-logo">
+        <span class="mk-shop-o mk-shop-lg"><img v-if="shop.logo || shop.avatar" :src="shop.logo || shop.avatar" alt="" /><Store v-else :size="40" aria-hidden="true" /></span>
+        <p v-if="shop.description" class="sx-p" style="flex: 1 1 10rem; min-width: 0">{{ shop.description }}</p>
       </div>
 
-      <div v-if="!listings.length" class="market-empty">
-        <Package :size="20" />
-        <p>{{ t('market.shops.emptyListings') }}</p>
+      <div class="mk-two">
+        <RouterLink :to="`/chat/${shop._id}`" class="sx-btn mk-btn-main m-press"><MessageSquare :size="24" aria-hidden="true" /> {{ t('market.shopPage.write') }}</RouterLink>
+        <a v-if="shop.showPhone && shop.phone" :href="telHref(shop.phone)" class="sx-btn m-press"><Phone :size="24" aria-hidden="true" /> {{ t('nearby.call') }}</a>
       </div>
-      <div v-else class="listings-grid mt-4">
-        <ListingCard v-for="l in listings" :key="l._id" :listing="l" />
-      </div>
+
+      <ul v-if="rows.length" class="sx-kv">
+        <li v-for="r in rows" :key="r.k"><span>{{ t(`market.shopPage.${r.k}`) }}</span><b><a v-if="r.href" :href="r.href" target="_blank" rel="noopener" class="mk-lnk">{{ r.v }}</a><template v-else>{{ r.v }}</template></b></li>
+      </ul>
+
+      <h2 class="sx-h">{{ t('market.shops.listingsCount', { n: listings.length }, listings.length) }}</h2>
+      <div v-if="!listings.length" class="mk-state"><Package :size="40" aria-hidden="true" /><p>{{ t('market.shops.emptyListings') }}</p></div>
+      <template v-else>
+        <div class="mk-grid">
+          <ListingCard v-for="l in shown" :key="l._id" :listing="l" />
+        </div>
+        <button v-if="!all && listings.length > FIRST" type="button" class="sx-btn m-press" @click="all = true"><ChevronDown :size="22" aria-hidden="true" /> {{ t('market.shopPage.more') }}</button>
+      </template>
     </template>
   </div>
 </template>
 
 <script setup>
-import { toInitials } from '../utils/initials.js'
+import PageHeader from '../components/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Package } from 'lucide-vue-next'
+import { Package, Store, Phone, MessageSquare, ChevronDown, RefreshCw } from 'lucide-vue-next'
 import { useMarketStore } from '../stores/market.js'
 import ListingCard from '../components/market/ListingCard.vue'
+import { telHref } from '../utils/fishingShops.js'
+import '../assets/weather-simple.css'
+import '../assets/market-simple.css'
 
 const { t } = useI18n()
 const route = useRoute()
 const store = useMarketStore()
 
+const FIRST = 4
 const shop     = ref(null)
 const listings = ref([])
 const loading  = ref(true)
+const all      = ref(false)
+const shown = computed(() => all.value ? listings.value : listings.value.slice(0, FIRST))
 
-const initials = computed(() => {
-  const name = shop.value?.name || shop.value?.displayName || '?'
-return toInitials(name)
+// «Negozio controllato, Senigallia»
+const sub = computed(() => [t('market.sellerType.shopChecked'), shop.value?.city].filter(Boolean).join(', '))
+const web = computed(() => { const w = shop.value?.website; return w ? (/^https?:\/\//i.test(w) ? w : `https://${w}`) : '' })
+const rows = computed(() => {
+  const s = shop.value || {}
+  const out = []
+  if (s.address) out.push({ k: 'address', v: s.address })
+  if (s.website) out.push({ k: 'site', v: s.website.replace(/^https?:\/\//i, ''), href: web.value })
+  if (s.delivery?.length) out.push({ k: 'delivery', v: s.delivery.map(x => t(`seller.shop.deliveryOptions.${x}`)).join(` ${t('market.shopPage.and')} `) })
+  if (s.contact) out.push({ k: 'contact', v: s.contact })
+  return out
 })
 
 async function load() {
@@ -73,22 +89,5 @@ onMounted(load)
 </script>
 
 <style scoped>
-div.page-header { @apply mb-4; }
-.shop-head { @apply flex items-start gap-3; }
-
-.avatar { @apply w-16 h-16 rounded-xl object-cover shrink-0; }
-.avatar-placeholder {
-  @apply w-16 h-16 shrink-0 rounded-full border border-ocean text-ocean-text flex items-center
-         justify-center text-lg font-bold;
-  background: var(--ocean-glow);
-}
-
-.listings-grid {
-  @apply grid gap-4;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-}
-
-.market-empty {
-  @apply flex items-center justify-center gap-2 text-muted text-sm py-8;
-}
+.mk-lnk { color: var(--ac); overflow-wrap: anywhere; }
 </style>

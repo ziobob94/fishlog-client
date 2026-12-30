@@ -1369,13 +1369,13 @@
 		"searching": "Cerco i negozi vicini…",
 		"nearMe": "Vicino alla tua posizione",
 		"near": "Vicino a {place}",
-		"change": "Cambia",
+		"change": "Cerca in un'altra città",
 		"retry": "Riprova",
 		"technical": "Dettagli tecnici",
 		"filters": {
 			"label": "Filtri",
-			"radius": "Distanza massima",
-			"openNow": "Aperto ora",
+			"radius": "Quanto lontano?",
+			"openNow": "Aperti ora",
 			"rating4": "Da 4 stelle",
 			"withPhone": "Con telefono",
 			"sortRating": "Prima i migliori",
@@ -1400,18 +1400,22 @@
 		"mapLabel": "Mappa dei negozi di pesca",
 		"you": "Tu sei qui",
 		"empty": "Nessun negozio di pesca trovato entro {km} km. Prova a cercare un altro luogo.",
-		"open": "Aperto ora",
-		"closed": "Chiuso",
-		"directions": "Indicazioni",
-		"credit": "Dati di Google Maps. Orari e numeri possono variare: in caso di dubbio chiama prima di andare."
+		"open": "Aperto adesso",
+		"closed": "Chiuso adesso",
+		"directions": "Portami lì",
+		"credit": "Dati di Google Maps. Se hai dubbi sugli orari, chiama prima di andare.",
+		"away": "a {d}",
+		"call": "Chiama",
+		"stars": "{n} stelle",
+		"starsVotes": "{n} stelle ({c} voti)"
 	},
 	"market": {
-		"listingNotFound": "Annuncio non disponibile o non più visibile.",
+		"listingNotFound": "Questo annuncio non c'è più o non lo puoi vedere.",
 		"viewsCount": "{n} visualizzazioni | {n} visualizzazione | {n} visualizzazioni",
 		"visibility": {
 			"all": "Tutti",
-			"friends": "Amici",
-			"groups": "Gruppi",
+			"friends": "Solo gli amici",
+			"groups": "I miei gruppi",
 			"allHint": "Visibile a tutti. Chi non è tuo amico può scriverti, se lo permetti in Privacy.",
 			"friendsHint": "Solo i tuoi amici vedono l'annuncio.",
 			"groupsHint": "Solo i membri dei gruppi scelti vedono l'annuncio."
@@ -1419,22 +1423,22 @@
 		"view": {
 			"label": "Come vedere gli elenchi",
 			"short": "Vista",
-			"grid": "Griglia",
-			"list": "Elenco",
-			"large": "Schede grandi",
-			"grid3": "Griglia fitta"
+			"grid": "A due",
+			"list": "In fila",
+			"large": "Grandi",
+			"grid3": "A tre"
 		},
-		"title": "Market",
+		"title": "Mercatino",
 		"sell": "Vendi",
 		"newListing": "Nuovo annuncio",
-		"contactSeller": "Contatta venditore",
-		"moreFromSeller": "Altri annunci di {name}",
-		"seeAllFromSeller": "Vedi tutti gli annunci",
+		"contactSeller": "Scrivi a {name}",
+		"moreFromSeller": "Altre cose di {name}",
+		"seeAllFromSeller": "Vedi tutte e {n}",
 		"description": "Descrizione",
 		"seller": "Venditore",
 		"photo": "Foto",
-		"share": "Condividi",
-		"deleteConfirm": "Eliminare questo annuncio?",
+		"share": "Mandalo a qualcuno",
+		"deleteConfirm": "Vuoi togliere questo annuncio?",
 		"tabs": {
 			"listings": "Annunci",
 			"shops": "Negozi",
@@ -1442,31 +1446,45 @@
 			"ebay": "eBay"
 		},
 		"empty": {
-			"text": "Nessun annuncio: prova a modificare i filtri, oppure pubblica il primo"
+			"text": "Qui non c'è ancora niente. Prova a togliere qualche scelta, oppure metti in vendita tu la prima cosa."
 		},
 		"mine": {
-			"empty": "Non hai ancora pubblicato nessun annuncio"
+			"empty": "Non hai ancora messo in vendita niente",
+			"title": "Quello che vendo",
+			"sellSomething": "Vendi qualcosa",
+			"availableViews": "Disponibile, non l'ha ancora visto nessuno | Disponibile, visto 1 volta | Disponibile, visto {n} volte",
+			"shopQ": "Hai un negozio?",
+			"shopSub": "Come vendere, vetrina, controlli"
 		},
 		"shops": {
-			"searchPlaceholder": "Cerca negozio...",
+			"searchPlaceholder": "Cerca un negozio",
 			"empty": "Nessun negozio trovato",
-			"emptyListings": "Questo negozio non ha ancora annunci attivi",
+			"emptyListings": "Questo negozio non ha ancora niente in vendita",
 			"notFound": "Negozio non trovato",
-			"listingsCount": "{n} annunci"
+			"listingsCount": "Niente in vendita | 1 cosa in vendita | {n} cose in vendita",
+			"title": "Negozi su FishLog",
+			"sub": "Li abbiamo controllati noi",
+			"findNearby": "Cerca invece quelli vicini"
 		},
 		"external": {
-			"notConfigured": "Integrazione eBay non ancora attiva su questo server",
+			"notConfigured": "eBay non è ancora attivo qui",
 			"adminError": "Solo per admin: la ricerca eBay ha dato errore ({error})",
-			"empty": "Nessun risultato eBay per questi filtri"
+			"empty": "Non ho trovato niente su eBay con queste scelte",
+			"title": "Su eBay",
+			"sub": "Cose scelte in base ai tuoi gusti",
+			"opensOn": "Si apre su {site}",
+			"link": "Si apre in un'altra pagina",
+			"other": "un altro sito",
+			"prefs": "Dimmi cosa ti interessa"
 		},
 		"categories": {
 			"canne": "Canne",
 			"mulinelli": "Mulinelli",
 			"esche": "Esche",
-			"ami_terminali": "Ami e terminali",
-			"abbigliamento": "Abbigliamento",
+			"ami_terminali": "Ami e fili",
+			"abbigliamento": "Vestiti",
 			"accessori": "Accessori",
-			"imbarcazioni": "Imbarcazioni",
+			"imbarcazioni": "Barche",
 			"altro": "Altro"
 		},
 		"condition": {
@@ -1476,7 +1494,8 @@
 		"sellerType": {
 			"privato": "Privato",
 			"negozio": "Negozio",
-			"unverified": "Negozio (in verifica)"
+			"unverified": "Negozio (in verifica)",
+			"shopChecked": "Negozio controllato"
 		},
 		"status": {
 			"label": "Stato dell'annuncio",
@@ -1487,15 +1506,18 @@
 		},
 		"filters": {
 			"title": "Filtri",
-			"all": "Tutte",
-			"active": "Filtro attivo:",
-			"searchPlaceholder": "Cerca annunci...",
+			"all": "Tutto",
+			"active": "Hai scelto:",
+			"searchPlaceholder": "Che cosa cerchi?",
 			"allCategories": "Tutte le categorie",
 			"allConditions": "Nuovo o usato",
 			"allSellers": "Privati e negozi",
-			"locationPlaceholder": "Zona",
+			"locationPlaceholder": "Città o zona",
 			"priceMin": "Prezzo min",
-			"priceMax": "Prezzo max"
+			"priceMax": "Prezzo max",
+			"from": "Da {n} €",
+			"upTo": "Fino a {n} €",
+			"remove": "Togli: {what}"
 		},
 		"form": {
 			"title": "Titolo",
@@ -1513,20 +1535,119 @@
 			"cover": "Copertina",
 			"add": "Aggiungi",
 			"titlePlaceholder": "es. Canna spinning 2,70 m",
-			"descriptionPlaceholder": "Stato, accessori inclusi, modalità di ritiro",
+			"descriptionPlaceholder": "Com'è tenuto, cosa c'è insieme, come si ritira",
 			"addPhotos": "Aggiungi foto",
 			"publish": "Pubblica annuncio",
 			"saving": "Salvataggio..."
+		},
+		"sub": "Compra e vendi",
+		"loadError": "Non riesco a caricare. Controlla la connessione e riprova.",
+		"moreChoices": "Altre scelte e prezzo",
+		"moreChoicesN": "Altre scelte e prezzo ({n})",
+		"find": {
+			"title": "Trova quello giusto",
+			"what": "Che cosa?",
+			"allThings": "Tutto",
+			"cond": "Com'è?",
+			"where": "Dove?",
+			"from": "Da euro",
+			"to": "A euro",
+			"how": "Come li vuoi vedere?",
+			"reset": "Togli tutte le scelte",
+			"show": "Mostra"
+		},
+		"hub": {
+			"shops": "Negozi su FishLog",
+			"shopsSub": "Le loro vetrine",
+			"ebay": "Cerca anche su eBay",
+			"mine": "Quello che vendo io",
+			"mineSub": "Niente in vendita | 1 cosa in vendita | {n} cose in vendita",
+			"messages": "I miei messaggi",
+			"messagesNew": "Nessun messaggio nuovo | 1 da leggere | {n} da leggere",
+			"backToMarket": "Torna al mercatino"
+		},
+		"nearby": {
+			"title": "Negozi vicini"
+		},
+		"photos": "Foto",
+		"photoN": "Foto {n}",
+		"soldBy": "Vende {name}",
+		"yours": "Il tuo annuncio",
+		"ofSeller": "Annuncio di {name}",
+		"viewedBy": "Nessuno l'ha ancora visto | L'ha visto 1 persona | L'hanno visto {n} persone",
+		"categoryViewed": "{cat}. Nessuno l'ha ancora visto. | {cat}. L'ha visto 1 persona. | {cat}. L'hanno visto {n} persone.",
+		"safety": "Guarda e prova prima di pagare. Meglio incontrarsi in un posto con gente.",
+		"sendShort": "Manda",
+		"change": "Cambia",
+		"remove": "Togli l'annuncio",
+		"linkCopied": "Collegamento copiato: ora puoi incollarlo dove vuoi.",
+		"pointTitle": "A che punto è?",
+		"statusHint": {
+			"active": "Si può ancora comprare",
+			"reserved": "Lo hai promesso a qualcuno",
+			"sold": "Non si può più comprare"
+		},
+		"shopPage": {
+			"write": "Scrivi",
+			"address": "Indirizzo",
+			"site": "Sito",
+			"delivery": "Consegna",
+			"contact": "Contatto",
+			"and": "e",
+			"more": "Mostra le altre"
+		},
+		"flow": {
+			"of": "{n} di 3",
+			"what": "Che cosa vendi?",
+			"cover": "La prima che si vede",
+			"addPhoto": "Aggiungi una foto",
+			"morePhoto": "Altra foto",
+			"removePhoto": "Togli",
+			"nameLab": "Scrivi cos'è",
+			"nameRequired": "Scrivi che cosa vendi per andare avanti.",
+			"descLab": "Raccontalo un po'",
+			"condLab": "Com'è messo?",
+			"fishyTip": "Non hai voglia di scrivere? Raccontami cosa vendi e ci penso io.",
+			"next": "Avanti",
+			"howMuch": "Quanto costa?",
+			"priceLab": "Prezzo",
+			"priceRequired": "Scrivi il prezzo per andare avanti.",
+			"less": "Meno",
+			"more": "Più",
+			"catLab": "Che tipo di cosa è?",
+			"whereLab": "Dove si ritira?",
+			"useHere": "Usa dove sono",
+			"locating": "Cerco dove sei…",
+			"pickMap": "Scegli sulla mappa",
+			"ok": "Va bene così?",
+			"whoSees": "Chi lo vede?",
+			"fix": "Torna a correggere",
+			"publish": "Metti in vendita",
+			"vis": {
+				"all": "Lo vedono tutti",
+				"friends": "Lo vedono solo i tuoi amici",
+				"groups": "Scegli quali"
+			},
+			"offline": "Non c'è internet. Quello che hai scritto resta qui: riprova quando torna.",
+			"photosFailed": "L'annuncio è in vendita, ma le foto non sono salite. Aggiungile da «Cambia»."
 		}
 	},
 	"marketSurvey": {
-		"title": "Personalizza il market",
-		"hint": "Raccontaci come peschi: useremo queste info per proporti attrezzatura più pertinente tra i risultati eBay del market. Puoi saltare e impostarle in un secondo momento dal profilo.",
-		"techniqueLabel": "Tecnica di pesca principale",
-		"techniquePlaceholder": "Nessuna preferenza",
-		"categoriesLabel": "Attrezzatura di interesse",
+		"title": "Cosa ti interessa?",
+		"hint": "Così ti mostro le cose giuste su eBay",
+		"techniqueLabel": "Come peschi di più?",
+		"techniquePlaceholder": "Non importa",
+		"categoriesLabel": "Cosa cerchi di solito?",
 		"skip": "Salta",
-		"save": "Salva preferenze"
+		"save": "Salva",
+		"tech": {
+			"surfcasting": "Surfcasting",
+			"feeder": "Feeder",
+			"spinning": "Spinning",
+			"bolentino": "Bolentino",
+			"mosca": "Mosca",
+			"altro": "Altro"
+		}
 	},
 	"profile": {
 		"more": "Altro",
@@ -1846,9 +1967,9 @@
 		"intro": {
 			"title": "Prima la verifica",
 			"text": "Per tutelare chi compra, i venditori vengono controllati dal team prima di pubblicare annunci.",
-			"step1": "Invii i tuoi dati",
-			"step2": "Il team li controlla",
-			"step3": "Se approvato, configuri il profilo e pubblichi"
+			"step1": "Ci mandi i dati",
+			"step2": "Li controlliamo noi",
+			"step3": "Apri la tua vetrina"
 		},
 		"who": "Chi sei",
 		"type": {
@@ -1873,61 +1994,106 @@
 			"hint": "PDF o foto (massimo 10 MB), per esempio la visura camerale o un documento d'identità. Lo vede solo il team e non viene mostrato agli altri utenti.",
 			"already": "Documento già caricato: scegline un altro solo se vuoi sostituirlo."
 		},
-		"confirm": "Confermo che i dati sono veritieri e accetto le condizioni per i venditori.",
+		"confirm": "I dati sono veri e accetto le condizioni per i venditori",
 		"submit": "Invia richiesta",
-		"resubmit": "Modifica e reinvia",
+		"resubmit": "Manda di nuovo la richiesta",
 		"pending": {
 			"title": "Richiesta in revisione",
 			"text": "Il team sta controllando i tuoi dati. Ti avvisiamo appena c'è una risposta.",
-			"noPublish": "Finché la richiesta non è approvata non puoi pubblicare come negozio: nel frattempo puoi vendere come privato."
+			"noPublish": "Finché la richiesta non è accettata non puoi vendere come negozio. Nel frattempo puoi vendere le tue cose come privato."
 		},
 		"rejected": {
-			"title": "Richiesta non approvata",
-			"reason": "Motivo:",
-			"hint": "Correggi i dati qui sotto e reinvia la richiesta."
+			"title": "Richiesta non accettata",
+			"reason": "Il motivo:",
+			"hint": "Correggi i dati e rimanda la richiesta."
 		},
 		"shop": {
-			"title": "Il tuo negozio",
+			"title": "La mia vetrina",
 			"intro": "La verifica è completata. Completa la scheda che vedranno i compratori.",
-			"uploadLogo": "Carica logo",
+			"uploadLogo": "Metti il logo",
 			"logoHint": "JPG, PNG o WEBP, massimo 5 MB.",
 			"name": "Nome del negozio",
 			"nameHint": "È il nome che vedono i compratori negli annunci.",
-			"description": "Descrizione",
+			"description": "Racconta il negozio",
 			"legalTitle": "Ragione sociale e P.IVA (verificate)",
 			"legalHint": "Per cambiarle serve una nuova verifica.",
-			"website": "Sito web (se ce l'hai)",
-			"delivery": "Come consegni",
+			"website": "Sito, se ce l'hai",
+			"delivery": "Come consegni?",
 			"deliveryOptions": {
 				"ritiro": "Ritiro in negozio",
 				"spedizione": "Spedizione"
 			},
-			"address": "Indirizzo del negozio (facoltativo)",
-			"addressPlaceholder": "Via, numero civico",
+			"address": "Indirizzo",
+			"addressPlaceholder": "Via e numero",
 			"contactTitle": "Contatto",
-			"chatOn": "Ricevi messaggi dai compratori nella chat di FishLog",
-			"showPhone": "Mostra il numero di telefono del negozio",
+			"chatOn": "Mi possono scrivere",
+			"showPhone": "Mostro il telefono",
 			"contact": "Contatto per i compratori",
-			"saveAndPublish": "Salva e pubblica un annuncio",
-			"saveAndBack": "Salva e torna al market"
+			"saveAndPublish": "Salva e vendi",
+			"saveAndBack": "Salva e basta",
+			"sub": "Negozio controllato",
+			"descPh": "Cosa vendi, da quanto tempo…",
+			"legalName": "Ditta",
+			"checked": "verificata",
+			"nameNeeded": "Scrivi il nome del negozio."
 		},
 		"site": {
-			"title": "Vuoi un sito per il tuo negozio?",
-			"text": "Possiamo realizzarlo noi, con i tuoi prodotti e il tuo logo. Se ti interessa, lasciaci un contatto e ti scriviamo senza impegno.",
-			"yes": "Sì, contattatemi",
+			"title": "Vuoi un sito per il negozio?",
+			"text": "Possiamo farlo noi, con il tuo logo.",
+			"yes": "Sì, scrivetemi",
 			"no": "No, grazie",
 			"thanks": "Grazie, ti scriviamo presto."
 		},
 		"gate": {
-			"title": "Negozio in verifica",
-			"text": "Hai chiesto di vendere come negozio: potrai pubblicare appena il team approva. Intanto puoi vendere come privato."
+			"title": "Prima di vendere",
+			"text": "Per mettere in vendita scegli come vuoi vendere: come privato inizi subito, come negozio prima controlliamo i dati."
 		},
-		"becomeSeller": "Vendi come privato o negozio",
+		"becomeSeller": "Come vuoi vendere?",
 		"startPrivate": "Inizia a vendere",
 		"switchToPrivate": "Vendi come privato",
 		"private": {
 			"title": "Vendi subito, senza verifica",
 			"text": "Come privato non servono P.IVA né documenti: pubblica i tuoi annunci e gli acquirenti ti contattano in chat. I negozi con P.IVA possono chiedere la verifica per avere vetrina e badge."
+		},
+		"how": {
+			"title": "Come vuoi vendere?",
+			"privato": "Le mie cose usate",
+			"privatoSub": "Inizia subito, senza documenti",
+			"negozio": "Ho un negozio",
+			"negozioSub": "Con partita IVA: prima controlliamo i dati",
+			"safe": "Controlliamo i negozi per proteggere chi compra.",
+			"start": "Inizia a vendere"
+		},
+		"reg": {
+			"title": "Registra il negozio",
+			"legal": "Come si chiama la ditta?",
+			"legalPh": "Il nome sulla visura",
+			"doc": "Un documento",
+			"docBtn": "Scatta o scegli un file",
+			"docHint": "Lo vede solo chi controlla. Massimo 10 MB.",
+			"send": "Manda la richiesta",
+			"need": {
+				"legalName": "Scrivi il nome della ditta.",
+				"vatNumber": "La partita IVA ha 11 cifre.",
+				"city": "Scrivi la città.",
+				"phone": "Scrivi un numero di telefono.",
+				"document": "Serve un documento: scatta una foto o scegli un file.",
+				"confirmed": "Per mandare la richiesta serve dire Sì."
+			}
+		},
+		"yes": "Sì",
+		"no": "No",
+		"status": {
+			"title": "La tua richiesta",
+			"pendingH": "La stiamo guardando",
+			"pendingSub": "Ti avvisiamo appena c'è una risposta.",
+			"rejectedH": "Serve ancora qualcosa",
+			"meanwhile": "Intanto vendo le mie cose",
+			"ifWrong": "Se qualcosa non va bene",
+			"ifWrongText": "Ti diciamo che cosa correggere e puoi rimandare la richiesta.",
+			"ifOk": "Se va bene",
+			"ifOkText": "Prepari la tua vetrina: logo, indirizzo e come consegni.",
+			"fix": "Correggi e rimanda"
 		}
 	},
 	"globe": {

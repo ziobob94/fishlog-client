@@ -1,76 +1,77 @@
 <template>
-  <section class="nb">
+  <!-- G3 · Negozi vicini: mappa, scelte da toccare (aperti ora, da 4 stelle, con telefono, i migliori, quanto lontano) e un elenco con «Chiama» e «Portami lì». -->
+  <section class="mk-nb">
     <!-- Posizione: spiegazione prima di chiedere il permesso, poi ricerca per luogo come alternativa -->
-    <div v-if="!origin && state !== 'loading'" class="nb-intro card">
-      <MapPin :size="28" aria-hidden="true" />
-      <h2 class="nb-h">{{ t(`nearby.${state === 'denied' ? 'denied' : state === 'unavailable' ? 'unavailable' : 'intro'}.title`) }}</h2>
-      <p class="nb-p">{{ t(`nearby.${state === 'denied' ? 'denied' : state === 'unavailable' ? 'unavailable' : 'intro'}.text`) }}</p>
-      <button v-if="state !== 'denied'" type="button" class="fl-btn1 m-press" @click="locate">
-        <LocateFixed :size="16" aria-hidden="true" /> {{ t('nearby.useMyPosition') }}
+    <div v-if="!origin && state !== 'loading'" class="sx-card mk-nb-intro">
+      <span class="sx-o sx-o-sea" aria-hidden="true"><MapPin :size="26" /></span>
+      <h2 class="sx-t">{{ t(`nearby.${state === 'denied' ? 'denied' : state === 'unavailable' ? 'unavailable' : 'intro'}.title`) }}</h2>
+      <p class="sx-p">{{ t(`nearby.${state === 'denied' ? 'denied' : state === 'unavailable' ? 'unavailable' : 'intro'}.text`) }}</p>
+      <button v-if="state !== 'denied'" type="button" class="sx-btn sx-btn-main m-press" @click="locate">
+        <LocateFixed :size="26" aria-hidden="true" /> {{ t('nearby.useMyPosition') }}
       </button>
-      <p v-if="state === 'denied'" class="nb-p nb-hint">{{ t('nearby.denied.how') }}</p>
-      <div class="nb-search">
-        <p class="nb-p">{{ t('nearby.orSearch') }}</p>
-        <PlaceInput always-down v-model="query" :placeholder="t('nearby.searchPlaceholder')" @place="onPick" />
+      <p v-if="state === 'denied'" class="sx-note">{{ t('nearby.denied.how') }}</p>
+      <div class="mk-nb-search">
+        <label class="fs-lab" for="nb-q">{{ t('nearby.orSearch') }}</label>
+        <PlaceInput id="nb-q" always-down plain v-model="query" :placeholder="t('nearby.searchPlaceholder')" @place="onPick" />
       </div>
     </div>
 
-    <div v-else-if="state === 'loading'" class="state-center" role="status"><div class="m-spinner"></div><p class="nb-p">{{ t('nearby.searching') }}</p></div>
+    <div v-else-if="state === 'loading'" class="mk-state" role="status"><div class="m-spinner"></div><p>{{ t('nearby.searching') }}</p></div>
 
     <template v-else>
-      <div class="nb-bar">
-        <p class="nb-p">{{ originLabel }}</p>
-        <button type="button" class="btn btn-ghost btn-sm" @click="reset"><LocateFixed :size="14" aria-hidden="true" /> {{ t('nearby.change') }}</button>
+      <div v-if="error" class="mk-err" role="alert">
+        <p>{{ error }}</p>
+        <button v-if="!limited" type="button" class="sx-btn m-press" @click="search"><RefreshCw :size="22" aria-hidden="true" /> {{ t('nearby.retry') }}</button>
+        <details v-if="errorDetail" class="mk-err-d"><summary>{{ t('nearby.technical') }}</summary><code>{{ errorDetail }}</code></details>
       </div>
 
-      <div v-if="error" class="nb-err" role="alert">
-        <p>{{ error }} <button v-if="!limited" type="button" class="nb-link" @click="search">{{ t('nearby.retry') }}</button></p>
-        <details v-if="errorDetail" class="nb-detail"><summary>{{ t('nearby.technical') }}</summary><code>{{ errorDetail }}</code></details>
-      </div>
-
-      <div v-if="!error" v-show="!mapError" ref="mapEl" class="nb-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
-      <div v-if="!error && mapError" class="nb-err nb-maperr" role="status">
+      <div v-if="!error" v-show="!mapError" ref="mapEl" class="mk-map" role="region" :aria-label="t('nearby.mapLabel')"></div>
+      <div v-if="!error && mapError" class="mk-err" role="status">
         <p>{{ mapError }}</p>
-        <details v-if="mapErrorDetail" class="nb-detail"><summary>{{ t('nearby.technical') }}</summary><code>{{ mapErrorDetail }}</code></details>
+        <details v-if="mapErrorDetail" class="mk-err-d"><summary>{{ t('nearby.technical') }}</summary><code>{{ mapErrorDetail }}</code></details>
       </div>
 
-      <!-- Filtri a chip grandi: raggio, aperto ora, voto, solo con telefono, ordine. Cambiarli non rifà la ricerca (tranne un raggio più largo di quello già cercato). -->
-      <div v-if="!error" class="nb-filters" role="group" :aria-label="t('nearby.filters.label')">
-        <div class="nb-chips" role="radiogroup" :aria-label="t('nearby.filters.radius')">
-          <button v-for="km in RADIUS_OPTIONS" :key="km" type="button" role="radio" :aria-checked="filters.radius === km" class="nb-chip" :class="{ on: filters.radius === km }" @click="setRadius(km)">{{ km }} km</button>
+      <!-- Scelte: aperti ora, da 4 stelle, con telefono, i migliori; poi la distanza. Cambiarle non rifà la ricerca (tranne una distanza più larga di quella già cercata). -->
+      <template v-if="!error">
+        <div class="mk-chips" role="group" :aria-label="t('nearby.filters.label')">
+          <button type="button" :aria-pressed="filters.openNow" @click="filters.openNow = !filters.openNow">{{ t('nearby.filters.openNow') }}</button>
+          <button type="button" :aria-pressed="filters.minRating === 4" @click="filters.minRating = filters.minRating === 4 ? 0 : 4">{{ t('nearby.filters.rating4') }}</button>
+          <button type="button" :aria-pressed="filters.withPhone" @click="filters.withPhone = !filters.withPhone">{{ t('nearby.filters.withPhone') }}</button>
+          <button type="button" :aria-pressed="filters.sort === 'rating'" @click="filters.sort = filters.sort === 'rating' ? 'distance' : 'rating'">{{ t('nearby.filters.sortRating') }}</button>
         </div>
-        <div class="nb-chips">
-          <button type="button" class="nb-chip" :class="{ on: filters.openNow }" :aria-pressed="filters.openNow" @click="filters.openNow = !filters.openNow">{{ t('nearby.filters.openNow') }}</button>
-          <button type="button" class="nb-chip" :class="{ on: filters.minRating === 4 }" :aria-pressed="filters.minRating === 4" @click="filters.minRating = filters.minRating === 4 ? 0 : 4"><Star :size="14" aria-hidden="true" /> {{ t('nearby.filters.rating4') }}</button>
-          <button type="button" class="nb-chip" :class="{ on: filters.withPhone }" :aria-pressed="filters.withPhone" @click="filters.withPhone = !filters.withPhone"><Phone :size="14" aria-hidden="true" /> {{ t('nearby.filters.withPhone') }}</button>
-          <button type="button" class="nb-chip" :class="{ on: filters.sort === 'rating' }" :aria-pressed="filters.sort === 'rating'" @click="filters.sort = filters.sort === 'rating' ? 'distance' : 'rating'">{{ t('nearby.filters.sortRating') }}</button>
-        </div>
-        <p class="nb-p nb-count" role="status">{{ t('nearby.filters.count', { n: shops.length }, shops.length) }}
-          <button v-if="activeCount" type="button" class="nb-link" @click="resetFilters">{{ t('nearby.filters.reset') }}</button></p>
-      </div>
-
-      <div v-if="!error && !shops.length" class="market-empty"><Store :size="20" /><p>{{ all.length ? t('nearby.filters.none') : t('nearby.empty', { km: searchedKm }) }}</p></div>
-
-      <ul v-else-if="!error" class="nb-list">
-        <li v-for="s in shops" :key="s.id" class="nb-item card" :class="{ sel: s.id === selected }" @click="select(s, true)">
-          <div class="nb-head">
-            <h3 class="nb-name">{{ s.name }}</h3>
-            <span class="badge badge-sand">{{ formatDistance(s.km) }}</span>
+        <div>
+          <span class="fs-lab" id="nb-far">{{ t('nearby.filters.radius') }}</span>
+          <div class="mk-chips" role="radiogroup" aria-labelledby="nb-far">
+            <button v-for="km in RADIUS_OPTIONS" :key="km" type="button" role="radio" :aria-checked="filters.radius === km" :aria-pressed="filters.radius === km" @click="setRadius(km)">{{ km }} km</button>
           </div>
-          <p class="nb-p">{{ s.address }}</p>
-          <p v-if="s.openNow !== null || todayHours(s.hours)" class="nb-p">
-            <Clock :size="13" aria-hidden="true" />
-            <strong v-if="s.openNow !== null" :class="s.openNow ? 'nb-open' : 'nb-closed'">{{ s.openNow ? t('nearby.open') : t('nearby.closed') }}</strong>
-            <span v-if="todayHours(s.hours)"> · {{ todayHours(s.hours) }}</span>
-          </p>
-          <p v-if="s.rating" class="nb-p"><Star :size="13" aria-hidden="true" /> {{ String(s.rating).replace('.', ',') }} ({{ s.ratings }})</p>
-          <div class="nb-actions">
-            <a :href="directionsUrl(s)" target="_blank" rel="noopener" class="fl-btn1 m-press" @click.stop><Navigation :size="15" aria-hidden="true" /> {{ t('nearby.directions') }}</a>
-            <a v-if="s.phone" :href="telHref(s.phone)" class="btn btn-ghost btn-sm" @click.stop><Phone :size="15" aria-hidden="true" /> {{ s.phone }}</a>
+        </div>
+        <p class="sx-note" role="status">{{ t('nearby.filters.count', { n: shops.length }, shops.length) }}
+          <button v-if="activeCount" type="button" class="fs-link nb-reset" @click="resetFilters">{{ t('nearby.filters.reset') }}</button></p>
+      </template>
+
+      <div v-if="!error && !shops.length" class="mk-state"><Store :size="40" aria-hidden="true" /><p>{{ all.length ? t('nearby.filters.none') : t('nearby.empty', { km: searchedKm }) }}</p></div>
+
+      <ul v-else-if="!error" class="sx-list" role="list">
+        <li v-for="s in shops" :key="s.id" class="mk-shop nb-item" :class="{ sel: s.id === selected }" @click="select(s, true)">
+          <div class="mk-shop-top">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><Store :size="26" /></span>
+            <span class="sx-rt">
+              <b>{{ s.name }}</b>
+              <span>{{ subLine(s) }}</span>
+              <span v-if="s.address">{{ s.address }}</span>
+              <span v-if="s.openNow !== null"><strong :class="s.openNow ? 'mk-open' : 'mk-closed'">{{ s.openNow ? t('nearby.open') : t('nearby.closed') }}</strong><template v-if="todayHours(s.hours)"> · {{ todayHours(s.hours) }}</template></span>
+              <span v-else-if="todayHours(s.hours)">{{ todayHours(s.hours) }}</span>
+            </span>
+          </div>
+          <div class="mk-shop-act">
+            <a v-if="s.phone" :href="telHref(s.phone)" class="sx-btn m-press" @click.stop><Phone :size="22" aria-hidden="true" /> {{ t('nearby.call') }}</a>
+            <a :href="directionsUrl(s)" target="_blank" rel="noopener" class="sx-btn m-press" :class="{ 'mk-wide': !s.phone }" @click.stop><MapPin :size="22" aria-hidden="true" /> {{ t('nearby.directions') }}</a>
           </div>
         </li>
       </ul>
-      <p v-if="shops.length" class="nb-credit">{{ t('nearby.credit') }}</p>
+
+      <button type="button" class="sx-btn m-press" @click="reset"><Search :size="22" aria-hidden="true" /> {{ t('nearby.change') }}</button>
+      <p v-if="shops.length" class="sx-note">{{ t('nearby.credit') }}</p>
     </template>
   </section>
 </template>
@@ -79,10 +80,13 @@
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { watch } from 'vue'
-import { MapPin, LocateFixed, Navigation, Phone, Clock, Star, Store } from 'lucide-vue-next'
+import { MapPin, LocateFixed, Phone, Store, Search, RefreshCw } from 'lucide-vue-next'
 import PlaceInput from '../form/PlaceInput.vue'
 import { loadMap, reportMapError, hasGoogleKey, placesStatus } from '../../utils/places.js'
 import api from '../../utils/api.js'
+import '../../assets/weather-simple.css'
+import '../../assets/fishing-simple.css'
+import '../../assets/market-simple.css'
 import { findFishingShops, classifyPlacesError, formatDistance, directionsUrl, telHref, todayHours, applyFilters, activeFilterCount, RADIUS_OPTIONS, DEFAULT_FILTERS } from '../../utils/fishingShops.js'
 
 // Negozi di pesca ed esche vicino a te (Google Places). La posizione si chiede solo dopo un tocco esplicito.
@@ -103,7 +107,13 @@ const mapError = ref(''), mapErrorDetail = ref('')
 const mapEl = ref(null)
 let map = null, markers = new Map()
 
+const emit = defineEmits(['label'])
 const originLabel = computed(() => origin.value?.name ? t('nearby.near', { place: origin.value.name }) : t('nearby.nearMe'))
+// Sotto il titolo della pagina: «Vicino a Senigallia» (o «Vicino alla tua posizione»).
+watch(originLabel, l => emit('label', origin.value ? l : ''), { immediate: true })
+watch(origin, o => { if (!o) emit('label', '') })
+// «4,6 stelle, a 800 m»
+const subLine = s => [s.rating ? t(s.ratings ? 'nearby.starsVotes' : 'nearby.stars', { n: String(s.rating).replace('.', ','), c: s.ratings }) : '', t('nearby.away', { d: formatDistance(s.km) })].filter(Boolean).join(', ')
 
 async function locate() {
   if (!navigator.geolocation) { state.value = 'unavailable'; return }
@@ -204,31 +214,10 @@ onUnmounted(() => { map = null; markers = new Map() })
 </script>
 
 <style scoped>
-.nb-intro { @apply flex flex-col items-center text-center gap-3 p-6; }
-.nb-h { @apply text-lg font-bold; }
-.nb-p { @apply text-muted text-sm; }
-.nb-hint { @apply text-xs; }
-.nb-search { @apply w-full mt-2; text-align: left; }
-.nb-bar { @apply flex items-center justify-between gap-2 mb-3; }
-.nb-map { height: 260px; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid rgb(var(--color-border)); background: rgb(var(--color-surface-2)); margin-bottom: 12px; }
-.nb-list { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-.nb-item { @apply p-4 cursor-pointer flex flex-col gap-1; }
-.nb-item.sel { @apply border-ocean; }
-.nb-head { @apply flex items-start justify-between gap-2; }
-.nb-name { @apply font-bold text-sm; }
-.nb-p svg { display: inline; vertical-align: -2px; margin-right: 2px; }
-.nb-open { color: rgb(34 197 94); }
-.nb-closed { color: rgb(248 113 113); }
-.nb-actions { @apply flex flex-wrap items-center gap-2 mt-2; }
-.nb-err { @apply text-sm; color: rgb(248 113 113); }
-.nb-filters { @apply flex flex-col gap-2 mb-3; }
-.nb-chips { @apply flex flex-wrap gap-2; }
-.nb-chip { @apply inline-flex items-center gap-1 rounded-full border border-border px-4 text-sm font-semibold; min-height: 48px; }
-.nb-chip.on { @apply border-ocean text-ocean-text; background: var(--ocean-glow); }
-.nb-count { @apply mt-1; }
-.nb-maperr { @apply mb-3; }
-.nb-detail { @apply mt-2 text-xs text-muted; }
-.nb-detail code { @apply block mt-1 break-words; }
-.nb-link { @apply underline; }
-.nb-credit { @apply text-muted text-xs mt-3 text-center; }
+.mk-nb { display: grid; gap: 16px; min-width: 0; }
+.mk-nb-intro { justify-items: start; }
+.mk-nb-search { display: grid; gap: 4px; width: 100%; }
+.mk-shop-act .mk-wide { grid-column: 1 / -1; }
+.nb-reset { display: inline-flex; min-height: 48px; }
+.mk-err-d code { display: block; margin-top: 6px; }
 </style>
