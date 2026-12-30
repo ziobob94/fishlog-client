@@ -33,7 +33,7 @@ def api(r):
 def run(nome, f, larghezza=390):
     ST.update(w=[], off=False, g=[])
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); c = b.new_context(viewport={'width': larghezza, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', timezone_id='Europe/Rome', service_workers='block', accept_downloads=True)
+        b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--no-sandbox']); c = b.new_context(viewport={'width': larghezza, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', timezone_id='Europe/Rome', service_workers='block', accept_downloads=True)
         ls = {'fl_token': 'x', 'fl_user': json.dumps(me), 'fishlog_theme': 'light', 'fishlog_storage_notice_dismissed': '1'}
         c.add_init_script('if(!sessionStorage.getItem("i")){sessionStorage.setItem("i","1");for(const [k,v] of Object.entries(%s))localStorage.setItem(k,v)}' % json.dumps(ls))
         def rete(r):

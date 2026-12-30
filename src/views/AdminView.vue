@@ -436,6 +436,8 @@ async function deleteRegulation(r) {
 const quota = ref(null)
 const quotaAlert = computed(() => quota.value && (quota.value.blocked || quota.value.percent >= (quota.value.warnAt?.[0] ?? 70)))
 async function loadQuota() { try { quota.value = (await api.get('/admin/weather-usage')).data } catch { quota.value = null } }
+// La pagina resta la stessa quando cambia solo la parte: «Cambia» una legge deve riempire il modulo
+watch(() => [route.query.parte, route.query.legge], () => { if (route.query.parte === 'legge' && !route.query.legge) resetRegulationForm(); applyEditing() })
 onMounted(loadQuota)
 onMounted(() => { pagination.load(); fetchSessions(); fetchPendingShops(); fetchConfig(); fetchRegulations() })
 </script>

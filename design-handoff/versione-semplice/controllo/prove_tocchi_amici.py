@@ -32,7 +32,7 @@ def api(r):
 def run(nome, f):
     ST.update(calls=[], off=False)
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', timezone_id='Europe/Rome', service_workers='block', reduced_motion='reduce')
+        b = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--no-sandbox']); c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, locale='it-IT', timezone_id='Europe/Rome', service_workers='block', reduced_motion='reduce')
         ls = {'fl_token': 'x', 'fl_user': json.dumps(me), 'fishlog_theme': 'light', 'fishlog_storage_notice_dismissed': '1'}
         c.add_init_script('if(!sessionStorage.getItem("i")){sessionStorage.setItem("i","1");for(const [k,v] of Object.entries(%s))localStorage.setItem(k,v)}' % json.dumps(ls))
         def rete(r):
@@ -48,7 +48,7 @@ def run(nome, f):
         b.close()
 def go(g, path): g.goto('http://localhost:4601' + path, wait_until='load'); g.wait_for_timeout(900)
 def tap(g, name, exact=False, n=0):
-    l = g.get_by_role('button', name=name, exact=exact).or_(g.get_by_role('link', name=name, exact=exact)); e = l.nth(n); e.scroll_into_view_if_needed(); b = e.bounding_box(); g.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.wait_for_timeout(450)
+    l = g.get_by_role('button', name=name, exact=exact).or_(g.get_by_role('link', name=name, exact=exact)).locator('xpath=self::*[not(ancestor::aside)]'); e = l.nth(n); e.evaluate('el => el.scrollIntoView({block: "center"})'); g.wait_for_timeout(150); b = e.bounding_box(); g.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); g.wait_for_timeout(450)
 def txt(g, t): g.get_by_text(t).first.wait_for(timeout=4000)
 def chiamata(m, rx, body=None):
     for c in ST['calls']:

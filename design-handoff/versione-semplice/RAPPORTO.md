@@ -54,3 +54,63 @@ Branch: `claude/versione-semplice-fase1b` (nessun merge). Commit di questa fase:
 - «Raccontala agli amici» apre `/post/new` senza legare la giornata.
 - Foto offline non salgono finché non c'è rete.
 - Ho modificato `verifiche.js` (ignora `[inert]`), `controllo.py`, `dati_finti.py` per le scene Fishy.
+
+
+---
+
+# Fase 9 — lotto finale (computer, imprevisti, scritte grandi e tema scuro, cose condivise)
+
+Branch `claude/versione-semplice-fase1b`. Prima i cinque lotti uniti uno alla volta (mercatino, gare, io-gestione, giornate-pesci, amici; 327, 353, 383, 393, 402 test, build ok a ogni passo), poi questo lotto. **Nessun merge nel master.**
+
+## Come è stato provato
+
+- `vitest`: 410 test passano (+1 todo); `npm run build` ok.
+- `controllo.py` in `light, dark, light+large, light+xlarge` a 390, 360 e 320 (544 pagine per larghezza): COPERTI, TAGLIATI, SPEZZATI, parola doppia, di lato, testi sotto 15 px, bersagli sotto 48 px, contrasto, errori JS tutti vuoti. Restano le «icone mute» già accettate nei lotti (tasti − e +, foto di un racconto, «Apri la foto») e l'avviso di Google Maps non raggiungibile del sandbox. A 1280 (computer, chiaro) idem; i «TAGLIATI … in alto -14» sulle pagine con intestazione propria sono la pagina già scrollata dallo script, non un taglio.
+- `parita.py --prima 4602 --dopo 4601` (4602 = master): **voci non trovate: 0**. L'unica riga «PAGINA VUOTA» è `/seller`, vuota anche sul master (mancano dati finti, in tutte e due).
+- Tocchi veri, senza e con `--offline`: `prove_tocchi.py` 22/22, `prove_tocchi_gare.py` 23/23, `prove_tocchi_io.py` 16/16, `prove_tocchi_amici.py` 26/26, `prove_mercatino.py` 8/8.
+
+Cosa hanno trovato le prove e ho corretto: (1) il menu laterale chiuso era raggiungibile con la tastiera e con i lettori di schermo: ora è `inert` finché non si apre; (2) «Cambia» una legge in /admin faceva un secondo salvataggio nuovo invece di una modifica, perché la pagina non si ricarica più quando cambia solo la parte (`sameView`): ora segue la ricerca dell'indirizzo; (3) nell'unione dei lotti i dati finti di /admin (persone, negozi da controllare, impostazioni, leggi) erano stati svuotati: ripristinati; (4) gli script di prova ora scelgono i tasti fuori dal menu laterale e portano il tasto al centro dello schermo (la barra «Scrivi qui» ne copriva uno).
+
+## Cose condivise
+
+| Funzione di prima | Dove ora | Provata |
+|---|---|---|
+| Barra in basso nascosta con tante regole diverse (classi a mano in 4 pagine) | Una sola regola: `meta.hideBottomNav` nel router, `html:has(.fs-bar)`, e `useNoBottomNav()` che conta chi la chiede | `tests/noBottomNav.test.js` (4), controllo di tutte le pagine |
+| Piè di pagina legale sotto la barra e sotto «Salva» | `.app-foot` in `App.vue`, con il suo spazio sopra le barre | controllo (nessun COPERTO) |
+| Esci dall'account lasciava le gare nel telefono | `clearAuth` cancella ogni `fl_fipsas_*` | `tests/fase9.test.js` |
+| /admin e /species con la testata vecchia in più | `ownHeader` sulle due rotte: una sola intestazione | controllo 390/360/320 |
+| Mi piace e Tieni senza internet: niente risposta | `senzaErrori` (`utils/offlineAction.js`): avviso «Senza internet: non è partito» e il cuore non cambia | `tests/fase9.test.js`, `prove_tocchi_amici.py --offline` |
+| Clic del mouse perso nei fogli (sul computer) | `useSwipeDismiss` prende il puntatore solo quando si trascina davvero | 2 test in `useSwipeDismiss.test.js` |
+| Avvisi e Io solo nella barra in alto | Anche in ogni intestazione quando il menu sta a sinistra (computer) | controllo a 1280 |
+| «Amici» attivo anche su /board | /board è «Io» (tono e barra) | `tests` del tono, controllo |
+
+## Computer (P1–P4)
+
+| Funzione di prima | Dove ora | Provata |
+|---|---|---|
+| Menu a scomparsa con «Crea» provvisorio, bacheca, admin, installa, esci | Menu a sinistra sempre aperto da 1024 px: Dillo a Fishy, Casa, A pesca; Pesca (giornate, meteo, posti, pesci, pesci del mare, classifica, gare); Amici (racconti, messaggi, gruppi, i miei amici); Altro (mercatino, Io); «Tieni aperto il menu». Admin, installa ed esci stanno in Io | parita 0 non trovati, controllo 1280 |
+| Barra in alto con Avvisi e profilo | Nell'intestazione colorata (P1) | controllo 1280 |
+| Casa a una colonna | Due colonne: «I miei posti» e mappa «Dove ho pescato» (P1) | controllo 1280 |
+| Elenco giornate | Elenco a sinistra e anteprima a destra, con «Apri» e «Manda» (P2) | controllo 1280 |
+| Mercatino | Colonna delle scelte (Vendi, quello che vendo io, filtri) e annunci a griglia (P3) | `prove_mercatino.py` |
+| Classifica di gara stretta | Tabella larga, a colonne (P4) | controllo 1280 |
+
+## Imprevisti (M1–M7)
+
+| Schermata | Dove ora | Provata |
+|---|---|---|
+| M1 Senza internet | `OfflineBar` in `App.vue` su ogni pagina (sostituisce la barra solo di Casa): «Non c'è internet», con quante cose partono appena torna | `prove_tocchi*.py --offline` |
+| M2 Non so dove sei | Meteo senza posizione: «Scelgo io il posto», «Riprova» e «Come si riaccende» con iPhone, Android, Computer | scena `meteo-spento` |
+| M3 Non riesco a caricarlo | Meteo con il servizio che non risponde: Fishy perplesso, «Riprova», nota sui dati vecchi | scena `meteo-errore` |
+| M4 Ancora niente | Gli stati vuoti già fatti nei lotti (giornate, mercatino) | controllo |
+| M5 Stai ancora pescando? | `/ancora-pescando`, una volta per apertura dell'app dopo 12 ore: «Ho finito» o «Sto ancora pescando» | scena (vedi sotto) |
+| M6 Da sistemare | `/da-sistemare`: elenco con «Correggi», «Riprova», «Lascia perdere»; sotto «In attesa di internet». `offline.retry()` rimette in coda | `tests/fase9m.test.js`, scena `da-sistemare` |
+| M7 Prima volta e avviso cookie | Fatti dal lotto io-gestione | prove io |
+
+Nota: la scena M5 non è ancora nel controllo (la giornata finta non dura 12 ore); la pagina è controllata a mano a 390 e provata con il rimbalzo da Casa. Se serve, aggiungo una giornata finta più vecchia.
+
+## Differenze rispetto al disegno
+
+- Il tasto «Tieni aperto il menu» è mio (il disegno non dice come si blocca il menu a sinistra); si ricorda nel telefono.
+- Su computer le pagine con intestazione propria (chat, gare) mostrano Avvisi e Io nell'intestazione.
+- H13 (cinque stampe già scelte) non fatto: non blocca niente.
