@@ -34,6 +34,10 @@ PAGINE = {
  'vendi-1': ('/market/new', 0, 'G5-Vendi-che-cosa'), 'vendi-2': ('/market/new?passo=prezzo', 0, 'G6-Vendi-quanto-costa'), 'vendi-3': ('/market/new?passo=riepilogo', 0, 'G7-Vendi-va-bene-cosi'),
  'vendo': ('/market/mine', 0, 'G8-Quello-che-vendo'), 'negozio-dati': ('/market/sell?passo=negozio', 2, 'G9-Registra-il-negozio'), 'annuncio-mio': ('/market/l5', 0, 'G11-Il-mio-annuncio'),
  'vendere-come': ('/market/sell', 0, 'G14-Come-vuoi-vendere'), 'richiesta': ('/market/sell', 3, 'G15-La-tua-richiesta'), 'richiesta-no': ('/market/sell', 4, 'G15-La-tua-richiesta'), 'vetrina': ('/market/sell', 5, 'G16-La-mia-vetrina'), 'gare': ('/gare', 0, 'H1-Gare'),
+ 'gara': ('/gare/f1', 0, 'H2-Una-gara-passo-per-passo'), 'gara-chi': ('/gare/f1/iscritti', 0, 'H3-Chi-partecipa'), 'gara-sorteggio': ('/gare/f1/sorteggio', 0, 'H4-Sorteggio-dei-posti'),
+ 'gara-pesata': ('/gare/f1/pesatura?c=c12', 0, 'H5-Pesatura-di-una-persona'), 'gara-classifica': ('/gare/f1/classifiche', 0, 'H6-Classifica'), 'gara-dati': ('/gare/f1/prova', 0, 'H7-Dati-della-gara'), 'gara-regole': ('/gare/f1/regole', 0, 'H8-Regole-e-punteggio'),
+ 'gara-giudici': ('/gare/f1/giudici', 0, 'H9-Giudici'), 'gara-aggiungi': ('/gare/f2/aggiungi', 0, 'H10-Aggiungi-persone'), 'gara-persona': ('/gare/f2/iscritti?c=c2', 0, 'H11-C-e-o-non-c-e'), 'gara-pesatura': ('/gare/f1/pesatura', 0, 'H12-Pesatura-del-settore'),
+ 'gara-stampa': ('/gare/f1/stampa', 0, 'H13-Stampa'), 'gara-link': ('/gare/f1/link', 0, 'H14-Link-per-tutti'), 'gara-pubblica': ('/gare/p/trofeo-inverno', 0, 'H15-La-pagina-per-tutti'),
  'impostazioni': ('/profile', 0, 'I2-Scritte-e-colori'), 'profilo': ('/board', 0, 'I8-Il-mio-profilo'), 'dati': ('/profile/edit', 0, 'I5-Foto-nome-e-luogo'), 'avvisi': ('/notifications', 0, 'I3-Avvisi'), 'gestione': ('/admin', 0, 'N1-Menu'),
 }
 a = argparse.ArgumentParser(); a.add_argument('--porta', default='4601'); a.add_argument('--uscita', default='controllo-uscita'); a.add_argument('--modi', default='light,dark'); a.add_argument('--pagine', default=''); a.add_argument('--larghezza', type=int, default=390)

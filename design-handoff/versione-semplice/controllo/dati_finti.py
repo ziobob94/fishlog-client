@@ -53,12 +53,70 @@ def burrasca():  # scena di mare agitato: vento 55, raffiche 75, onde 3 metri
     for x in W['marine']['dailyWaveMax']: x['waveHeightMax']=3
     for x in W['marine']['waves']: x['height']=3
     BATCH['results'][:]=[carta(k,3,55) for k in ('here','f1','f2','f3')]
+
+# ── Gare (H1–H15): Trofeo d'Inverno, prova 2, 24 persone, 8 squadre, 3 settori da 8, 11 pesati (8 in A, 3 in B) ──
+_NOMI=['Giulia','Paola','Anna','Marco','Elena','Piero','Sara','Dino','Luca','Rita','Tino','Sergio','Gina','Omar','Nino','Vera','Ugo','Lia','Carlo','Mara','Teo','Ada','Beppe','Cinzia']
+_SOC=['Pescatori del Molo','Lenza d\'Oro','Amici del Mare','Surf Senigallia']
+_COG=['Rossi','Bianchi','Verdi','Neri','Gallo','Conti','Greco','Fabbri']
+def _fipsas():
+    conc=[]
+    for k in range(24):
+        sq=k//3; soc=_SOC[sq%4]
+        conc.append({'_id':f'c{k+1}','cognome':_COG[(k*3)%8],'nome':_NOMI[k],'societa':soc,'squadra':'ABC'[sq%3] if k<23 else '*','stato':'assente' if k==1 else 'presente','numeroGara':k+1,'settore':'ABC'[k//8],'chiave':f'k{k}'})
+    righe={}
+    gr=[1120,980,760,610,540,210,430,350, 410,0,180]
+    ca=[4,3,3,3,2,1,2,2, 2,0,1]
+    for k,c in enumerate(conc[:11]):
+        g=gr[k]; n=ca[k]
+        righe[c['_id']]=dict(pesato=True,catture=n,catturaValide=n,grammi=g,conversione=g,bonus=50*n,punteggio=g+50*n)
+    sett=[]
+    for L in 'ABC':
+        mem=[c for c in conc if c['settore']==L]
+        rr=[]
+        for c in mem:
+            x=righe.get(c['_id'],dict(pesato=False,catture=0,catturaValide=0,grammi=0,conversione=0,bonus=0,punteggio=0))
+            rr.append({'id':c['_id'],'gara':c['numeroGara'],'cognome':c['cognome'],'nome':c['nome'],'societa':c['societa'],'squadra':c['squadra'],'stato':c['stato'],**x,'penalita':None,'cappotto':x['pesato'] and x['catture']==0})
+        pes=sorted([r for r in rr if r['pesato'] or r['stato']!='presente'],key=lambda r:-r['punteggio'])
+        for i,r in enumerate(pes): r['penalita']=9 if r['stato']=='assente' else i+1
+        rr.sort(key=lambda r:(r['penalita'] if r['penalita'] is not None else 1e9, r['gara']))
+        sett.append({'lettera':L,'capacita':8,'chiuso':False,'pesati':sum(1 for r in rr if r['pesato']),'totale':8,'righe':rr})
+    giornata=[]
+    for st in sett:
+        for r in st['righe']:
+            if r['penalita'] is not None and r['stato']=='presente' and r['pesato']: giornata.append({**r,'settore':st['lettera']})
+    giornata.sort(key=lambda r:(r['penalita'],-r['punteggio']))
+    giornata=[{'classe':i+1,**r} for i,r in enumerate(giornata)]
+    prog=[{'classe':i+1,'cognome':r['cognome'],'nome':r['nome'],'societa':r['societa'],'piazzTot':r['penalita'],'piazzProve':[r['penalita']],'punteggioTot':r['punteggio'],'catture':r['catture']} for i,r in enumerate(giornata[:8])]
+    squadre=[{'classe':i+1,'societa':_SOC[i%4],'squadra':'ABC'[i%3],'penalita':3*(i+1),'penaliteProve':[3*(i+1)],'peso':3000-300*i,'componenti':3,'incompleta':i==7} for i in range(8)]
+    cl={'settori':sett,'giornata':giornata,'progressiva':prog,'squadre':squadre,'settoriPieni':[{'lettera':L,'capacita':8,'totale':8,'pieno':True} for L in 'ABC'],'avvisi':[],'regoleDaConfermare':[]}
+    return conc,cl
+FCONC,FCL=_fipsas()
+FPROVA={'_id':'f1','manifestazione':"Trofeo d'Inverno",'provaNumero':2,'data':T+'T00:00:00.000Z','campoDiGara':'Senigallia, lungomare','organizzazione':'','societaOrganizzatrice':'','direttoreDiGara':'','giudiceDiGara':'','ruolo':'organizer','isJudge':True,'isPublic':True,'slug':'trofeo-inverno','serie':'s','titoli':{},
+ 'regole':{'concorrentiPerSettore':8,'componentiPerSquadra':3,'grammiPerPunto':1,'bonusPerCattura':50},'sorteggio':{'confirmedAt':T+'T08:10:00.000Z'},'giudici':1,'giudiciElenco':[{'_id':'u3','displayName':'Paola'}]}
+FPROVA2={**FPROVA,'_id':'f2','sorteggio':{}}
+FLISTA=[{**FPROVA,'giudiciElenco':None},{**FPROVA,'_id':'f0','provaNumero':1,'data':'2026-12-15T00:00:00.000Z','ruolo':'judge','slug':None},{**FPROVA,'_id':'f3','provaNumero':3,'data':'2027-01-17T00:00:00.000Z','ruolo':'organizer'}]
+def fipsas(m,p):
+    import re
+    if p=='/fipsas': return FLISTA
+    if p=='/public/fipsas/trofeo-inverno': return {**FCL,'prova':{**FPROVA,'organizzazione':'FIPSAS Marche','societaOrganizzatrice':'Surf Senigallia','direttoreDiGara':'Mario Rossi','giudiceDiGara':'Paola Bianchi'}}
+    if p=='/fipsas/f2': return FPROVA2
+    if re.match(r'^/fipsas/f\d$',p): return FPROVA
+    if re.match(r'^/fipsas/f\d/concorrenti$',p):
+        sq={}
+        for c in FCONC:
+            if c['squadra']!='*': sq[(c['societa'],c['squadra'])]=sq.get((c['societa'],c['squadra']),0)+1
+        return {'concorrenti':FCONC,'squadreCompleteN':sum(1 for v in sq.values() if v>=3),'societa':4,'senzaSquadra':1,'squadreIncomplete':[{'societa':a,'squadra':b,'componenti':v,'richiesti':3} for (a,b),v in sq.items() if v<3]}
+    if re.match(r'^/fipsas/f\d/classifiche$',p): return FCL
+    if re.match(r'^/fipsas/f\d',p): return {}
+    return None
 def reply(m,p,ong):
     import re
+    fx=fipsas(m,p)
+    if fx is not None: return fx
     if p=='/sessions/ongoing': return {'data':ONG if ong==1 else None}
     R={'/auth/me':me_for(ong),'/auth/features':{},'/legal':{},'/sessions':{'data':SS,'pagination':pg},'/sessions/stats':{'totalSessions':12,'totalCatches':48,'avgRating':4.1,'catchesByMonth':[{'month':f'2026-{k+1:02d}','catches':n} for k,n in enumerate([2,1,3,4,6,5,3,2,7,8,4,3])],'topSpecies':[{'species':'Spigola','count':14},{'species':'Orata','count':11}]},'/sessions/leaderboard':{'data':[{'userId':x['_id'],'displayName':x['displayName'],'username':x['username'],'score':a,'sessions':b,'catches':c} for x,a,b,c in ((G,96,4,18),(L,74,4,9),(me,24,1,3))]},
      '/posts':{'data':P,'pagination':pg},'/posts/unread-count':{'feed':1,'board':0},'/stories':{'data':[{'user':L,'stories':[{'_id':'st1'}],'hasUnseen':True},{'user':G,'stories':[{'_id':'st2'}],'hasUnseen':True}]},'/listings':{'data':LI,'pagination':pg},'/listings/categories':{'data':['canne','mulinelli','esche','ami_terminali','abbigliamento','accessori','imbarcazioni','altro']},'/listings/mine':{'data':MINE,'pagination':pg},'/listings/shops':{'data':SHOPS,'pagination':pg},'/chat/conversations':{'data':CV},'/chat/unread-count':{'count':2},'/notifications':{'data':NO,'pagination':pg},'/notifications/unread-count':{'count':2},'/friends':{'data':[G,L,S]},'/friends/requests':{'received':[{'_id':'r1','from':u('u5','Nino'),'requester':u('u5','Nino'),'user':u('u5','Nino')}],'sent':[]},'/groups':[{'_id':'g1','name':'Pescatori del molo','description':'Mattine presto','members':[me,G,L],'owner':me}],'/me/favorite-places':{'places':FAV},
-     '/weather':W,'/weather/fishing':FISH,'/fipsas':[],'/species/all':[{'name':n} for n in('Spigola','Orata','Sarago')],'/species/seasonal':{'month':12,'species':[{'name':n,'minSizeCm':k} for n,k in(('Spigola',25),('Orata',20),('Sarago',23))]},'/species/suggestions':[{'name':n,'count':k} for n,k in(('Spigola',14),('Orata',11))],'/regulations':[],'/users':{'data':[],'pagination':pg},'/admin/users':{'data':[G,L],'pagination':pg},'/admin/sessions':{'data':SS},'/admin/shops/pending':{'data':[]},'/admin/config':[],'/regulations/admin':{'data':[]},'/admin/weather-usage':{'count':1200,'quota':10000,'percent':12,'warn':80,'block':95}}
+     '/weather':W,'/weather/fishing':FISH,'/species/all':[{'name':n} for n in('Spigola','Orata','Sarago')],'/species/seasonal':{'month':12,'species':[{'name':n,'minSizeCm':k} for n,k in(('Spigola',25),('Orata',20),('Sarago',23))]},'/species/suggestions':[{'name':n,'count':k} for n,k in(('Spigola',14),('Orata',11))],'/regulations':[],'/users':{'data':[],'pagination':pg},'/admin/users':{'data':[G,L],'pagination':pg},'/admin/sessions':{'data':SS},'/admin/shops/pending':{'data':[]},'/admin/config':[],'/regulations/admin':{'data':[]},'/admin/weather-usage':{'count':1200,'quota':10000,'percent':12,'warn':80,'block':95}}
     if p=='/weather/batch': return BATCH
     if p=='/weather/activity': return ACT
     if p in R: return R[p]
