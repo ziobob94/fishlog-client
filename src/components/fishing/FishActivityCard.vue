@@ -78,12 +78,13 @@ const rec = computed(() => {
 const offlineNow = computed(() => !online.value)
 const state = computed(() => activityState({ rec: rec.value, loading: fish.loading || busy.value || (!rec.value && online.value && !failed.value), online: online.value }))
 const failed = ref(false)
+const hh = s => String(s).replace(/:00$/, '').replace(/^0(\d)/, '$1')
 const key = computed(() => levelKey(rec.value?.level))
 const word = computed(() => t(`fishAct.levels.${key.value}`))
 const bestText = computed(() => {
   const w = rec.value?.nextWindow
   if (!w) return t('fishAct.windowNone')
-  return w.now ? t('fishAct.bestNow', { to: w.to }) : t('fishAct.bestWindow', { from: w.from, to: w.to })
+  return w.now ? t('fishAct.bestNow', { to: hh(w.to) }) : t('fishAct.bestWindow', { from: hh(w.from), to: hh(w.to) })
 })
 const simpleWord = computed(() => t(`fishAct.simple.${key.value}`))
 const nextText = computed(() => {

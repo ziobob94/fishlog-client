@@ -1,6 +1,6 @@
 <template>
   <nav class="bottom-nav" :aria-label="t('nav.mainNavigation')">
-    <RouterLink to="/" class="bottom-nav-item" exact-active-class="router-link-active">
+    <RouterLink to="/" class="bottom-nav-item" :class="{ 'router-link-active': isHome }" exact-active-class="router-link-active">
       <AppIcon name="home" :size="26" :stroke="2.2" />
       <span>{{ t('nav.home') }}</span>
     </RouterLink>
@@ -40,6 +40,8 @@ const chat  = useChatStore()
 const sessions = useSessionStore()
 const route = useRoute()
 
+// Casa resta accesa anche in «Che tempo fa», «I miei posti» e «Dove ho pescato», che si aprono da lì
+const isHome = computed(() => route.path === '/' || /^\/(meteo|posti|dove-ho-pescato)(\/|$)/.test(route.path))
 // Amici raggruppa feed, bacheca, chat, gruppi e amici
 const isCommunity = computed(() => /^\/(feed|board|chat|groups|friends|users)/.test(route.path))
 

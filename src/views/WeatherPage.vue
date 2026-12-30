@@ -2,22 +2,22 @@
   <div class="wx-page">
     <PageHeader :title="t('weather.title')" :subtitle="subtitle" back="/" />
 
-    <WeatherPlaceBar :mode="mode" :place="store.place" :updated="updatedLabel" :offline="isOffline" :refreshing="store.refreshing" :start-open="route.query.modo === 'cerca'"
-      @here="goHere" @search="mode = 'search'" @pick="onPick" @refresh="refresh" />
+    <WeatherPlaceBar :mode="mode" :place="store.place" :updated="updatedLabel" :offline="isOffline" :refreshing="store.refreshing" 
+      @refresh="refresh" />
 
     <!-- Stati senza dati -->
     <section v-if="!store.data && state === 'loading'" aria-live="polite"><WeatherSkeleton /></section>
 
     <section v-else-if="!store.data && state === 'denied'" class="wx-block wx-state" role="alert">
       <MapPinOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.denied.title') }}</h2><p>{{ t('weather.denied.text') }}</p>
-      <div class="wx-actions"><button type="button" class="fl-btn1 m-press" @click="mode = 'search'">{{ t('weather.mode.search') }}</button>
+      <div class="wx-actions"><RouterLink to="/meteo/posto" class="fl-btn1 m-press">{{ t('weather.mode.search') }}</RouterLink>
         <button type="button" class="wx-icon-btn m-press" @click="helpOpen = true">{{ t('weather.help.open') }}</button></div>
     </section>
 
     <section v-else-if="!store.data && state === 'unavailable'" class="wx-block wx-state" role="alert">
       <MapPinOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.unavailable.title') }}</h2><p>{{ t('weather.unavailable.text') }}</p>
       <div class="wx-actions"><button type="button" class="fl-btn1 m-press" @click="goHere">{{ t('weather.retry') }}</button>
-        <button type="button" class="wx-icon-btn m-press" @click="mode = 'search'">{{ t('weather.mode.search') }}</button></div>
+        <RouterLink to="/meteo/posto" class="wx-icon-btn m-press">{{ t('weather.mode.search') }}</RouterLink></div>
     </section>
 
     <section v-else-if="!store.data && state === 'offline'" class="wx-block wx-state" role="status">
@@ -32,7 +32,7 @@
     <section v-else-if="!store.data && !store.place && state === 'idle'" class="wx-block wx-state">
       <MapPin :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.noPlace.title') }}</h2><p>{{ t('weather.noPlace.text') }}</p>
       <div class="wx-actions"><button type="button" class="fl-btn1 m-press" @click="goHere">{{ t('weather.mode.here') }}</button>
-        <button type="button" class="wx-icon-btn m-press" @click="mode = 'search'">{{ t('weather.mode.search') }}</button></div>
+        <RouterLink to="/meteo/posto" class="wx-icon-btn m-press">{{ t('weather.mode.search') }}</RouterLink></div>
     </section>
 
     <!-- Dati -->
@@ -48,7 +48,7 @@
       <section class="wp-sum" :aria-label="t('weather.now.title')">
         <span class="wp-ic"><WeatherIcon :code="rowWmo(cur)" :is-day="cur.isDay !== false" :size="56" /></span>
         <div class="wp-tt">
-          <p class="wp-temp"><span class="wx-num">{{ fmt(cur.temp) }}</span>°</p>
+          <p class="wp-temp">{{ fmt(cur.temp) }}°</p>
           <p class="wp-cond">{{ t('weather.summaryFeels', { cond: capital(rowLabel(cur, cur.description) || ''), n: fmt(cur.feelsLike) }) }}</p>
         </div>
       </section>
@@ -69,7 +69,7 @@
           <li v-for="(h, i) in nextHours" :key="h.key" class="wp-hr" :class="{ now: i === 0 }">
             <span class="wp-ht">{{ i === 0 ? t('weather.hourNow') : h.hour }}</span>
             <WeatherIcon :code="h.wmo" :is-day="h.isDay" :size="26" /><span class="wx-sr">{{ wmoLabel(h.wmo) }}</span>
-            <span class="wp-hd wx-num">{{ fmt(h.temp) }}°</span>
+            <span class="wp-hd">{{ fmt(h.temp) }}°</span>
             <span class="wp-hw">{{ wmoShort(h.wmo) }}</span>
           </li>
         </ul>
@@ -92,7 +92,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { MapPin, MapPinOff, WifiOff, CloudOff, Waves, Wind, Droplet, Gauge, Clock, CalendarDays, ChevronRight } from 'lucide-vue-next'
 import WeatherIcon from '../components/WeatherIcon.vue'
 import FishActivityCard from '../components/fishing/FishActivityCard.vue'
@@ -102,25 +102,19 @@ import { waveHeightToSeaState, windState, waveDistance } from '../utils/sea.js'
 import StayBanner from '../components/weather/StayBanner.vue'
 import PageHeader from '../components/PageHeader.vue'
 import FavoriteStar from '../components/favorites/FavoriteStar.vue'
-import StaggerList from '../components/motion/StaggerList.vue'
 import WeatherPlaceBar from '../components/weather/WeatherPlaceBar.vue'
 import WeatherSkeleton from '../components/weather/WeatherSkeleton.vue'
-import WeatherNow from '../components/weather/WeatherNow.vue'
-import WeatherSea from '../components/weather/WeatherSea.vue'
-import WeatherGlance from '../components/weather/WeatherGlance.vue'
-import WeatherPressure from '../components/weather/WeatherPressure.vue'
-import WeatherHourly from '../components/weather/WeatherHourly.vue'
-import WeatherDaily from '../components/weather/WeatherDaily.vue'
-import CompareForecast from '../components/weather/CompareForecast.vue'
 import LocationHelp from '../components/weather/LocationHelp.vue'
 import { useWeatherStore } from '../stores/weather.js'
 import { isPartial, usesIcon2i, fmt, rowWmo, rowLabel, homeHours, windInfo, pressureState } from '../utils/weather.js'
+import { factorDetail } from '../utils/fishActivity.js'
 import { reverseLabel } from '../utils/places.js'
 import '../assets/weather.css'
 
 const { t } = useI18n()
 const store = useWeatherStore()
 const route = useRoute()
+const router = useRouter()
 // ?modo=cerca (dalla Home: «Scegli un luogo a mano») apre subito la ricerca, senza chiedere la posizione.
 const mode = ref(route.query.modo === 'cerca' || store.place?.mode === 'search' ? 'search' : 'here')
 const helpOpen = ref(false)
@@ -154,7 +148,7 @@ const rows = computed(() => {
   const pword = pk.key ? t(`weather.pressure.${pk.key}${pk.strong ? 'Strong' : ''}`).toLowerCase() : ''
   return {
     sea: sea
-      ? { h: t('weather.rows.sea', { sea: t(`sea.state.${sea}`).toLowerCase() }), s: t('sea.wavesDist', { wave: waveDistance(d.marine.waveHeight) }) }
+      ? { h: t('weather.rows.sea', { sea: t(`sea.state.${sea}`).toLowerCase() }), s: [t('sea.wavesDist', { wave: waveDistance(d.marine.waveHeight) }), tideWord(d)].filter(Boolean).join(', ') }
       : { h: miss('noSea'), s: miss('noSeaSub') },
     wind: ws
       ? { h: t(`sea.wind.${ws}`), s: [wi.calm ? '' : capital(wi.wind || wi.name || wi.abbr || ''), t('weather.rows.windSub', { n: fmt(c.windSpeed) }), c.windGust != null ? t('weather.rows.windGust', { n: fmt(c.windGust) }) : ''].filter(Boolean).join(', ') }
@@ -163,6 +157,7 @@ const rows = computed(() => {
     press: pword ? { h: t('weather.rows.pressure', { word: pword }), s: t('weather.rows.pressureSub') } : { h: miss('pressureNone'), s: t('weather.rows.pressureSub') },
   }
 })
+const tideWord = d => { const x = factorDetail('tide', d); return x ? t(`weather.sx.tideWord.${x.id.split('.')[1]}`) : '' }
 const today = computed(() => store.data?.daily?.[0]?.date || '')
 const nowIso = computed(() => { const h = store.data?.hourly?.[0]?.time; return h ? String(h).slice(0, 16) : null })
 
@@ -181,6 +176,7 @@ async function onPick(p) {
 async function refresh(force = true) { store.clearFlags(); await store.load({ force }) }
 
 onMounted(async () => {
+  if (route.query.modo === 'cerca') { router.replace('/meteo/posto'); return } // «Scegli un luogo a mano» ora è la pagina «Quale posto?»
   if (store.place) { await store.load(); nameIt() } // dato recente → nessuna chiamata
   else if (mode.value === 'here') await goHere()
 })
@@ -204,8 +200,8 @@ watch(mode, m => { if (m === 'search' && store.status === 'denied') store.status
 .wp-rt span { color: rgb(var(--color-muted)); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .wp-h { font-size: 1.5rem; margin: 8px 0 10px; }
 .wp-all { margin-top: 20px; }
-.wp-hours { list-style: none; margin: 0; padding: 10px 6px; display: flex; gap: 2px; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); overflow-x: auto; }
-.wp-hr { flex: 1 0 4.2rem; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 18px; text-align: center; }
+.wp-hours { list-style: none; margin: 0; padding: 10px 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(4rem, 100%), 1fr)); gap: 2px; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); }
+.wp-hr { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 18px; text-align: center; }
 .wp-hr.now { background: var(--hi); }
 .wp-ht { font-weight: 800; }
 .wp-hd { font-weight: 900; font-size: 1.15rem; }

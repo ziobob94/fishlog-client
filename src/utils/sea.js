@@ -71,3 +71,13 @@ export function fishyStay(vals) {
   if (s.reasons.includes('wind')) return { key: 'wind', wind: s.wind }
   return { key: 'gust' }
 }
+
+// Onda in poche lettere per le liste: «30 cm», «1,2 m».
+export function waveShort(m) {
+  if (m == null || m === '' || Number.isNaN(Number(m))) return ''
+  const v = Number(m)
+  if (v < 0.995) return `${Math.round(v * 100)} cm`
+  return `${String(Math.round(v * 10) / 10).replace('.', ',')} m`
+}
+// Per confrontare gli stati del mare: piatto < poco mosso < mosso < molto mosso < agitato.
+export const SEA_ORDER = ['piatto', 'poco_mosso', 'mosso', 'molto_mosso', 'agitato']

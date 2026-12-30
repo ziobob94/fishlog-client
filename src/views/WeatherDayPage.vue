@@ -1,6 +1,6 @@
 <template>
   <div class="wx-page">
-    <PageHeader :title="title" back="/meteo/giorni" />
+    <PageHeader :title="title" :subtitle="subtitle" back="/meteo/giorni" />
 
     <!-- Stati senza dettaglio -->
     <section v-if="state === 'loading'" aria-live="polite"><WeatherSkeleton /></section>
@@ -26,15 +26,66 @@
     </section>
 
     <template v-else-if="day">
-      <div class="wx-day-nav">
-        <div class="wx-day-place"><p class="wx-upd" style="margin:0">{{ place }}<template v-if="updated"> · {{ t('weather.updatedAt') }} <span class="wx-num">{{ updated }}</span></template></p></div>
-        <DayNav :prev="prev" :next="next" />
+      <!-- Giorno prima / dopo: una volta sola, con il nome del giorno -->
+      <div class="dy-nav">
+        <RouterLink v-if="prev" :to="{ name: 'weather-day', params: { date: prev } }" replace class="sx-btn m-press"><ChevronLeft :size="22" aria-hidden="true" /> {{ nameOf(index - 1) }}</RouterLink><span v-else></span>
+        <RouterLink v-if="next" :to="{ name: 'weather-day', params: { date: next } }" replace class="sx-btn m-press">{{ nameOf(index + 1) }} <ChevronRight :size="22" aria-hidden="true" /></RouterLink>
       </div>
       <div v-if="offline" class="wx-banner" role="status"><WifiOff :size="18" aria-hidden="true" style="flex:none;margin-top:2px" />
         <span><b>{{ t('weather.day.offlineBanner') }}</b> {{ t('weather.day.savedAt', { time: updated }) }}</span></div>
 
       <StayBanner :values="{ windSpeed: day.windSpeed, windGust: day.windGust, waveHeight: day.waveHeightMax }" />
 
+      <div class="sx">
+        <!-- Le quattro parti del giorno -->
+        <ul v-if="detailed" class="sx-list" :aria-label="t('weather.day.bands')">
+          <li v-for="b in bands" :key="b.key" class="sx-row">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><WeatherIcon :code="b.wmo" :is-day="!b.isNight" :size="26" /></span>
+            <span class="sx-rt"><b>{{ t(`weather.day.band.${b.key}`) }}</b><span>{{ bandLine(b) }}</span></span>
+            <span class="dy-bt">{{ fmt(b.temp) }}°</span>
+          </li>
+        </ul>
+        <p v-else class="sx-note">{{ t('weather.day.only7') }}</p>
+
+        <ul class="sx-kv">
+          <li><span>{{ t('weather.sx.windMax') }}</span><b>{{ windMaxLine }}</b></li>
+          <li><span>{{ t('weather.sx.gust') }}</span><b>{{ day.windGust == null ? missing : `${fmt(day.windGust)} km/h` }}</b></li>
+          <li><span>{{ t('weather.now.rain') }}</span><b>{{ rainLine }}</b></li>
+          <li><span>{{ t('weather.sx.sun') }}</span><b>{{ day.sunrise && day.sunset ? `${hmShort(day.sunrise)} – ${hmShort(day.sunset)}` : missing }}</b></li>
+          <li v-if="tideTimes.alta"><span>{{ t('weather.sx.highTide') }}</span><b>{{ tideTimes.alta }}</b></li>
+          <li v-if="tideTimes.bassa"><span>{{ t('weather.sx.lowTide') }}</span><b>{{ tideTimes.bassa }}</b></li>
+          <li v-if="detailed && view.marine.available"><span>{{ t('weather.sx.water') }}</span><b>{{ seaTemp == null ? missing : t('weather.sx.degrees', { n: fmt(seaTemp) }) }}</b></li>
+          <li v-if="detailed"><span>{{ t('weather.now.pressure') }}</span><b>{{ press ? t(`weather.sx.pressDay.${press.shape}`) : missing }}</b></li>
+        </ul>
+
+        <section v-if="detailed && rows.length > 3" class="sx-card" aria-labelledby="dy-hr">
+          <h2 id="dy-hr" class="sx-t">{{ t('weather.sx.hotRain') }}</h2>
+          <SimpleChart :values="tempValues" :ticks="dayTicks" :mark-index="tempMax" :mark-text="`${fmt(tempValues[tempMax])}°`" color="var(--sun)" :zero="false" :label="t('weather.day.tempRain')" />
+          <p v-if="rainMax" class="sx-mu">{{ t('weather.sx.rainPeak', { n: fmt(rainMax.precipProbability), h: `${rainMax.hour}:00` }) }}</p>
+        </section>
+
+        <section v-if="detailed && act" class="sx-card" aria-labelledby="dy-fi">
+          <h2 id="dy-fi" class="sx-t dy-fi">{{ t('weather.sx.fishQ') }} {{ fishWord }} <FishMeter :level="actLevel" fish /></h2>
+          <p v-if="bestText" class="sx-p">{{ bestText }}</p>
+        </section>
+
+        <template v-if="sp?.items?.length">
+          <h2 class="sx-h">{{ t('weather.day.species') }}</h2>
+          <ul class="sx-list">
+            <li v-for="s in sp.items" :key="s.name">
+              <RouterLink :to="{ name: 'species', params: { name: s.name } }" class="sx-row m-press">
+                <span class="sx-o sx-o-sea" aria-hidden="true"><Fish :size="24" /></span>
+                <span class="sx-rt"><b>{{ s.name }}</b><span>{{ [sp.basis === 'stagione' ? '' : s.label, s.reason, s.userCatches ? t('weather.day.yourCatches', { n: s.userCatches }) : ''].filter(Boolean).join(' ') }}</span></span>
+                <ChevronRight :size="22" aria-hidden="true" class="sx-chev" />
+              </RouterLink>
+            </li>
+          </ul>
+        </template>
+        <p v-else-if="detailed && !fish.loading" class="sx-note">{{ fish.failed ? t('weather.day.fishUnavailable') : t('weather.day.fishNoData') }}</p>
+        <p class="sx-note">{{ t('weather.sx.trust', { word: t(`weather.sx.trustWord.${rel}`) }) }}</p>
+      </div>
+
+      <AllNumbers>
       <StaggerList class="wx-page">
         <!-- Riepilogo -->
         <section :style="{ '--i': 0 }" class="wx-block" aria-labelledby="dy-sum">
@@ -181,7 +232,7 @@
 
         <!-- Seconda fonte: versione compatta -->
       </StaggerList>
-      <DayNav :prev="prev" :next="next" bottom />
+      </AllNumbers>
       <p class="wx-note">{{ t('weather.disclaimer') }}</p>
       <p v-if="usesIcon2i(view)" class="wx-note">{{ t('weather.attribution.icon2i') }} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
     </template>
@@ -191,11 +242,14 @@
 <script setup>
 // Dettaglio di un giorno: usa il pannello già scaricato (e salvato per l'offline) e chiede al server solo attività dei pesci e specie.
 // Oltre 7 giorni non ci sono ore, pressione, mare e attività: i blocchi lo dicono con un messaggio chiaro.
-import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { WifiOff, CloudOff, MapPin, CalendarX, Info, Waves, Fish, ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import StayBanner from '../components/weather/StayBanner.vue'
+import AllNumbers from '../components/weather/simple/AllNumbers.vue'
+import SimpleChart from '../components/weather/simple/SimpleChart.vue'
+import FishMeter from '../components/fishing/FishMeter.vue'
 import PageHeader from '../components/PageHeader.vue'
 import StaggerList from '../components/motion/StaggerList.vue'
 import WeatherIcon from '../components/WeatherIcon.vue'
@@ -209,9 +263,12 @@ import DayTempRainChart from '../components/weather/day/DayTempRainChart.vue'
 import DayPressureChart from '../components/weather/day/DayPressureChart.vue'
 import DayActivityChart from '../components/weather/day/DayActivityChart.vue'
 import { useWeatherStore } from '../stores/weather.js'
-import { fmt, hhmm, daylight, compass, moonOn, moonLabel, percent, longDate, rowWmo, reliability, hoursOfDay, wavesOfDay, tidesOfDay, dayBands, pressureDay, hasHourlyDetail, usesIcon2i } from '../utils/weather.js'
+import { fmt, hmShort, mmText, hhmm, daylight, compass, moonOn, moonLabel, percent, longDate, rowWmo, reliability, hoursOfDay, wavesOfDay, tidesOfDay, dayBands, pressureDay, hasHourlyDetail, usesIcon2i } from '../utils/weather.js'
 import '../assets/weather.css'
 import '../assets/weather-day.css'
+import '../assets/weather-simple.css'
+import { windState, waveShort } from '../utils/sea.js'
+import { levelKey } from '../utils/fishActivity.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -225,7 +282,20 @@ const index = computed(() => view.value?.daily.findIndex(d => d.date === date.va
 const day = computed(() => (index.value >= 0 ? view.value.daily[index.value] : null))
 const prev = computed(() => (index.value > 0 ? view.value.daily[index.value - 1].date : null))
 const next = computed(() => (index.value >= 0 && index.value < view.value.daily.length - 1 ? view.value.daily[index.value + 1].date : null))
-const title = computed(() => longDate(date.value))
+const missing = t('sea.missing')
+const dayName = (i, d) => {
+  if (i === 0) return t('weather.sx.today')
+  if (i === 1) return t('weather.sx.tomorrowCap')
+  const s = new Date(`${d}T12:00:00Z`).toLocaleDateString('it-IT', { weekday: 'long', timeZone: 'UTC' })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+const nameOf = i => { const d = view.value?.daily[i]; return d ? dayName(i, d.date) : '' }
+const title = computed(() => (index.value >= 0 ? dayName(index.value, date.value) : longDate(date.value)))
+const subtitle = computed(() => {
+  if (!date.value) return ''
+  const s = new Date(`${date.value}T12:00:00Z`).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+  return `${s.charAt(0).toUpperCase()}${s.slice(1)}, ${place.value}`
+})
 const detailed = computed(() => !!view.value && hasHourlyDetail(view.value, date.value))
 const rel = computed(() => reliability(index.value))
 const offline = computed(() => !online.value || store.offlineNow || store.fromCache)
@@ -263,12 +333,45 @@ async function reload() { await store.load({ force: true }); loadFish() }
 onMounted(async () => { await store.load(); loadFish() })
 watch(date, () => { fish.value = { loading: false, data: null, failed: false }; loadFish() })
 
-// Giorno prima / dopo (in alto e in basso)
-const DayNav = defineComponent({
-  props: { prev: String, next: String, bottom: Boolean },
-  setup: p => () => h('div', { class: p.bottom ? 'wx-dnav wx-dnav-b' : 'wx-dnav' }, [
-    p.prev ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.prev } }, class: p.bottom ? 'wx-icon-btn has-word m-press' : 'wx-icon-btn m-press', 'aria-label': t('weather.day.prev'), replace: true }, () => [h(ChevronLeft, { size: 18 }), p.bottom ? ` ${t('weather.day.prev')}` : null]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronLeft, { size: 18 })]),
-    p.next ? h(RouterLink, { to: { name: 'weather-day', params: { date: p.next } }, class: p.bottom ? 'wx-icon-btn has-word m-press' : 'wx-icon-btn m-press', 'aria-label': t('weather.day.next'), replace: true }, () => [p.bottom ? `${t('weather.day.next')} ` : null, h(ChevronRight, { size: 18 })]) : h('span', { class: 'wx-icon-btn', 'aria-disabled': 'true' }, [h(ChevronRight, { size: 18 })]),
-  ]),
+// Parole del giorno (A4)
+const bandLine = b => {
+  const w = windState(b.wind)
+  return [w ? t(`sea.wind.${w}`) : t('sea.missing'), view.value.marine.available && b.wave != null ? t('weather.sx.waves3', { w: waveShort(b.wave) }) : ''].filter(Boolean).join(', ')
+}
+const topRow = computed(() => rows.value.reduce((m, r) => (r.windSpeed != null && (!m || r.windSpeed > m.windSpeed) ? r : m), null))
+const windMaxLine = computed(() => {
+  const v = topRow.value?.windSpeed ?? day.value.windSpeed
+  if (v == null) return missing
+  const n = compass(topRow.value?.windDeg)?.wind
+  return `${fmt(v)} km/h${n ? `, ${n}` : ''}`
+})
+const rainLine = computed(() => {
+  const d = day.value
+  if (d.precipProbability == null && d.precipSum == null) return missing
+  return [d.precipProbability != null ? t('weather.sx.rainProb', { n: fmt(d.precipProbability) }) : '', d.precipSum != null ? `${mmText(d.precipSum)} mm` : ''].filter(Boolean).join(', ')
+})
+const tideTimes = computed(() => {
+  const ex = tides.value?.extremes || []
+  const of = ty => ex.filter(e => e.type === ty).map(e => hhmm(e.time)).join(' e ')
+  return { alta: of('alta'), bassa: of('bassa') }
+})
+const tempValues = computed(() => rows.value.map(r => r.temp))
+const tempMax = computed(() => { let k = 0; tempValues.value.forEach((v, i) => { if (v > tempValues.value[k]) k = i }); return k })
+const dayTicks = computed(() => rows.value.map((r, i) => ({ i, h: r.hour })).filter(x => x.h % 6 === 0).map(x => ({ i: x.i, text: String(x.h === 0 && x.i > 0 ? 24 : x.h) })))
+const rainMax = computed(() => rows.value.reduce((m, r) => (r.precipProbability > (m?.precipProbability ?? 0) ? r : m), null))
+const actLevel = computed(() => act.value?.level ?? null)
+const fishWord = computed(() => { const k = levelKey(actLevel.value); return k ? t(`fishAct.simple.${k}`) : (act.value?.label || '') })
+const hh = s => String(s).replace(/:00$/, '').replace(/^0/, '')
+const bestText = computed(() => {
+  const w = act.value?.windows?.[0]
+  if (!w) return t('fishAct.windowNone')
+  return t((actLevel.value ?? 3) <= 2 ? 'weather.sx.bestLow' : 'fishAct.bestWindow', { from: hh(w.from), to: hh(w.to) })
 })
 </script>
+
+<style scoped>
+.dy-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dy-nav .sx-btn { min-height: 56px; }
+.dy-bt { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; flex: none; }
+.dy-fi { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+</style>

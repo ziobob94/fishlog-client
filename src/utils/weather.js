@@ -414,3 +414,7 @@ export function metricRows(metric, view, n = DETAIL_HOURS) {
       }))
   return rows.filter(r => isNum(r.value)).slice(0, n)
 }
+
+// «07:40» → «7:40»; mm senza decimali inutili («0 mm», «1,5 mm»)
+export const hmShort = iso => hhmm(iso).replace(/^0/, '')
+export const mmText = v => (isNum(Number(v)) ? String(Math.round(Number(v) * 10) / 10).replace('.', ',') : MISSING)

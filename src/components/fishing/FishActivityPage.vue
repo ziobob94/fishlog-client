@@ -13,14 +13,14 @@
     <p>{{ offlineNow ? t('fishAct.offlineMissing') : t('fishAct.missingText') }}</p>
     <button type="button" class="fl-btn1 m-press" :disabled="offlineNow || busy" @click="retry"><RefreshCw :size="18" aria-hidden="true" /> {{ t('fishAct.retry') }}</button>
   </section>
-  <FishActivitySheet v-else page :rec="rec" :stale-time="state === 'offline' ? clock(rec.savedAt) : ''" />
+  <FishPageSimple v-else :rec="rec" :stale-time="state === 'offline' ? clock(rec.savedAt) : ''" />
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RefreshCw } from 'lucide-vue-next'
-import FishActivitySheet from './FishActivitySheet.vue'
+import FishPageSimple from './FishPageSimple.vue'
 import { useFishActivityStore } from '../../stores/fishActivity.js'
 import { useWeatherStore } from '../../stores/weather.js'
 import { useOnline } from '../../composables/useOnline.js'

@@ -68,7 +68,7 @@
 			"community": "Social",
 			"account": "Account"
 		},
-		"weather": "Meteo e mare"
+		"weather": "Che tempo fa"
 	},
 	"createMenu": {
 		"title": "Crea nuovo",
@@ -2032,7 +2032,7 @@
 			"search": "Cerca un luogo"
 		},
 		"search": {
-			"placeholder": "Cerca un luogo, un porto, una spiaggia…",
+			"placeholder": "Cerca un luogo",
 			"zones": "Zone di mare"
 		},
 		"now": {
@@ -2352,7 +2352,8 @@
 			"hours": "Ora per ora",
 			"days": "Prossimi giorni",
 			"fish": "I pesci oggi",
-			"back": "Torna a «Che tempo fa»"
+			"back": "Torna a «Che tempo fa»",
+			"history": "La storia dei venti"
 		},
 		"partsSub": {
 			"sea": "{place}, oggi",
@@ -2360,8 +2361,120 @@
 			"numbers": "{place}, adesso",
 			"hours": "{place}",
 			"days": "{place}",
-			"fish": "Una stima, non una promessa"
-		}
+			"fish": "Una stima, non una promessa",
+			"history": "Perché si chiamano così"
+		},
+		"sx": {
+			"showAll": "Tutti i numeri",
+			"hideAll": "Nascondi i numeri",
+			"waves": "Onde nelle prossime ore",
+			"tide": "Marea, fino a domani",
+			"wave": "Onda",
+			"water": "Acqua",
+			"degrees": "{n} gradi",
+			"seaNote": "La marea è una stima, non una tabella ufficiale: nel Mediterraneo cambia di poco. Nei laghi e nei fiumi questi dati non ci sono.",
+			"seaRise": "{sea} adesso, poi si alza.",
+			"seaFall": "{sea} adesso, poi si calma.",
+			"seaSame": "{sea} per tutto il giorno.",
+			"tideUp": "Adesso sale.",
+			"tideDown": "Adesso scende.",
+			"tideFlat": "Adesso è ferma.",
+			"tideHighAt": "Alta alle {time}.",
+			"tideLowAt": "Bassa alle {time}.",
+			"everySec": "ogni {n} secondi,",
+			"from": "da",
+			"now": "Ora",
+			"tomorrow": "domani",
+			"sixAgo": "−6 ore",
+			"roseLabel": "Rosa dei venti",
+			"midWinds": "Venti di mezzo",
+			"tapLetter": "Tocca una lettera per conoscere quel vento",
+			"windFrom": "Da dove viene",
+			"windSpeed": "Quanto soffia",
+			"forFishing": "Per la pesca.",
+			"showMid": "Mostra anche i venti di mezzo",
+			"hideMid": "Nascondi i venti di mezzo",
+			"history": "La storia dei venti",
+			"windSub": "Oggi {name}, {word}",
+			"ourWinds": "I venti di casa nostra",
+			"pressTitle": {
+				"steady": "Pressione stabile",
+				"falling": "Pressione in calo",
+				"rising": "Pressione in aumento"
+			},
+			"pressTell": {
+				"steady": "Il tempo tende a restare com'è.",
+				"falling": "Il tempo tende a peggiorare.",
+				"rising": "Il tempo tende a migliorare."
+			},
+			"pressMissing": "Pressione: dato mancante",
+			"moonLit": "Illuminata per {n} parti su 100",
+			"daylight": "Ore di luce",
+			"hoursMin": "{h} ore e {m}",
+			"rainExpected": "Pioggia attesa",
+			"rainProb": "{n} su 100",
+			"compareTitle": "Confronta con 3bmeteo",
+			"compareSub": "Utile se esci in barca o dagli scogli. Si apre un altro sito.",
+			"today": "Oggi",
+			"tomorrowCap": "Domani",
+			"next24": "Prossime 24 ore",
+			"hours": "{n} ore",
+			"fromShort": "da",
+			"moreHours": "Mostra le altre ore",
+			"fewerHours": "Mostra meno ore",
+			"sunsetAt": "Tramonto alle {time}",
+			"sunriseTomorrow": "Alba domani alle {time}",
+			"sunriseTomorrowAt": "Alba domani alle {time}",
+			"sunsetTomorrow": "Tramonto domani alle {time}",
+			"hoursLegend": "Vento in km/h. Pioggia: quanto è probabile.",
+			"howManyDays": "Quanti giorni?",
+			"inShort": "In poche parole",
+			"hotCold": "Caldo e freddo",
+			"fromTo": "da {a}° a {b}°",
+			"rainDays": "Giorni di pioggia",
+			"windMax": "Vento più forte",
+			"waveMax": "Onda più alta",
+			"daysNote": "Dall'ottavo giorno la previsione è meno sicura, e mancano onde e pesci.",
+			"waves3": "onde {w}",
+			"wind3": "vento {n}",
+			"rain3": "pioggia {n}%",
+			"fishWord": "pesci: {word}",
+			"clear": "Cancella",
+			"lookSea": "Guarda il mare",
+			"pickMap": "Scegli sulla mappa",
+			"save": "Salva",
+			"saved": "Salvato",
+			"and": "e",
+			"sun": "Sole",
+			"highTide": "Alta marea",
+			"lowTide": "Bassa marea",
+			"pressDay": {
+				"fallRise": "In calo, poi in aumento",
+				"falling": "In calo",
+				"rising": "In aumento",
+				"steady": "Stabile"
+			},
+			"hotRain": "Caldo e pioggia, ora per ora",
+			"rainPeak": "Pioggia più probabile alle {h}: {n} su 100.",
+			"fishQ": "I pesci?",
+			"bestLow": "Il momento meno brutto è dalle {from} alle {to}.",
+			"trust": "Quanto fidarsi: {word}.",
+			"gust": "Raffiche",
+			"uv": "Raggi UV",
+			"rainTotal": "Pioggia in tutto",
+			"in6": "tra 6 ore",
+			"trustWord": {
+				"high": "molto",
+				"medium": "abbastanza",
+				"low": "poco"
+			},
+			"tideWord": {
+				"rising": "marea che sale",
+				"falling": "marea che scende",
+				"slack": "marea ferma"
+			}
+		},
+		"which": "Quale posto?"
 	},
 	"unsaved": {
 		"title": "Uscire senza salvare?",
@@ -2960,7 +3073,28 @@
 		"summaryMissing": "Dato mancante: non so dire come vanno i pesci.",
 		"pageHours": "Quando sono più attivi",
 		"pageFactors": "Cosa conta oggi",
-		"pageNote": "Mettiamo insieme queste cinque cose con regole semplici. Non le abbiamo ancora provate con pescate vere."
+		"pageNote": "Mettiamo insieme queste cinque cose con regole semplici. Non le abbiamo ancora provate con pescate vere.",
+		"fromTo": "dalle {from} alle {to}",
+		"sunLine": "Alba alle {a}, tramonto alle {b}.",
+		"factorShort": {
+			"pressure": {
+				"falling": "In calo",
+				"steady": "Stabile",
+				"rising": "In aumento"
+			},
+			"tide": {
+				"rising": "Sta salendo",
+				"falling": "Sta scendendo",
+				"slack": "Ferma"
+			},
+			"wind": "{n} km/h",
+			"waterTemp": "{n} gradi",
+			"light": {
+				"sunrise": "Alba alle {time}",
+				"sunset": "Tramonto alle {time}",
+				"night": "Notte"
+			}
+		}
 	},
 	"favorites": {
 		"title": "Le mie località",
@@ -3014,11 +3148,23 @@
 		"result": "Risultato",
 		"watch": "Guarda il meteo di {name}",
 		"count": "{n} di {max} salvate",
-		"close": "Chiudi"
+		"close": "Chiudi",
+		"addPlace": "Aggiungi un posto",
+		"reorder": "Cambia ordine o togli",
+		"orderTitle": "Metti in ordine",
+		"up": "Su",
+		"down": "Giù",
+		"takeOff": "Togli",
+		"undoNote": "Se togli un posto per sbaglio, puoi rimetterlo subito.",
+		"done": "Fatto"
 	},
 	"places": {
 		"title": "I miei posti",
-		"subtitle": "Tocca un posto per vedere il meteo"
+		"subtitle": "Tocca un posto per vedere il meteo",
+		"orderSub": "I tuoi posti",
+		"count": "{n} posto, aggiornato alle {time} | {n} posti, aggiornati alle {time}",
+		"hereNow": "Dove sono ora",
+		"alwaysFirst": "Sempre il primo"
 	},
 	"whereFished": {
 		"title": "Dove ho pescato",

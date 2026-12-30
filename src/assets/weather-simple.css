@@ -1,0 +1,36 @@
+/* «Che tempo fa» e le sue pagine, versione semplice: riquadri, elenchi e pulsanti condivisi (A4–A14). */
+.sx { display: grid; gap: 16px; min-width: 0; }
+.sx-card { display: grid; gap: 8px; padding: 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); min-width: 0; }
+.sx-t { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; line-height: 1.15; margin: 0; overflow-wrap: break-word; }
+.sx-h { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 1.15; margin: 8px 0 -4px; }
+.sx-p { margin: 0; line-height: 1.4; color: var(--fg); overflow-wrap: break-word; }
+.sx-p b { font-weight: 800; }
+.sx-mu { margin: 0; color: var(--fg2); line-height: 1.4; font-size: 0.95rem; overflow-wrap: break-word; }
+.sx-kv { list-style: none; margin: 0; padding: 0; border-radius: 20px; background: var(--sf); border: 2px solid var(--bd); overflow: hidden; }
+.sx-kv li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-height: 52px; padding: 12px 16px; border-top: 2px solid var(--bd); }
+.sx-kv li:first-child { border-top: 0; }
+.sx-kv li > span:first-child { color: var(--fg2); flex: none; }
+.sx-kv li > b { font-weight: 800; text-align: right; min-width: 0; overflow-wrap: break-word; }
+.sx-list { list-style: none; margin: 0; padding: 0; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); overflow: hidden; }
+.sx-list > li + li { border-top: 2px solid var(--bd); }
+.sx-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 14px; border: 0; background: none; color: var(--fg); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.sx-row:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: -3px; border-radius: 22px; }
+.sx-o { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: var(--b-gior); color: var(--ac); }
+.sx-o-sun { background: var(--sunb); color: var(--sunt); }
+.sx-o-sea { background: var(--b-casa); color: var(--ac); }
+.sx-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sx-rt > b { font-weight: 800; font-size: 1.06rem; line-height: 1.2; overflow-wrap: break-word; }
+.sx-rt > span { color: var(--fg2); line-height: 1.3; overflow-wrap: break-word; }
+.sx-side { flex: none; font-weight: 800; text-align: right; }
+.sx-chev { flex: none; color: var(--fg2); }
+.sx-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; padding: 8px 14px; border-radius: 20px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-size: 1.06rem; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.sx-btn:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.sx-btn-main { background: var(--pb); border-color: transparent; color: var(--onp); min-height: 64px; box-shadow: 0 4px 0 rgb(0 0 0 / .18); }
+.sx-note { margin: 0; color: var(--fg2); font-size: 0.95rem; line-height: 1.4; overflow-wrap: break-word; }
+.sx-tip { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 16px; border-radius: 20px; background: var(--sunb); color: var(--fg); font-weight: 700; line-height: 1.4; }
+.sx-tip svg { flex: none; margin-top: 2px; color: var(--sunt); }
+.sx-seg { display: flex; flex-wrap: wrap; gap: 10px; }
+.sx-seg button { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; }
+.sx-seg button[aria-checked='true'] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.sx-seg button:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
+.sx-up { color: var(--ok); } .sx-same { color: var(--fg); } .sx-down { color: var(--dg); }
