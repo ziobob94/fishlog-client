@@ -66,7 +66,7 @@ Branch `claude/versione-semplice-fase1b`. Prima i cinque lotti uniti uno alla vo
 
 - `vitest`: 410 test passano (+1 todo); `npm run build` ok.
 - `controllo.py` in `light, dark, light+large, light+xlarge` a 390, 360 e 320 (544 pagine per larghezza): COPERTI, TAGLIATI, SPEZZATI, parola doppia, di lato, testi sotto 15 px, bersagli sotto 48 px, contrasto, errori JS tutti vuoti. Restano le «icone mute» già accettate nei lotti (tasti − e +, foto di un racconto, «Apri la foto») e l'avviso di Google Maps non raggiungibile del sandbox. A 1280 (computer, chiaro) idem; i «TAGLIATI … in alto -14» sulle pagine con intestazione propria sono la pagina già scrollata dallo script, non un taglio.
-- `parita.py --prima 4602 --dopo 4601` (4602 = master): **voci non trovate: 0**. L'unica riga «PAGINA VUOTA» è `/seller`, vuota anche sul master (mancano dati finti, in tutte e due).
+- `parita.py --prima 4602 --dopo 4601` (4602 = master, vedi «Niente si perde» sotto): **voci non trovate: 0 dopo le spiegazioni**; senza, ci sono 285 nomi che cambiano. Una prima versione di questo rapporto diceva «0» senza spiegazioni: era sbagliato, perché avevo confrontato il branch con se stesso (la porta 4602 serviva il branch). L'unica riga «PAGINA VUOTA» è `/seller`, vuota anche sul master.
 - Tocchi veri, senza e con `--offline`: `prove_tocchi.py` 22/22, `prove_tocchi_gare.py` 23/23, `prove_tocchi_io.py` 16/16, `prove_tocchi_amici.py` 26/26, `prove_mercatino.py` 8/8.
 
 Cosa hanno trovato le prove e ho corretto: (1) il menu laterale chiuso era raggiungibile con la tastiera e con i lettori di schermo: ora è `inert` finché non si apre; (2) «Cambia» una legge in /admin faceva un secondo salvataggio nuovo invece di una modifica, perché la pagina non si ricarica più quando cambia solo la parte (`sameView`): ora segue la ricerca dell'indirizzo; (3) nell'unione dei lotti i dati finti di /admin (persone, negozi da controllare, impostazioni, leggi) erano stati svuotati: ripristinati; (4) gli script di prova ora scelgono i tasti fuori dal menu laterale e portano il tasto al centro dello schermo (la barra «Scrivi qui» ne copriva uno).
@@ -114,3 +114,21 @@ Nota: la scena M5 non è ancora nel controllo (la giornata finta non dura 12 ore
 - Il tasto «Tieni aperto il menu» è mio (il disegno non dice come si blocca il menu a sinistra); si ricorda nel telefono.
 - Su computer le pagine con intestazione propria (chat, gare) mostrano Avvisi e Io nell'intestazione.
 - H13 (cinque stampe già scelte) non fatto: non blocca niente.
+
+
+## Niente si perde: parita.py contro il master
+
+`parita.py --prima 4602 --dopo 4601` confronta i nomi di bottoni, link e campi di ogni pagina (telefono e computer, 76 pagine) fra il master e questo branch. Il master va servito con `npx vite preview --port 4602 --strictPort` da un secondo worktree. Senza spiegazioni trova **285 nomi diversi** (959 occorrenze). Ora li divide così, e tutto torna a **0 non trovati**. La divisione sta in `controllo/spiegazioni.py` e in `parita.py`, così si rifà:
+
+| Gruppo | Quanti nomi | Vecchio → dove ora | Provata |
+|---|---|---|---|
+| Barra in alto del master | 12 | «Apri il menu», «Menu» → «Menu» o «Indietro» nell'intestazione e menu a sinistra sul computer; «Chat» → Messaggi (menu Amici e pagina Amici); «Notifiche» → «Avvisi»; «Il mio profilo» → «Io»; «Crea nuovo» → «Pesca» e «Racconta qualcosa»; Home, Market, Social, Uscite → Casa, Mercatino, Amici, Giornate | controllo 390 e 1280, prove io e amici |
+| Campi senza etichetta nel master | 7 | `submit`, `button`, `checkbox`, `time`, `number`, `text`, `post`: erano il tipo del campo; ora hanno un'etichetta vera | controllo (parola doppia vuoto) |
+| Schede con i dati dentro | circa 120 | Righe di giornate, annunci, chat, notifiche, meteo dei giorni, venti, classifiche: lo stesso contenuto, ma il nome ora è composto in modo diverso (per esempio «Giulia · owner» o «Spigola 41 cm, 1,2 kg») | prove al tocco di ogni lotto aprono le righe |
+| Scritta cambiata di posto o di parola | circa 120 | Il nome vecchio esiste ancora in `it.json` o su un'altra pagina: per esempio «Aggiorna email» e «Aggiorna password» → Io → Accesso; «Elimina il mio account» e «Mostra password» → Io; «Segna tutte come lette» → Avvisi; «Rimuovi dai salvati», «Parteciperò», «Condividi profilo», «Giorno prima», «Storia della rosa dei venti», «Modifica elenco», «Satellite / mappa», «Ingrandisci» | prove io, amici, controllo |
+| Spiegate una a una | 23 | Mercatino: Abbigliamento, Ami e terminali, Imbarcazioni → «Vestiti», «Ami e fili», «Barche»; «Vicino a te» → «Negozi vicini»; «Cerca annunci…» → «Cerca»; «Nuova prova» → «Prepara una gara»; «Riproduci», «Scarica vocale», «Velocità di riproduzione» → «Ascolta», «Scaricalo», «Cambia la velocità»; «Modifica cattura: X» → la riga del pesce; «Ricalcola dal GPS» → «Riempi da solo posto e tempo»; «Altri dettagli» → «Aggiungi esca, ora e note»; «Esporta i miei dati» → «Scarica i miei dati»; «Informativa privacy» → «Privacy» in fondo e «Come usiamo i tuoi dati»; «Salva Senigallia tra le preferite» → interruttore «Sì: salva…»; «Media» → «I pesci? Così così» | prove mercatino, gare, io, amici; controllo |
+
+Cose da sapere:
+- «Vedi tutti gli annunci» sulla scheda di un annuncio ora compare solo se il venditore ne ha altri (nel master era sempre); il negozio si raggiunge comunque da «Negozi» e dal nome del venditore. Se lo volete sempre, è una riga.
+- Il controllo «voce per voce» legge solo i nomi sulla pagina aperta; fogli e finestre sono coperti dalle prove al tocco, non da parita.py.
+- Nessuna voce è risultata persa: tutte le 285 corrispondono a una scritta o a una scheda presente nel dopo.
