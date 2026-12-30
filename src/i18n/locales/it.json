@@ -473,7 +473,7 @@
 			"leaderboard": "Classifica",
 			"gare": "Gare",
 			"friends": "Amici",
-			"friendsRequests": "Amici, {n} richieste in attesa"
+			"friendsRequests": "Amici, 1 richiesta in attesa | Amici, {n} richieste in attesa"
 		},
 		"liveConditions": {
 			"title": "Oggi dove sei",
@@ -615,7 +615,7 @@
 			"morning": "Buongiorno, {name}",
 			"afternoon": "Buon pomeriggio, {name}",
 			"evening": "Buonasera, {name}",
-			"night": "Buonanotte, {name}"
+			"night": "Buonasera, {name}"
 		},
 		"start": "Inizia a pescare",
 		"resumeFish": "Torna a pescare",
@@ -632,7 +632,8 @@
 			"noSea": "Mare: dato mancante",
 			"sub": "{cond} e {wind}, {temp} gradi",
 			"subNoWind": "{cond}, vento: dato mancante, {temp} gradi",
-			"open": "Apri il meteo di {place}"
+			"open": "Apri il meteo di {place}",
+			"subStay": "Onde di {wave}, {wind} a {n} km/h"
 		},
 		"tiles": {
 			"fish": "I miei pesci",
@@ -646,6 +647,11 @@
 		"offline": {
 			"title": "Non c'è internet.",
 			"queue": "Scrivi pure: partono appena torna. | Scrivi pure: 1 cosa parte appena torna. | Scrivi pure: {n} cose partono appena torna."
+		},
+		"fishyStay": {
+			"sea": "{name}, oggi il mare è {sea}. Meglio restare a terra.",
+			"wind": "{name}, oggi c'è {wind}. Meglio restare a terra.",
+			"gust": "{name}, oggi ci sono raffiche forti. Meglio restare a terra."
 		}
 	},
 	"session": {
@@ -3042,13 +3048,14 @@
 		"stayText": "{why}: meglio restare a terra o scegliere un posto riparato.",
 		"why": {
 			"wind": "{word} a {n} km/h",
-			"gust": "Raffiche a {n} km/h",
-			"sea": "Mare {sea}"
+			"gust": "raffiche a {n} km/h",
+			"sea": "mare {sea}"
 		},
 		"missing": "dato mancante",
 		"seaMissing": "Mare: dato mancante",
 		"windMissing": "Vento: dato mancante",
 		"gustMissing": "raffiche: dato mancante",
-		"waves": "Onde di {cm} cm"
+		"waves": "Onde di {cm} cm",
+		"wavesDist": "Onde di {wave}"
 	}
 }

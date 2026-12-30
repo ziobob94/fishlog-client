@@ -33,9 +33,9 @@
     <template v-else>
       <p v-if="offline" class="hw-banner" role="status"><WifiOff :size="16" aria-hidden="true" /> {{ t('home.weather.offlineBanner') }}</p>
       <p v-if="refreshFailed && !offline" class="hw-banner hw-banner-err" role="alert"><TriangleAlert :size="16" aria-hidden="true" /> {{ t('home.weather.refreshFailed') }}</p>
-      <p v-if="stay" class="hw-stay" role="status"><TriangleAlert :size="22" aria-hidden="true" /> {{ stay }}</p>
+      <p v-if="stay && !quietStay" class="hw-stay" role="status"><TriangleAlert :size="22" aria-hidden="true" /> {{ stay }}</p>
       <RouterLink to="/meteo" class="hw-row m-press" :aria-label="t('home.card.open', { place })">
-        <span class="hw-o"><WeatherIcon :code="s.wmo" :is-day="s.isDay" :size="30" /></span>
+        <span class="hw-o" :class="{ 'hw-o-stay': stay }"><Wind v-if="stay" :size="30" aria-hidden="true" /><WeatherIcon v-else :code="s.wmo" :is-day="s.isDay" :size="30" /></span>
         <span class="hw-txt">
           <span class="hw-h">{{ headline }}</span>
           <span class="hw-s">
@@ -51,15 +51,15 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronRight } from 'lucide-vue-next'
+import { MapPin, WifiOff, Search, RefreshCw, TriangleAlert, ChevronRight, Wind } from 'lucide-vue-next'
 import WeatherIcon from '../WeatherIcon.vue'
 import { fmt } from '../../utils/weather.js'
 import { capital } from '../../utils/home.js'
-import { waveHeightToSeaState, windState, stayText } from '../../utils/sea.js'
+import { waveHeightToSeaState, windState, stayText, waveDistance } from '../../utils/sea.js'
 import { useHomeWeather } from '../../composables/useHomeWeather.js'
 import '../../assets/weather.css'
 
-defineProps({ embedded: { type: Boolean, default: false } }) // dentro HomeNowCard: niente riquadro proprio
+defineProps({ embedded: { type: Boolean, default: false }, quietStay: { type: Boolean, default: false } }) // quietStay: l'avviso lo dice già Fishy // dentro HomeNowCard: niente riquadro proprio
 const { t } = useI18n()
 const { activate, activating, denied, state, offline, summary, placeName, savedLabel, retry, refreshFailed } = useHomeWeather()
 const s = computed(() => summary.value)
@@ -68,7 +68,9 @@ const sea = computed(() => waveHeightToSeaState(s.value?.wave?.height))
 const cond = computed(() => String(s.value?.condition || '').toLowerCase())
 const headline = computed(() => sea.value ? t('home.card.seaToday', { sea: t(`sea.state.${sea.value}`).toLowerCase() }) : t('home.card.noSea'))
 const wind = computed(() => windState(s.value?.wind?.speed))
-const sub = computed(() => wind.value
+const sub = computed(() => stay.value && wind.value
+  ? t('home.card.subStay', { wave: waveDistance(s.value?.wave?.height), wind: t(`sea.windShort.${wind.value}`), n: Math.round(s.value?.wind?.speed) })
+  : wind.value
   ? t('home.card.sub', { cond: capital(cond.value), wind: t(`sea.windShort.${wind.value}`), temp: fmt(s.value?.temp) })
   : t('home.card.subNoWind', { cond: capital(cond.value), temp: fmt(s.value?.temp) }))
 // «Meglio restare a terra»: vento da 29 km/h, raffiche da 50, mare molto mosso o agitato
@@ -84,6 +86,7 @@ const stay = computed(() => stayText(t, { windSpeed: s.value?.wind?.speed, windG
 .hw-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .hw-h { font-weight: 800; font-size: 1.12rem; line-height: 1.2; overflow-wrap: break-word; }
 .hw-s { color: rgb(var(--color-muted)); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+.hw-o-stay { background: var(--dgb); color: var(--dg); }
 .hw-chev { flex: none; color: rgb(var(--color-foam)); }
 .hw-empty, .hw-error, .hw-sk { display: grid; gap: 10px; justify-items: start; padding: 14px; }
 .hw-sk { justify-items: stretch; }

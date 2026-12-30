@@ -58,10 +58,56 @@ describe('«Meglio restare a terra»', () => {
   it('più motivi insieme, nella frase', () => {
     const t = (k, v) => (v ? `${k}:${JSON.stringify(v)}` : k)
     const txt = stayText(t, { windSpeed: 40, windGust: 60, waveHeight: 2 })
-    expect(txt).toContain('sea.stayText')
+    expect(txt).toContain('ea.stayText')
     expect(txt).toContain('sea.why.wind')
     expect(txt).toContain('sea.why.gust')
     expect(txt).toContain('sea.why.sea')
     expect(stayText(t, calm)).toBe('')
+  })
+})
+
+import { fishyStay, waveDistance, stayText } from '../src/utils/sea.js'
+import { visibleFactors, FACTOR_KEYS } from '../src/utils/fishActivity.js'
+
+describe('Fishy in Casa con mare grosso o vento forte', () => {
+  it('con mare agitato non invita a pescare: dice del mare', () => {
+    expect(fishyStay({ windSpeed: 55, windGust: 75, waveHeight: 3 })).toEqual({ key: 'sea', sea: 'agitato' })
+  })
+  it('con solo vento dice del vento, con sole raffiche dice delle raffiche', () => {
+    expect(fishyStay({ windSpeed: 32, windGust: 40, waveHeight: 0.4 })).toEqual({ key: 'wind', wind: 'molto' })
+    expect(fishyStay({ windSpeed: 20, windGust: 55, waveHeight: 0.4 })).toEqual({ key: 'gust' })
+  })
+  it('con mare e vento tranquilli Fishy invita a pescare (nessun avviso)', () => {
+    expect(fishyStay({ windSpeed: 8, windGust: 14, waveHeight: 0.3 })).toBeNull()
+  })
+})
+
+describe('Pagina «I pesci oggi»', () => {
+  const five = FACTOR_KEYS.map(key => ({ key, effect: 'up' }))
+  it('mostra tutti e cinque i motivi, il foglio solo i primi tre', () => {
+    expect(visibleFactors(five, 5)).toHaveLength(5)
+    expect(visibleFactors(five)).toHaveLength(3)
+  })
+})
+
+describe('Altezza delle onde a parole', () => {
+  it('sotto il metro in centimetri', () => {
+    expect(waveDistance(0.3)).toBe('30 cm')
+    expect(waveDistance(0.05)).toBe('5 cm')
+  })
+  it('da un metro in su in metri, con la virgola', () => {
+    expect(waveDistance(1)).toBe('1 metro')
+    expect(waveDistance(1.2)).toBe('1,2 metri')
+    expect(waveDistance(3)).toBe('3 metri')
+    expect(waveDistance(null)).toBe('')
+  })
+  it('l\'avviso ha la maiuscola solo all\'inizio', () => {
+    const t = (k, p = {}) => ({
+      'sea.stayText': `${p.why}: meglio restare a terra o scegliere un posto riparato.`,
+      'sea.why.wind': `${p.word} a ${p.n} km/h`, 'sea.why.gust': `raffiche a ${p.n} km/h`, 'sea.why.sea': `mare ${p.sea}`,
+      'sea.wind.forte': 'Vento forte', 'sea.state.agitato': 'Agitato',
+    }[k] ?? k)
+    expect(stayText(t, { windSpeed: 55, windGust: 75, waveHeight: 3 }))
+      .toBe('Vento forte a 55 km/h, raffiche a 75 km/h, mare agitato: meglio restare a terra o scegliere un posto riparato.')
   })
 })

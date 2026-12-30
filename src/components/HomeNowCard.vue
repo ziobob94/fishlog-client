@@ -1,7 +1,7 @@
 <template>
   <!-- «Adesso»: com'è il mare (un tocco apre «Che tempo fa») e, sotto, «I pesci?» con il foglio dell'attività. -->
   <section class="now" :aria-label="t('home.now.label')">
-    <HomeWeatherCard embedded />
+    <HomeWeatherCard embedded :quiet-stay="quietStay" />
     <FishActivityCard compact embedded />
   </section>
 </template>
@@ -11,6 +11,7 @@ import { useI18n } from 'vue-i18n'
 import HomeWeatherCard from './weather/HomeWeatherCard.vue'
 import FishActivityCard from './fishing/FishActivityCard.vue'
 
+defineProps({ quietStay: { type: Boolean, default: false } })
 const { t } = useI18n()
 </script>
 

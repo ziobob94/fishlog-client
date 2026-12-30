@@ -10,7 +10,7 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 | `componenti/pezzi.css` | Misure di bottoni, elenchi, campi, barra in basso. |
 | `componenti/pesce-*.svg` | 8 pesci disegnati. |
 | `componenti/icone-24px.json` | Tracciati delle icone (viewBox 24, tratto 2.2). Vanno bene anche le equivalenti di lucide già in uso. |
-| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-1c.md`. |
+| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-2.md`. |
 | `sorgenti/` | HTML delle schermate: da lì si copiano valori esatti e disegni (mare e barchetta in `A1`, onda sotto l'intestazione in tutte). |
 
 ## Regole
@@ -214,7 +214,7 @@ Regola che vale più delle altre: **ogni funzione di oggi resta**. La tabella di
 
 | Codice | Schermata | File attuale |
 |---|---|---|
-| A1, A2 | Casa | `HomeView.vue`, `HomeNowCard.vue`, `weather/HomeWeatherCard.vue` |
+| A1, A2, A15 | Casa, anche con mare agitato | `HomeView.vue`, `HomeNowCard.vue`, `weather/HomeWeatherCard.vue` |
 | A3, A7, A8, A9 | Che tempo fa, mare, vento, altri numeri | `WeatherPage.vue`, `weather/WeatherSea.vue`, `WindRoseSheet.vue`, `WeatherPressure.vue`, `CompareForecast.vue` |
 | A4, A10, A11 | Un giorno, prossimi giorni, ora per ora | `WeatherDayPage.vue`, `weather/WeatherDaily.vue`, `WeatherHourly.vue` |
 | A6 | Quale posto? | `weather/WeatherPlaceBar.vue`, `form/PlaceInput.vue` |
@@ -316,4 +316,4 @@ Sono le soglie già usate da `waveHeightToSeaState` in `SessionForm.vue`: sposta
 | 29–49 km/h | Molto vento | 5–6 |
 | da 50 km/h | Vento forte | 7 e oltre |
 
-In Casa «poco vento» vale come «vento leggero». Fishy e l'avviso di sicurezza usano le stesse parole. L'avviso «meglio restare a terra» compare da 29 km/h di vento, da 50 km/h di raffiche, oppure con mare molto mosso o agitato. Mai «calmo» se il mare non è piatto. Se il dato manca si dice che manca, non si scrive «Piatto».
+In Casa «poco vento» vale come «vento leggero». Fishy e l'avviso di sicurezza usano le stesse parole. L'avviso «meglio restare a terra» compare da 29 km/h di vento, da 50 km/h di raffiche, oppure con mare molto mosso o agitato. Quando l'avviso vale, Fishy in Casa non invita a pescare: dice «Mauro, oggi il mare è agitato. Meglio restare a terra.» (`A15`; con il vento: «oggi c'è molto vento»). «Inizia a pescare» resta. Mai «calmo» se il mare non è piatto. Onde sotto il metro in centimetri, da un metro in su in metri. Se il dato manca si dice che manca, non si scrive «Piatto».

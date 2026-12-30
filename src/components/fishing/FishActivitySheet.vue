@@ -18,7 +18,7 @@
       <p v-else class="fs-muted">{{ t('fishAct.chartMissing') }}</p>
 
       <h3 v-if="!page" class="fs-h">{{ t('fishAct.windowsTitle') }}</h3>
-      <p class="fs-p wx-num" :class="{ 'fs-bold': page }">{{ windowsText(act?.windows || [], t('fishAct.windowNone')) }}</p>
+      <p v-if="act || !page" class="fs-p wx-num" :class="{ 'fs-bold': page }">{{ windowsText(act?.windows || [], t('fishAct.windowNone')) }}</p>
 
       <h3 class="fs-h">{{ page ? t('fishAct.pageFactors') : t('fishAct.factorsTitle') }}</h3>
       <ul class="fs-factors">
@@ -49,7 +49,7 @@
 <script setup>
 // Dettaglio dell'attività: livello, 24 barre, finestre e fattori con spiegazione (stessa fonte del dettaglio giorno del Meteo).
 // Il secondo foglio spiega il calcolo. Esc chiude il foglio in alto, il focus resta dentro (BottomSheet).
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Info } from 'lucide-vue-next'
 import BottomSheet from '../motion/BottomSheet.vue'
@@ -74,15 +74,20 @@ const sun = computed(() => ({ sunrise: weather.data?.daily?.[0]?.sunrise ?? null
 // Spiegazione per fattore: il server dà il testo prudente; l'ordine e l'effetto sono quelli dell'ora corrente.
 const factors = computed(() => {
   const text = new Map((act.value?.factors || []).map(f => [f.key, f.text]))
-  return visibleFactors(props.rec.factors).map(f => ({ ...f, text: text.get(f.key) || '' }))
+  return visibleFactors(props.rec.factors, props.page ? 5 : 3).map(f => ({ ...f, text: text.get(f.key) || '' }))
 })
 
-watch(() => props.modelValue, async open => {
-  if (!open) { howOpen.value = false; return }
+async function loadDetail() {
   detail.value = { loading: true, data: null }
   const r = await weather.loadFishing(props.rec.date)
   detail.value = { loading: false, data: r.data }
+}
+watch(() => props.modelValue, open => {
+  if (!open) { howOpen.value = false; return }
+  loadDetail()
 })
+// In pagina il foglio non si apre e non si chiude: il dettaglio si carica subito
+onMounted(() => { if (props.page) loadDetail() })
 </script>
 
 <style scoped>

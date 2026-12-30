@@ -38,14 +38,36 @@ export function stayAshore({ windSpeed, windGust, waveHeight } = {}) {
   return { stay: reasons.length > 0, reasons, missing, sea, wind: windState(w) }
 }
 
+// Altezza dell'onda a parole: sotto il metro in centimetri («30 cm»), da un metro in su in metri («1 metro», «1,2 metri», «3 metri»).
+export function waveDistance(m) {
+  if (m == null || m === '' || Number.isNaN(Number(m))) return ''
+  const v = Number(m)
+  if (v < 0.995) return `${Math.round(v * 100)} cm`
+  const r = Math.round(v * 10) / 10
+  return r === 1 ? '1 metro' : `${String(r).replace('.', ',')} metri`
+}
+
+const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
+
 // Frase dell'avviso «Meglio restare a terra» con i motivi, oppure '' se non serve. `t` è la funzione di traduzione.
+// I motivi stanno in minuscolo: la maiuscola è solo all'inizio della frase.
 export function stayText(t, vals) {
   const s = stayAshore(vals)
   if (!s.stay) return ''
   const why = s.reasons.map(r => {
-    if (r === 'wind') return t('sea.why.wind', { word: t(`sea.wind.${s.wind}`), n: Math.round(vals.windSpeed) })
+    if (r === 'wind') return t('sea.why.wind', { word: t(`sea.wind.${s.wind}`).toLowerCase(), n: Math.round(vals.windSpeed) })
     if (r === 'gust') return t('sea.why.gust', { n: Math.round(vals.windGust) })
     return t('sea.why.sea', { sea: t(`sea.state.${s.sea}`).toLowerCase() })
   })
-  return t('sea.stayText', { why: why.join(', ') })
+  return cap(t('sea.stayText', { why: why.join(', ') }))
+}
+
+// Cosa dice Fishy in Casa quando conviene restare a terra: null se non c'è motivo (allora invita a pescare).
+// Prima il mare, poi il vento medio, poi le raffiche. {key, sea|wind} → frase in `home.fishyStay.<key>`.
+export function fishyStay(vals) {
+  const s = stayAshore(vals)
+  if (!s.stay) return null
+  if (s.reasons.includes('sea')) return { key: 'sea', sea: s.sea }
+  if (s.reasons.includes('wind')) return { key: 'wind', wind: s.wind }
+  return { key: 'gust' }
 }

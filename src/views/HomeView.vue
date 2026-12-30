@@ -21,7 +21,7 @@
         </section>
         <template v-else>
           <RouterLink to="/new" class="btn btn-main m-press"><FishIcon /> {{ t('home.start') }}</RouterLink>
-          <section class="fishy-card" :aria-label="t('fishy.title')">
+          <section class="fishy-card" :class="{ 'fc-stay': stayNow }" :aria-label="t('fishy.title')">
             <div class="fc-top">
               <FishyAnimated state="idle" :size="76" class="fc-fish" />
               <p class="fc-say">{{ hello }}</p>
@@ -30,7 +30,7 @@
           </section>
         </template>
 
-        <HomeNowCard />
+        <HomeNowCard :quiet-stay="!sessions.ongoing && !!stayNow" />
       </div>
 
       <div class="home-col">
@@ -42,9 +42,9 @@
         </nav>
 
         <!-- Richieste di amicizia: compare solo quando ce ne sono -->
-        <RouterLink v-if="pending" to="/friends" class="req m-press" :aria-label="t('home.quick.friendsRequests', { n: pending })">
+        <RouterLink v-if="pending" to="/friends" class="req m-press" :aria-label="t('home.quick.friendsRequests', { n: pending }, pending)">
           <UserPlus :size="22" aria-hidden="true" />
-          <span>{{ t('home.quick.friendsRequests', { n: pending }) }}</span>
+          <span>{{ t('home.quick.friendsRequests', { n: pending }, pending) }}</span>
           <span class="badge badge-danger" aria-hidden="true">{{ pending }}</span>
         </RouterLink>
 
@@ -66,7 +66,7 @@ import { useWeatherStore } from '../stores/weather.js'
 import { useOnline } from '../composables/useOnline.js'
 import { useFishyVoice } from '../composables/useFishyVoice.js'
 import { spanParts } from '../utils/home.js'
-import { waveHeightToSeaState } from '../utils/sea.js'
+import { waveHeightToSeaState, fishyStay } from '../utils/sea.js'
 import HomeHero from '../components/HomeHero.vue'
 import HomeNowCard from '../components/HomeNowCard.vue'
 import FishyAsk from '../components/FishyAsk.vue'
@@ -100,7 +100,14 @@ const spanText = computed(() => { const p = spanParts(elapsed.value.h, elapsed.v
 const ongoingCatches = computed(() => sessions.ongoing?.catches?.length || 0)
 
 const firstName = computed(() => String(auth.user?.displayName || auth.user?.email || '').split(/[\s@]/)[0])
+// Con vento forte o mare grosso Fishy non invita a pescare: dice di restare a terra (A15)
+const stayNow = computed(() => {
+  const d = weather.data
+  return d ? fishyStay({ windSpeed: d.current?.windSpeed, windGust: d.current?.windGust, waveHeight: d.marine?.available ? d.marine.waveHeight : null }) : null
+})
 const hello = computed(() => {
+  const st = stayNow.value
+  if (st) return t(`home.fishyStay.${st.key}`, { name: firstName.value, sea: st.sea ? t(`sea.state.${st.sea}`).toLowerCase() : '', wind: st.wind ? t(`sea.wind.${st.wind}`).toLowerCase() : '' })
   const k = waveHeightToSeaState(weather.data?.marine?.available ? weather.data.marine.waveHeight : null)
   return k ? t('home.fishyHello', { name: firstName.value, sea: t(`sea.state.${k}`).toLowerCase() }) : t('home.fishyHelloNoSea', { name: firstName.value })
 })
@@ -129,6 +136,7 @@ const tiles = [
 
 .btn-main { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; padding: 10px 18px; line-height: 1.15; text-align: center; }
 .fishy-card { display: grid; gap: 10px; padding: 12px 12px 14px; border-radius: 26px; background: var(--b-pesca); }
+.fishy-card.fc-stay { background: var(--dgb); }
 .fc-top { display: flex; align-items: center; gap: 10px; }
 .fc-fish { flex: none; }
 .fc-say { margin: 0; font-size: 1.06rem; font-weight: 800; line-height: 1.3; color: var(--fg); min-width: 0; overflow-wrap: break-word; }

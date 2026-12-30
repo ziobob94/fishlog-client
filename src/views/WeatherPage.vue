@@ -98,7 +98,7 @@ import WeatherIcon from '../components/WeatherIcon.vue'
 import FishActivityCard from '../components/fishing/FishActivityCard.vue'
 import { wmoLabel } from '../components/weather-icons.js'
 import { capital } from '../utils/home.js'
-import { waveHeightToSeaState, windState } from '../utils/sea.js'
+import { waveHeightToSeaState, windState, waveDistance } from '../utils/sea.js'
 import StayBanner from '../components/weather/StayBanner.vue'
 import PageHeader from '../components/PageHeader.vue'
 import FavoriteStar from '../components/favorites/FavoriteStar.vue'
@@ -154,7 +154,7 @@ const rows = computed(() => {
   const pword = pk.key ? t(`weather.pressure.${pk.key}${pk.strong ? 'Strong' : ''}`).toLowerCase() : ''
   return {
     sea: sea
-      ? { h: t('weather.rows.sea', { sea: t(`sea.state.${sea}`).toLowerCase() }), s: t('sea.waves', { cm: fmt(Number(d.marine.waveHeight) * 100, 0) }) }
+      ? { h: t('weather.rows.sea', { sea: t(`sea.state.${sea}`).toLowerCase() }), s: t('sea.wavesDist', { wave: waveDistance(d.marine.waveHeight) }) }
       : { h: miss('noSea'), s: miss('noSeaSub') },
     wind: ws
       ? { h: t(`sea.wind.${ws}`), s: [wi.calm ? '' : capital(wi.wind || wi.name || wi.abbr || ''), t('weather.rows.windSub', { n: fmt(c.windSpeed) }), c.windGust != null ? t('weather.rows.windGust', { n: fmt(c.windGust) }) : ''].filter(Boolean).join(', ') }
