@@ -15,12 +15,15 @@ sys.dont_write_bytecode = True
 from urllib.parse import urlparse
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from dati_finti import reply, me
+import dati_finti
+from dati_finti import reply, me, ADESSO
 
 QUI = os.path.dirname(os.path.abspath(__file__)); DIS = os.path.join(QUI, '..', 'schermate')
 # nome: (percorso, giornata in corso, disegno)
 PAGINE = {
  'casa': ('/', 0, 'A1-Casa'), 'casa-in-corso': ('/', 1, 'A2-Casa-mentre-peschi'), 'meteo': ('/meteo', 0, 'A3-Che-tempo-fa'),
+ 'meteo-giorno': ('/meteo/giorno/2026-12-30', 0, 'A4-Un-altro-giorno'), 'posti': ('/posti', 0, 'A5-I-miei-posti'), 'meteo-cerca': ('/meteo?modo=cerca', 0, 'A6-Quale-posto'), 'meteo-mare': ('/meteo/mare', 0, 'A7-Il-mare'), 'meteo-vento': ('/meteo/vento', 0, 'A8-Il-vento'),
+ 'meteo-numeri': ('/meteo/numeri', 0, 'A9-Altri-numeri'), 'meteo-giorni': ('/meteo/giorni', 0, 'A10-Prossimi-giorni'), 'meteo-ore': ('/meteo/ore', 0, 'A11-Ora-per-ora'), 'meteo-pesci': ('/meteo/pesci', 0, 'A12-I-pesci-oggi'), 'dove': ('/dove-ho-pescato', 0, 'E6-Dove-ho-pescato'),
  'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0', 1, 'B6-Quanto-e-grande'),
  'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
@@ -30,7 +33,9 @@ PAGINE = {
 }
 a = argparse.ArgumentParser(); a.add_argument('--porta', default='4601'); a.add_argument('--uscita', default='controllo-uscita'); a.add_argument('--modi', default='light,dark'); a.add_argument('--pagine', default=''); a.add_argument('--larghezza', type=int, default=390)
 a.add_argument('--font', default=os.environ.get('FONT_LOCALI', ''), help='node_modules/@fontsource-variable, se Google Fonts non si raggiunge')
+a.add_argument('--scena', default='', help='burrasca: vento 55, raffiche 75, onde 3 metri')
 A = a.parse_args(); os.makedirs(A.uscita, exist_ok=True)
+if A.scena: getattr(dati_finti, A.scena)()
 nomi = A.pagine.split(',') if A.pagine else list(PAGINE)
 CSS = '@font-face{font-family:Fraunces;src:url(https://fonts.gstatic.com/fr.woff2);font-weight:100 900}@font-face{font-family:Nunito;src:url(https://fonts.gstatic.com/nu.woff2);font-weight:200 1000}'
 FONT = {'/fr.woff2': 'fraunces/files/fraunces-latin-full-normal.woff2', '/nu.woff2': 'nunito/files/nunito-latin-wght-normal.woff2'}
@@ -64,10 +69,11 @@ with sync_playwright() as p:
                 return r.continue_() if 'gstatic' in h else r.abort()
             c.route('**/*', rete)
             for n in lista:
-                g = c.new_page(); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
+                g = c.new_page(); g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
                 g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
                 x = g.evaluate(open(os.path.join(QUI, 'verifiche.js')).read()); x['errori'] = err; rap[f'{modo}/{n}'] = x
-                foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto); g.screenshot(path=foto.replace('.png', '-intera.png'), full_page=True); g.close()
+                foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto)
+                g.set_viewport_size({'width': A.larghezza, 'height': max(844, g.evaluate('document.documentElement.scrollHeight'))}); g.wait_for_timeout(250); g.screenshot(path=foto.replace('.png', '-intera.png')); g.close()
                 coppia(foto.replace('.png', '-intera.png'), f'{DIS}/{PAGINE[n][2]}.png', f'{A.uscita}/coppia-{modo}-{n}.png')
             c.close()
     b.close()
