@@ -43,7 +43,7 @@ export default createRouter({
     { path: '/new',            name: 'new-session',   component: () => import('../views/NewSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
     { path: '/session/:id',    name: 'session',       component: () => import('../views/SessionView.vue'), meta: { ownHeader: true } },
     { path: '/session/:id/edit', name: 'edit-session', component: () => import('../views/EditSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
-    { path: '/session/:id/catch/:index', name: 'session-catch', component: () => import('../views/CatchFormView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
+    { path: '/session/:id/catch/:index', name: 'session-catch', component: () => import('../views/CatchFormView.vue'), meta: { ownHeader: true, hideBottomNav: true, sameView: true } },
     { path: '/session/:id/close', name: 'close-session', component: () => import('../views/CloseSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
     { path: '/admin', name: 'admin', component: () => import('../views/AdminView.vue'), meta: { role: 'admin' } },
     { path: '/groups', name: 'groups', component: () => import('../views/GroupsView.vue'), meta: { ownHeader: true } },

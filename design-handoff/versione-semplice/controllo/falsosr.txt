@@ -1,0 +1,1 @@
+FALSO_SR = "window.SpeechRecognition=class{start(){setTimeout(()=>this.onaudiostart&&this.onaudiostart(),50)}stop(){this.onend&&this.onend()}abort(){}}"
