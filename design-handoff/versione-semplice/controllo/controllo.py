@@ -69,7 +69,7 @@ FALSO_SR = "window.SpeechRecognition=class{start(){setTimeout(()=>this.onaudiost
 FRASE = {'fatto': 'Ho preso una spigola da due chili e ora uso il gambero', 'annullato': 'Ho preso una spigola da due chili', 'quale': 'Ho preso una branza', 'dove': 'Inizio a pescare', 'non_capito': 'una spi da due', 'annuncio': 'Vendo un mulinello 4000 usato a sessanta euro', 'pensa': 'Ho preso una spigola da due chili', 'senza_internet': 'Ho preso una spigola da due chili', 'stanco': 'Ho preso una spigola da due chili', 'scrivo': 'Ho preso un\'orata di 36 cm'}
 def scena_fishy(g, sc):
     # Apre Fishy con un tocco (l'ascolto parte da solo) e porta la schermata allo stato richiesto, scrivendo la frase
-    g.locator('button[aria-label^="Parla con Fishy"]:visible').first.click(); g.wait_for_timeout(500)
+    g.locator('button[aria-label^="Parla con Fishy"]:not(aside *):visible').first.click(); g.wait_for_timeout(500)
     if sc == 'ascolto': return
     g.get_by_role('button', name='Preferisco scrivere').click(); g.wait_for_timeout(250)
     g.fill('#fz-typed', FRASE[sc]); g.wait_for_timeout(150)

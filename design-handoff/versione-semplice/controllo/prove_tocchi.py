@@ -114,7 +114,7 @@ def t_avvio_rete(g,c):
 def t_fishy(g,c):
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'falsosr.txt')).read(),globals()); g.add_init_script(FALSO_SR); dati_finti.SCENA_FISHY='fatto'
     ST['ong']=dati_finti.s('s9','Senigallia','2026-12-30',[],'ongoing')
-    go(g,'/meteo'); g.locator('button[aria-label^="Parla con Fishy"]:visible').first.click(); g.wait_for_timeout(800)
+    go(g,'/meteo'); g.locator('button[aria-label^="Parla con Fishy"]:not(aside *):visible').first.click(); g.wait_for_timeout(800)
     g.screenshot(path='/tmp/f1-%s.png'%OFF)
     # senza microfono nel browser di prova: deve proporre di scrivere
     g.get_by_role('button',name=re.compile('Preferisco scrivere',re.I)).first.click(); g.wait_for_timeout(400)

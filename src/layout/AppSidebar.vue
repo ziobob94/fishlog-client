@@ -4,6 +4,7 @@
   <aside
     class="sb" :class="{ 'sb-open': open, 'sb-locked': locked }"
     :aria-label="t('nav.mainNavigation')"
+    :inert="(!open && !locked) || undefined"
   >
     <div class="sb-head">
       <RouterLink to="/" class="sb-logo" aria-label="FishLog" @click="$emit('close')"><FishLogo :size="34" /></RouterLink>
