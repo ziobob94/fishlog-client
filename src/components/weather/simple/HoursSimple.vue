@@ -14,8 +14,8 @@
             <b class="hs-h">{{ it.row.hour }}</b>
             <WeatherIcon :code="rowWmo(it.row)" :is-day="isDayAt(it.row.hour, sunOf(it.row.date)?.sunrise, sunOf(it.row.date)?.sunset)" :size="26" /><span class="wx-sr">{{ wmoLabel(rowWmo(it.row)) }}</span>
             <span class="hs-t">{{ fmt(it.row.temp) }}°</span>
-            <span class="hs-w">{{ fmt(it.row.windSpeed) }}<template v-if="from(it.row)">, {{ t('weather.sx.fromShort') }} {{ from(it.row) }}</template></span>
-            <span class="hs-r">{{ fmt(it.row.precipProbability) }}%</span>
+            <span class="hs-w" :data-l="t('weather.hourly.lWind')">{{ fmt(it.row.windSpeed) }}<template v-if="from(it.row)">, {{ t('weather.sx.fromShort') }} {{ from(it.row) }}</template></span>
+            <span class="hs-r" :data-l="t('weather.hourly.lRain')">{{ fmt(it.row.precipProbability) }}%</span>
             <span v-if="it.sun" class="hs-sun">{{ t(`weather.hourly.${it.sun.type}`) }} {{ it.sun.time }}</span>
           </li>
         </template>
@@ -93,4 +93,11 @@ const sunCard = computed(() => {
 .hs-sun { grid-column: 1 / -1; font-weight: 800; color: var(--sunt); }
 .hs-day { padding: 10px 14px; background: var(--sf2); font-weight: 800; border-top: 2px solid var(--bd); }
 .hs-sun-card { grid-auto-flow: column; grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+
+:root[data-text='large'] .hs-head, :root[data-text='xlarge'] .hs-head { display: none; }
+:root[data-text='large'] .hs-row, :root[data-text='xlarge'] .hs-row { grid-template-columns: 2.4rem 2rem 1fr; row-gap: 4px; }
+:root[data-text='large'] .hs-w, :root[data-text='xlarge'] .hs-w { grid-column: 1 / -1; }
+:root[data-text='large'] .hs-w::before, :root[data-text='xlarge'] .hs-w::before { content: attr(data-l) ' '; font-weight: 800; }
+:root[data-text='large'] .hs-r, :root[data-text='xlarge'] .hs-r { grid-column: 1 / -1; text-align: left; }
+:root[data-text='large'] .hs-r::before, :root[data-text='xlarge'] .hs-r::before { content: attr(data-l) ' '; font-weight: 800; }
 </style>

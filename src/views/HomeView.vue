@@ -66,7 +66,7 @@ import { useWeatherStore } from '../stores/weather.js'
 import { useOnline } from '../composables/useOnline.js'
 import { useFishyVoice } from '../composables/useFishyVoice.js'
 import { spanParts } from '../utils/home.js'
-import { waveHeightToSeaState, fishyStay } from '../utils/sea.js'
+import { waveHeightToSeaState, fishyStay, homeSeaKind } from '../utils/sea.js'
 import HomeHero from '../components/HomeHero.vue'
 import HomeNowCard from '../components/HomeNowCard.vue'
 import FishyAsk from '../components/FishyAsk.vue'
@@ -108,7 +108,9 @@ const stayNow = computed(() => {
 const hello = computed(() => {
   const st = stayNow.value
   if (st) return t(`home.fishyStay.${st.key}`, { name: firstName.value, sea: st.sea ? t(`sea.state.${st.sea}`).toLowerCase() : '', wind: st.wind ? t(`sea.wind.${st.wind}`).toLowerCase() : '' })
-  const k = waveHeightToSeaState(weather.data?.marine?.available ? weather.data.marine.waveHeight : null)
+  const d = weather.data
+  if (homeSeaKind(d) === 'unknown') return t('home.fishyHelloUnknown', { name: firstName.value })   // senza il dato non si invita a pescare
+  const k = waveHeightToSeaState(d.marine?.available ? d.marine.waveHeight : null)
   return k ? t('home.fishyHello', { name: firstName.value, sea: t(`sea.state.${k}`).toLowerCase() }) : t('home.fishyHelloNoSea', { name: firstName.value })
 })
 
@@ -132,6 +134,7 @@ const tiles = [
 .off-bar + .hh { margin-top: 0; }
 .home-grid { display: grid; gap: 16px; margin-top: 16px; }
 .home-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (max-width: 400px) { :root[data-text='xlarge'] .tiles { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 768px) { .home-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } }
 
 .btn-main { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; padding: 10px 18px; line-height: 1.15; text-align: center; }

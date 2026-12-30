@@ -62,7 +62,7 @@ const asked = String(route.query.vento || '')
 const sel = ref(WINDS[asked] ? asked : (info.value.abbr || 'N'))
 const mid = ref(MIDS.includes(sel.value))
 const w = computed(() => WINDS[sel.value] || null)
-const needle = computed(() => info.value.arrow)   // l'ago punta dove soffia il vento
+const needle = computed(() => (info.value.calm || info.value.deg == null ? null : info.value.deg))   // l'ago punta da dove viene il vento (come la lettera evidenziata)
 const main = MAIN.map((abbr, i) => {
   const a = (i * 45 * Math.PI) / 180
   return { abbr, left: `${50 + Math.sin(a) * 41}%`, top: `${50 - Math.cos(a) * 41}%` }

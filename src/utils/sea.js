@@ -81,3 +81,12 @@ export function waveShort(m) {
 }
 // Per confrontare gli stati del mare: piatto < poco mosso < mosso < molto mosso < agitato.
 export const SEA_ORDER = ['piatto', 'poco_mosso', 'mosso', 'molto_mosso', 'agitato']
+
+// Cosa si sa del mare nel posto: 'unknown' (meteo assente o altezza onde mancante), 'land' (lago, fiume, entroterra: il mare non c'è), 'sea'.
+export function homeSeaKind(data) {
+  if (!data) return 'unknown'
+  if (!data.marine?.available) return 'land'
+  return data.marine.waveHeight == null || Number.isNaN(Number(data.marine.waveHeight)) ? 'unknown' : 'sea'
+}
+// Le schede di «I miei posti»: se il meteo non risponde si dice, non si carica per sempre.
+export const placesCardsDown = status => status === 'error' || status === 'offline'

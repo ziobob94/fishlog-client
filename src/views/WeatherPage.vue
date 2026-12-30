@@ -149,7 +149,7 @@ const rows = computed(() => {
   return {
     sea: sea
       ? { h: t('weather.rows.sea', { sea: t(`sea.state.${sea}`).toLowerCase() }), s: [t('sea.wavesDist', { wave: waveDistance(d.marine.waveHeight) }), tideWord(d)].filter(Boolean).join(', ') }
-      : { h: miss('noSea'), s: miss('noSeaSub') },
+      : d.marine?.available ? { h: miss('noSea'), s: miss('noSeaSub') } : { h: miss('noSeaHere'), s: '' },
     wind: ws
       ? { h: t(`sea.wind.${ws}`), s: [wi.calm ? '' : capital(wi.wind || wi.name || wi.abbr || ''), t('weather.rows.windSub', { n: fmt(c.windSpeed) }), c.windGust != null ? t('weather.rows.windGust', { n: fmt(c.windGust) }) : ''].filter(Boolean).join(', ') }
       : { h: miss('windNone'), s: '' },
@@ -200,7 +200,8 @@ watch(mode, m => { if (m === 'search' && store.status === 'denied') store.status
 .wp-rt span { color: rgb(var(--color-muted)); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
 .wp-h { font-size: 1.5rem; margin: 8px 0 10px; }
 .wp-all { margin-top: 20px; }
-.wp-hours { list-style: none; margin: 0; padding: 10px 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(4rem, 100%), 1fr)); gap: 2px; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); }
+.wp-hours { list-style: none; margin: 0; padding: 10px 6px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-radius: 24px; border: 2px solid var(--bd); background: var(--sf); }
+:root[data-text='large'] .wp-hours, :root[data-text='xlarge'] .wp-hours { grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr)); }
 .wp-hr { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 18px; text-align: center; }
 .wp-hr.now { background: var(--hi); }
 .wp-ht { font-weight: 800; }

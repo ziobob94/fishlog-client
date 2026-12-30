@@ -76,7 +76,7 @@ const dateLabel = computed(() => {
 @media (min-width: 640px) { .hh { margin-left: -1.5rem; margin-right: -1.5rem; } .hh-top { padding-left: 1.5rem; padding-right: 1.5rem; } }
 /* Sul computer Avvisi e Io stanno già nella barra in alto: qui solo saluto, data e il disegno intero */
 @media (min-width: 768px) { .hh { margin: 0 0 16px; border-radius: 24px; } .hh-act { display: none; } .hh-top { padding-top: 20px; } }
-:root[data-text='xlarge'] .hh-h { font-size: 1.3rem; }
+@media (max-width: 767px) { :root[data-text='large'] .hh-h { font-size: 26px; } :root[data-text='xlarge'] .hh-h { font-size: 22px; } .hh-h { hyphens: none; word-break: keep-all; } .hh-act { font-size: 15px; } }
 @media (prefers-reduced-motion: no-preference) { :root:not([data-motion='reduce']) .hh-boat { animation: hh-bob 3.2s ease-in-out infinite; transform-box: fill-box; } }
 @keyframes hh-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 </style>

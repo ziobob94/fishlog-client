@@ -84,7 +84,7 @@ const pTicks = computed(() => [{ i: 0, text: t('weather.sx.sixAgo') }, { i: nowI
 
 <style scoped>
 .nm-moon { grid-template-columns: auto 1fr; align-items: center; gap: 16px; }
-.nm-moon :deep(svg) { width: 72px; height: 72px; color: var(--sunt); }
+.nm-moon :deep(svg) { width: 72px; height: 72px; }
 .nm-mt { display: grid; gap: 4px; min-width: 0; }
 .nm-cmp { grid-auto-flow: column; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-decoration: none; color: var(--fg); }
 a.nm-cmp:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }

@@ -77,8 +77,8 @@ function goBack() {
 <style scoped>
 .page-header { position: relative; }
 .ph-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
-.ph-row2 { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 4px; }
-.ph-title { @apply min-w-0 text-foam; flex: 1 1 9rem; font-size: 1.85rem; line-height: 1.1; overflow-wrap: break-word; }
+.ph-row2 { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-top: 8px; }
+.ph-title { @apply min-w-0 text-foam; flex: 1 1 9rem; font-size: 34px; line-height: 1.1; overflow-wrap: break-word; }
 :root[data-text='large'] .ph-title:not(.ph-title-compact), :root[data-text='xlarge'] .ph-title:not(.ph-title-compact) { flex-basis: 100%; }
 .ph-sub { margin: 4px 0 0; font-weight: 700; color: rgb(var(--color-foam)); overflow-wrap: break-word; }
 .ph-title-compact { font-size: 1.3rem; }

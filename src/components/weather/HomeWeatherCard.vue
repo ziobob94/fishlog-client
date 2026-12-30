@@ -66,9 +66,10 @@ const s = computed(() => summary.value)
 const place = computed(() => placeName.value || t('weather.yourPosition'))
 const sea = computed(() => waveHeightToSeaState(s.value?.wave?.height))
 const cond = computed(() => String(s.value?.condition || '').toLowerCase())
-const headline = computed(() => sea.value ? t('home.card.seaToday', { sea: t(`sea.state.${sea.value}`).toLowerCase() }) : t('home.card.noSea'))
+const land = computed(() => !!s.value && !s.value.wave)   // lago, fiume, entroterra: il mare non c'è
+const headline = computed(() => land.value ? (wind.value ? t('home.card.landToday', { cond: cond.value, wind: t(`sea.windShort.${wind.value}`) }) : t('home.card.landTodayNoWind', { cond: cond.value })) : sea.value ? t('home.card.seaToday', { sea: t(`sea.state.${sea.value}`).toLowerCase() }) : t('home.card.noSea'))
 const wind = computed(() => windState(s.value?.wind?.speed))
-const sub = computed(() => stay.value && wind.value
+const sub = computed(() => land.value ? t('home.card.landSub', { temp: fmt(s.value?.temp) }) : stay.value && wind.value
   ? t('home.card.subStay', { wave: waveDistance(s.value?.wave?.height), wind: t(`sea.windShort.${wind.value}`), n: Math.round(s.value?.wind?.speed) })
   : wind.value
   ? t('home.card.sub', { cond: capital(cond.value), wind: t(`sea.windShort.${wind.value}`), temp: fmt(s.value?.temp) })

@@ -633,7 +633,10 @@
 			"sub": "{cond} e {wind}, {temp} gradi",
 			"subNoWind": "{cond}, vento: dato mancante, {temp} gradi",
 			"open": "Apri il meteo di {place}",
-			"subStay": "Onde di {wave}, {wind} a {n} km/h"
+			"subStay": "Onde di {wave}, {wind} a {n} km/h",
+			"landToday": "Oggi {cond} e {wind}",
+			"landTodayNoWind": "Oggi {cond}, vento: dato mancante",
+			"landSub": "{temp} gradi"
 		},
 		"tiles": {
 			"fish": "I miei pesci",
@@ -652,7 +655,8 @@
 			"sea": "{name}, oggi il mare è {sea}. Meglio restare a terra.",
 			"wind": "{name}, oggi c'è {wind}. Meglio restare a terra.",
 			"gust": "{name}, oggi ci sono raffiche forti. Meglio restare a terra."
-		}
+		},
+		"fishyHelloUnknown": "Ciao {name}! Adesso non so com'è il mare."
 	},
 	"session": {
 		"edit": {
@@ -2329,7 +2333,8 @@
 			"rainNone": "Pioggia: dato mancante",
 			"pressure": "Pressione {word}",
 			"pressureSub": "E poi luna, umidità, nuvole",
-			"pressureNone": "Pressione: dato mancante"
+			"pressureNone": "Pressione: dato mancante",
+			"noSeaHere": "Qui non ci sono dati sul mare"
 		},
 		"summaryFeels": "{cond}, sembra {n}°",
 		"nextHours": "Nelle prossime ore",
@@ -3164,7 +3169,8 @@
 		"orderSub": "I tuoi posti",
 		"count": "{n} posto, aggiornato alle {time} | {n} posti, aggiornati alle {time}",
 		"hereNow": "Dove sono ora",
-		"alwaysFirst": "Sempre il primo"
+		"alwaysFirst": "Sempre il primo",
+		"weatherDown": "Meteo non disponibile"
 	},
 	"whereFished": {
 		"title": "Dove ho pescato",

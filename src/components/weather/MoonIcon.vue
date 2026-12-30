@@ -1,7 +1,7 @@
 <template>
   <svg viewBox="-12 -12 24 24" width="40" height="40" role="img" :aria-label="label" class="wx-moon">
-    <circle r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55" />
-    <path v-if="lit > 0.02" :d="d" fill="currentColor" :transform="waning ? 'scale(-1 1)' : undefined" />
+    <circle r="10" fill="#46547a" stroke="#2f3a5a" stroke-width="1" />
+    <path v-if="lit > 0.02" :d="d" fill="#ffe4a1" :transform="waning ? 'scale(-1 1)' : undefined" />
   </svg>
 </template>
 

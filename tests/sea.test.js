@@ -111,3 +111,21 @@ describe('Altezza delle onde a parole', () => {
       .toBe('Vento forte a 55 km/h, raffiche a 75 km/h, mare agitato: meglio restare a terra o scegliere un posto riparato.')
   })
 })
+
+import { homeSeaKind, placesCardsDown } from '../src/utils/sea.js'
+describe('Casa e I miei posti senza dati', () => {
+  it('senza meteo o senza altezza delle onde Fishy non sa com\'è il mare', () => {
+    expect(homeSeaKind(null)).toBe('unknown')
+    expect(homeSeaKind({ marine: { available: true, waveHeight: null } })).toBe('unknown')
+    expect(homeSeaKind({ marine: { available: true, waveHeight: 0.3 } })).toBe('sea')
+  })
+  it('in un lago o fiume il mare non c\'è: il titolo parla del tempo', () => {
+    expect(homeSeaKind({ marine: { available: false } })).toBe('land')
+  })
+  it('le schede dei posti dicono quando il meteo non risponde', () => {
+    expect(placesCardsDown('error')).toBe(true)
+    expect(placesCardsDown('offline')).toBe(true)
+    expect(placesCardsDown('loading')).toBe(false)
+    expect(placesCardsDown('ok')).toBe(false)
+  })
+})
