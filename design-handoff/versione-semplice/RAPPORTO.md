@@ -107,7 +107,7 @@ Cosa hanno trovato le prove e ho corretto: (1) il menu laterale chiuso era raggi
 | M6 Da sistemare | `/da-sistemare`: elenco con «Correggi», «Riprova», «Lascia perdere»; sotto «In attesa di internet». `offline.retry()` rimette in coda | `tests/fase9m.test.js`, scena `da-sistemare` |
 | M7 Prima volta e avviso cookie | Fatti dal lotto io-gestione | prove io |
 
-Nota: la scena M5 non è ancora nel controllo (la giornata finta non dura 12 ore); la pagina è controllata a mano a 390 e provata con il rimbalzo da Casa. Se serve, aggiungo una giornata finta più vecchia.
+Nota: la scena M5 non è ancora nel controllo (la giornata finta non dura 12 ore); la pagina compila ed è collegata da Casa, ma non l'ho ancora guardata né provata al tocco. Va aggiunta una giornata finta più vecchia.
 
 ## Differenze rispetto al disegno
 
