@@ -81,7 +81,7 @@ Le sottoschermate stanno nell'indirizzo come parametri (`?pesce`, `?numeri`, `?f
 - Aggiunta sul parametro `variant="tile"` di `MediaUploader` per il «+ Foto» di D3.
 
 ## Per il lotto finale (non toccato)
-1. Router: `/species/:name` non ha `meta.ownHeader`; con la mia intestazione sul telefono compaiono due barre (topbar + PageHeader). Aggiungere `ownHeader: true`. Stesso controllo per `/session/:id`, `/session/:id/edit`, `/dove-ho-pescato` e `/classifica` (nelle prove il topbar sparisce solo se c'è il meta).
+1. Router: solo `/species/:name` non ha `meta.ownHeader`; con la mia intestazione sul telefono compaiono due barre (topbar + PageHeader). Aggiungere `ownHeader: true` (le altre mie rotte lo hanno già).
 2. `ConfirmHost`/`useUnsavedGuard` e `confirmDialog` hanno ancora il vecchio stile: D9 e D18 usano il mio `AskSheet` (si può promuovere a componente condiviso).
 3. Sul telefono il topbar nascosto toglie «Notifiche» dalle pagine con intestazione propria: va previsto nell'intestazione o nella barra.
 4. `PageHeader`: `back="/percorso"` e `back` booleano vanno bene; manca la variante senza Fishy (E8 non lo mostra).
