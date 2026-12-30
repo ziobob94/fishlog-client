@@ -2,7 +2,7 @@
 
 Questo file sostituisce il prompt copiato a mano. Lo scrive chi disegna e controlla, sul branch `design/restyling-handoff`. Lo legge chi scrive il codice, quando Mauro lo chiede.
 
-**Stato:** fase 2 approvata (`33d62e2`). In corso: **fase 3**, a pesca e Fishy. Dopo la fase 3 le fasi 4–9 vanno in parallelo, a lotti (vedi «Piano a lotti» in fondo). Nessun lotto parte senza il via di Mauro.
+**Stato:** fase 2 approvata (`33d62e2`). Fase 3 (a pesca e Fishy) controllata su `e18011a`: restano 5 ritocchi, vedi `controllo/FASE-3.md`. Dopo la fase 3 le fasi 4–9 vanno in parallelo, a lotti (vedi «Piano a lotti» in fondo). Nessun lotto parte senza il via di Mauro.
 
 ## Come ci si passa il lavoro
 
