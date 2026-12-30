@@ -35,6 +35,7 @@
 </template>
 
 <script setup>
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import { toInitials } from '../utils/initials.js'
 import PageHeader from '../components/PageHeader.vue'
   import UserAvatar from '../components/UserAvatar.vue'
@@ -91,6 +92,8 @@ return toInitials(n)
   onMounted(() => {
     friendStore.fetchFriends()
   })
+
+useNoBottomNav(() => true)
 </script>
 <style scoped>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

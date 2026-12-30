@@ -96,6 +96,7 @@
 </template>
 
 <script setup>
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import { computed, ref, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -185,4 +186,6 @@ async function onDelete(p) {
   if (!(await confirmDialog(t('amici.post.deleteConfirm')))) return
   await store.deletePost(p._id); router.back()
 }
+
+useNoBottomNav(() => !!post.value)
 </script>

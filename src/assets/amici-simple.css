@@ -87,7 +87,7 @@ button.am-bubble:focus-visible { outline: 3px solid rgb(var(--color-ocean-text))
 .am-four { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .am-four > * { min-width: 0; }
 .am-four .sx-btn { min-height: 52px; padding: 6px 10px; font-size: 1rem; }
-:root[data-text='xlarge'] .am-four, :root[data-text='xlarge'] .am-compose-row { grid-template-columns: 1fr; }
+:root[data-text='xlarge'] .am-compose-row { grid-template-columns: 1fr; }
 .am-rec { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; border-radius: 20px; border: 2px solid var(--dg); background: var(--dgb); font-weight: 800; }
 .am-rec i { width: 14px; height: 14px; border-radius: 50%; background: var(--dg); animation: am-blink 1.2s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .am-rec i { animation: none; } }
@@ -245,4 +245,5 @@ button.am-bubble:focus-visible { outline: 3px solid rgb(var(--color-ocean-text))
 .am-stat3 span { font-weight: 800; overflow-wrap: break-word; max-width: 100%; }
 .am-stat3 a:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
 :root[data-text='xlarge'] .am-stat3 { grid-template-columns: 1fr; }
+@media (max-width: 360px) { :root[data-text='large'] .am-stat3 { grid-template-columns: 1fr; } }
 .am-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

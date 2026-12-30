@@ -83,6 +83,7 @@
 </template>
 
 <script setup>
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import { toInitials } from '../utils/initials.js'
 import PageHeader from '../components/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -209,4 +210,6 @@ async function addMember(g) {
 async function removeMember(g, m) {
   await store.removeMember(g._id, m._id)
 }
+
+useNoBottomNav(() => screen.value === 'form')
 </script>

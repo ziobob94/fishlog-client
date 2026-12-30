@@ -129,6 +129,7 @@
 </template>
 
 <script setup>
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
   import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { useRoute, useRouter } from 'vue-router'
@@ -356,6 +357,8 @@
   async function onDelete(post) { await store.deletePost(post._id) }
   async function onCloseEvent(post) { await store.setEventStatus(post._id, 'closed') }
   async function onLike(post) { await store.toggleLike(post._id, auth.user?._id) }
+
+useNoBottomNav(() => showFilters.value)
 </script>
 <style scoped>
   .feed-page { display: flex; flex-direction: column; min-height: 0; padding-top: 0; flex: 1; }
