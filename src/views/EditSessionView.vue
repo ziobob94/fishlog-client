@@ -1,10 +1,5 @@
 <template>
   <div>
-    <!-- Uscita in corso: la testata con i pulsanti è dentro la scheda (mockup 34) -->
-    <PageHeader v-if="!isOngoingCard" :title="t('sessionForm.menu.pageTitle')" back compact>
-      <RouterLink :to="`/session/${route.params.id}`" class="fl-iconbtn" :aria-label="t('session.edit.viewSummary')" :title="t('session.edit.viewSummary')"><FileText :size="20" /></RouterLink>
-    </PageHeader>
-
     <div v-if="store.loading && !store.current" class="state-center">
       <div class="m-spinner"></div>
     </div>
@@ -34,12 +29,10 @@
 </template>
 
 <script setup>
-import { confirmDialog } from '../composables/useConfirm.js'
-import PageHeader from '../components/PageHeader.vue'
 import { computed, ref, onMounted } from 'vue'
-import { useRouter, useRoute, RouterLink } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, FileText } from 'lucide-vue-next'
+import { AlertTriangle } from 'lucide-vue-next'
 import { useSessionStore } from '../stores/sessions.js'
 import { useToast } from '../composables/useToast.js'
 import SessionForm from '../components/form/SessionForm.vue'
@@ -70,7 +63,6 @@ function onCancelFullForm() {
 }
 
 async function onDelete() {
-  if (!(await confirmDialog(t('sessionForm.menu.deleteConfirm')))) return
   if (await store.deleteSession(route.params.id)) router.replace('/sessions')
 }
 

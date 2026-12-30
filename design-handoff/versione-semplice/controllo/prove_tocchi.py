@@ -12,6 +12,7 @@ def api(r):
     u=urlparse(r.request.url); m=r.request.method; p=u.path[4:]
     if m=='OPTIONS': return r.fulfill(status=204,headers=CORS)
     if ST.get('off'): return r.abort()
+    if m in ('POST','PATCH','PUT','DELETE'): ST.setdefault('calls',[]).append((m,p,r.request.post_data))
     def ok(b,s=200): r.fulfill(status=s,content_type='application/json',headers=CORS,body=json.dumps(b))
     if p=='/sessions' and m=='POST':
         b=json.loads(r.request.post_data); ST['posts'].append(b)
@@ -29,7 +30,7 @@ def api(r):
     if p.startswith('/media'): return ok({'url':'x','_id':'m1','media':[]})
     return ok(dati_finti.reply(m,p,0))
 def run(nome, f):
-    ST.update(ong=None,patches=[],posts=[],off=False)
+    ST.update(ong=None,patches=[],posts=[],off=False,calls=[])
     with sync_playwright() as pw:
         b=pw.chromium.launch(); c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,locale='it-IT',timezone_id='Europe/Rome',service_workers='block')
         ls={'fl_token':'x','fl_user':json.dumps(me),'fishlog_theme':'light','fishlog_storage_notice_dismissed':'1'}
@@ -47,7 +48,8 @@ def run(nome, f):
         b.close()
 def go(g,path): g.goto('http://localhost:4601'+path,wait_until='load'); g.wait_for_timeout(900)
 def tap(g,name,exact=False):
-    l=g.get_by_role('button',name=name,exact=exact).or_(g.get_by_role('link',name=name,exact=exact)); l.first.click(); g.wait_for_timeout(450)
+    if g.locator('.sheet').count(): g.wait_for_timeout(900)  # il foglio sta ancora entrando
+    l=g.get_by_role('button',name=name,exact=exact).or_(g.get_by_role('link',name=name,exact=exact)); l.first.tap(); g.wait_for_timeout(450)
 def txt(g,t): g.get_by_text(t).first.wait_for(timeout=4000)
 def avvia(g,c):
     go(g,'/new'); g.get_by_text('Un altro posto').first.click(); g.wait_for_timeout(400); g.get_by_placeholder('Scrivi il nome del posto').fill('Senigallia'); g.wait_for_timeout(400); tap(g,'Inizia adesso'); g.wait_for_timeout(600); txt(g,'Ho preso un pesce')
@@ -129,6 +131,41 @@ def t_altro(g,c):
     tap(g,'Salva'); g.wait_for_timeout(900)
     cc=ST['patches'][-1]['catches'][0]; print('   salvato:',{k:v for k,v in cc.items() if v not in (None,'',False)})
     for k in ('baitUsed','baitType','notes'): assert cc.get(k), k
+
+# ── Lotto giornate-pesci ──
+def chiamate(m,frag): return [c for c in ST['calls'] if c[0]==m and frag in c[1]]
+def t_g_elenco(g,c):
+    go(g,'/sessions'); txt(g,'Le mie giornate'); txt(g,'Bagno Corallo')
+    tap(g,'Scegli data o tipo di pesca'); txt(g,'Scegli le giornate'); tap(g,'Spinning',True); tap(g,re.compile('Mostra')); g.wait_for_timeout(500)
+    txt(g,'Bagno Corallo'); g.get_by_text('Bagno Corallo').first.click(); g.wait_for_timeout(700); assert '/session/s1' in g.url, g.url
+def t_g_giornata(g,c):
+    go(g,'/session/s1'); txt(g,'I pesci'); g.get_by_text('Spigola').first.click(); g.wait_for_timeout(600); assert 'pesce=' in g.url, g.url
+    txt(g,'Correggi questo pesce'); tap(g,'Cancella',True); txt(g,'Cancello questo pesce?'); tap(g,'No, tienilo'); g.wait_for_timeout(400)
+    assert not chiamate('PATCH','/sessions/'), ST['calls']
+    tap(g,'Cancella',True); tap(g,'Sì, cancella'); g.wait_for_timeout(800); assert chiamate('PATCH','/sessions/s1'), ST['calls']
+def t_g_numeri(g,c):
+    go(g,'/session/s1'); tap(g,'Tutti i numeri'); txt(g,'Mare'); assert 'numeri=1' in g.url
+    g.go_back(); g.wait_for_timeout(500); tap(g,'Foto e video della giornata'); txt(g,'Scatta'); assert 'foto=1' in g.url
+def t_g_cambia(g,c):
+    go(g,'/session/s1/edit'); txt(g,'Cambia i dati'); tap(g,'Appunti'); g.wait_for_timeout(300)
+    g.locator('textarea').first.fill('Pesca di prova con le dita'); tap(g,'Salva'); g.wait_for_timeout(900)
+    p=chiamate('PATCH','/sessions/s1'); assert p and 'Pesca di prova' in p[-1][2], ST['calls']
+def t_g_esci_senza_salvare(g,c):
+    go(g,'/session/s1'); tap(g,'Cambia',True); txt(g,'Cambia i dati'); tap(g,'Appunti'); g.locator('textarea').first.fill('xx'); tap(g,'Indietro',True); g.wait_for_timeout(500)
+    txt(g,'Esci senza salvare'); assert not chiamate('PATCH','/sessions/s1'); tap(g,'Resta qui'); g.wait_for_timeout(300); txt(g,'Appunti')
+def t_g_cancella_giornata(g,c):
+    go(g,'/session/s1/edit'); tap(g,'Cancella questa giornata'); g.wait_for_timeout(400); txt(g,'Cancello questa giornata?'); tap(g,'No, tienila'); g.wait_for_timeout(300)
+    assert not chiamate('DELETE','/sessions/s1'); tap(g,'Cancella questa giornata'); tap(g,re.compile('Sì, cancella')); g.wait_for_timeout(900); assert chiamate('DELETE','/sessions/s1'), ST['calls']
+def t_g_condividi(g,c):
+    go(g,'/session/s1'); tap(g,'Manda'); txt(g,'Manda la giornata'); txt(g,'Si vede'); txt(g,'Non si vede')
+def t_g_fila(g,c):
+    go(g,'/utenti/u1/catture'); txt(g,'I miei pesci'); tap(g,'Mettili in fila'); txt(g,'Dal più grande'); tap(g,'Lunghezza',True); g.wait_for_timeout(400)
+    assert g.locator('a.sx-row').first.inner_text().startswith('1'), 'prima riga'
+    tap(g,'Orata',True); g.wait_for_timeout(500); assert 'Sarago' not in g.locator('.sx-list').inner_text()
+def t_g_mese(g,c):
+    go(g,'/species'); txt(g,'A dicembre'); tap(g,'Cambia mese'); txt(g,'Che mese?'); g.get_by_role('radio',name='Marzo').click(); tap(g,'Mostra i pesci'); g.wait_for_timeout(600); txt(g,'A marzo')
+def t_g_classifica(g,c):
+    go(g,'/classifica'); txt(g,'Classifica'); tap(g,'Sempre',True); g.wait_for_timeout(500); txt(g,'Chi ha pescato di più, da sempre')
 TESTS={k[2:]:v for k,v in globals().items() if k.startswith('t_')}
 if __name__=='__main__':
     for n,f in TESTS.items():

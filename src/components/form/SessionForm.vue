@@ -96,312 +96,236 @@
       </BottomSheet>
     </div>
 
-    <!-- ═══ MODIFICA USCITA (menuMode): elenco di voci → una pagina per sezione. Da md: elenco a sinistra, pagina a destra ═══ -->
-    <div v-else-if="menuMode" class="menu-shell" :class="{ 'has-page': activeSection }">
+    <!-- ═══ CAMBIA I DATI (D4–D7, D12–D15): elenco di voci, una pagina per voce ═══ -->
+    <div v-else-if="menuMode" class="gs-page gs-form gs-stack">
+      <PageHeader :title="pageTitle" :subtitle="pageSub" back tone="gior" />
 
-      <div v-if="!activeSection || isDesktop" class="data-menu">
-        <button type="button" class="detect-card" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
-          <span class="detect-icon"><span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:18px;height:18px"></span><RefreshCw v-else-if="hasAutoData" :size="22" aria-hidden="true" /><MapPin v-else :size="22" aria-hidden="true" /></span>
-          <span class="detect-text">
-            <strong>{{ gpsLoading ? t('sessionForm.fields.gpsDetecting') : (autoFilling ? t('sessionForm.autoFill.loading') : (hasAutoData ? t('sessionForm.autoFill.recalc') : t('sessionForm.menu.autofill'))) }}</strong>
-            <small>{{ t('sessionForm.menu.autofillSub') }}</small>
-          </span>
-          <ChevronRight :size="20" class="menu-go" aria-hidden="true" />
+      <!-- D4: elenco -->
+      <template v-if="!activeSection">
+        <button type="button" class="sx-btn m-press" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
+          <span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:20px;height:20px"></span><MapPin v-else :size="22" aria-hidden="true" />
+          {{ gpsLoading ? t('sessionForm.fields.gpsDetecting') : (autoFilling ? t('sessionForm.autoFill.loading') : t('giornate.edit.fillAuto')) }}
         </button>
-        <p v-if="autoFillMsg && !activeSection" class="autofill-result" :class="autoFillMsg.type" role="status">{{ autoFillMsg.text }}</p>
-        <section v-for="g in menuGroups" :key="g.id" class="menu-group" :aria-labelledby="`mg-${g.id}`">
-          <h3 :id="`mg-${g.id}`" class="menu-group-title">{{ g.title }}</h3>
-          <button v-for="row in g.rows" :key="row.id" type="button" class="menu-row" :class="{ active: isDesktop && activeSection === row.id }" :aria-current="isDesktop && activeSection === row.id ? 'page' : undefined" @click="openRow(row.id)">
-            <span class="menu-icon" :class="{ done: row.done }"><component :is="MENU_ICONS[row.id]" :size="22" aria-hidden="true" /></span>
-            <span class="menu-text"><strong>{{ row.title }}</strong><small>{{ row.sub }}</small></span>
-            <span class="menu-status fl-mono" :class="{ done: row.done }"><Check v-if="row.done" :size="14" aria-hidden="true" /> {{ row.status }}</span>
-            <ChevronRight :size="18" class="menu-go" aria-hidden="true" />
-          </button>
-        </section>
-        <button type="button" class="delete-link" @click="$emit('delete')"><Trash2 :size="18" aria-hidden="true" /> {{ t('sessionForm.menu.delete') }}</button>
-      </div>
+        <p v-if="autoFillMsg" class="fs-hint" :class="autoFillMsg.type === 'error' ? 'fs-err' : ''" :role="autoFillMsg.type === 'error' ? 'alert' : 'status'">{{ autoFillMsg.text }}</p>
+        <ul class="sx-list" role="list">
+          <li v-for="r in rowsMain" :key="r.id">
+            <component :is="r.to ? 'RouterLink' : 'button'" v-bind="r.to ? { to: r.to } : { type: 'button' }" class="sx-row m-press" @click="r.to ? null : openSection(r.id)">
+              <span class="sx-o" :class="r.cls" aria-hidden="true"><component :is="r.icon" :size="24" /></span>
+              <span class="sx-rt"><b>{{ r.title }}</b><span>{{ r.sub }}</span></span>
+              <Check v-if="r.done" :size="24" :stroke-width="3" class="gs-ok" :aria-label="t('sessionForm.menu.filled')" />
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+            </component>
+          </li>
+        </ul>
+        <h2 class="sx-h">{{ t('giornate.edit.ifYouLike') }}</h2>
+        <ul class="sx-list" role="list">
+          <li v-for="r in rowsMore" :key="r.id">
+            <component :is="r.to ? 'RouterLink' : 'button'" v-bind="r.to ? { to: r.to } : { type: 'button' }" class="sx-row m-press" @click="r.to ? null : openSection(r.id)">
+              <span class="sx-o" :class="r.cls" aria-hidden="true"><component :is="r.icon" :size="24" /></span>
+              <span class="sx-rt"><b>{{ r.title }}</b><span>{{ r.sub }}</span></span>
+              <Check v-if="r.done" :size="24" :stroke-width="3" class="gs-ok" :aria-label="t('sessionForm.menu.filled')" />
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+            </component>
+          </li>
+        </ul>
+        <p class="sx-tip"><HelpCircle :size="22" aria-hidden="true" /><span>{{ t('giornate.edit.tip') }}</span></p>
+        <div v-if="!online || error" class="fs-banner" :class="{ 'fs-banner-dg': online }" role="alert">
+          <WifiOff v-if="!online" :size="22" aria-hidden="true" /><AlertTriangle v-else :size="22" aria-hidden="true" />
+          <span>{{ !online ? t('sessionMenu.offline') : t('sessionMenu.saveError') }}</span>
+          <button v-if="online" type="button" :disabled="saving" @click="handleSubmit">{{ t('sessionMenu.retry') }}</button>
+        </div>
+        <button type="button" class="sx-btn gs-danger m-press" @click="askDelete = true"><Trash2 :size="22" aria-hidden="true" /> {{ t('giornate.edit.delete') }}</button>
+      </template>
 
-      <section v-if="activeSection" class="menu-page" :aria-labelledby="'mp-title'">
-        <header class="mp-head">
-          <button v-if="!isDesktop" type="button" class="fl-iconbtn" :aria-label="t('sessionMenu.backToMenu')" @click="leaveSection()"><ArrowLeft :size="22" aria-hidden="true" /></button>
-          <div class="mp-titles">
-            <h2 id="mp-title" class="mp-title">{{ sectionLabel(activeSection) }}</h2>
-            <p v-if="headSub" class="mp-sub">{{ headSub }}</p>
-          </div>
-        </header>
-
-        <div class="mp-body">
-
-        <!-- GENERALE -->
+      <!-- Una voce -->
+      <template v-else>
+        <!-- D5: Quando e dove -->
         <template v-if="activeSection === 'general'">
-          <div class="mf">
-            <label class="fl-lab" for="mp-title-inp">{{ t('sessionMenu.titleLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-            <input id="mp-title-inp" v-model="f.title" type="text" class="fl-inp" aria-describedby="mp-title-help" :placeholder="f.location?.name?.trim() || t('sessionForm.fields.titlePlaceholder')" />
-            <p id="mp-title-help" class="fl-hint">{{ t('sessionForm.fields.titleInfo') }}</p>
+          <section>
+            <label class="fs-lab" for="loc-name">{{ t('giornate.edit.placeName') }}</label>
+            <PlaceInput id="loc-name" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" plain :invalid="errPlace" required :placeholder="t('sessionForm.fields.locationNamePlaceholder')" @place="applyPlace" ref="placeInput" />
+            <p v-if="errPlace" class="fs-err" role="alert">{{ t('sessionMenu.placeRequired') }}</p>
+            <p v-if="geocodeMsg" class="fs-hint" role="status">{{ geocodeMsg }}</p>
+          </section>
+          <div class="fs-two">
+            <button type="button" class="sx-btn m-press" :disabled="gpsLoading" @click="detectGPS"><MapPin :size="22" aria-hidden="true" /> {{ t('giornate.edit.here') }}</button>
+            <button type="button" class="sx-btn m-press" @click="placeInput?.openMap()"><Globe :size="22" aria-hidden="true" /> {{ t('giornate.edit.onMap') }}</button>
           </div>
-          <div class="mf">
-            <span class="fl-lab">{{ t('sessionMenu.when') }}</span>
-            <div class="when-grid">
-              <div class="when-date">
-                <label class="fl-lab sub" for="mp-date">{{ t('sessionMenu.dateLabel') }} <span class="req" aria-hidden="true">*</span></label>
-                <input id="mp-date" v-model="f.date" type="date" v-ph="'gg/mm/aaaa'" required class="fl-inp fl-mono" :class="{ 'fl-err': errDate }" :aria-invalid="errDate || undefined" aria-describedby="mp-date-err" />
-                <p v-if="errDate" id="mp-date-err" class="fl-error" role="alert"><AlertTriangle :size="14" aria-hidden="true" /> {{ t('sessionForm.essential.dateRequired') }}</p>
-              </div>
-              <div>
-                <label class="fl-lab sub" for="mp-start">{{ t('sessionMenu.startLabel') }}</label>
-                <input id="mp-start" v-model="f.startTime" type="time" v-ph="'--:--'" class="fl-inp fl-mono" />
-              </div>
-              <div>
-                <label class="fl-lab sub" for="mp-end">{{ t('sessionMenu.endLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-                <input id="mp-end" v-model="f.endTime" type="time" v-ph="'--:--'" class="fl-inp fl-mono" :class="{ 'fl-err': endBeforeStart }" :aria-invalid="endBeforeStart || undefined" aria-describedby="mp-end-err" />
-                <p v-if="endBeforeStart" id="mp-end-err" class="fl-error" role="alert"><AlertTriangle :size="14" aria-hidden="true" /> {{ t('sessionMenu.endBeforeStart') }}</p>
-              </div>
-              <div class="when-date">
-                <label class="fl-lab sub" for="mp-end-date">{{ t('sessionMenu.endDateLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-                <input id="mp-end-date" v-model="f.endDate" type="date" :min="f.date || undefined" v-ph="'gg/mm/aaaa'" class="fl-inp fl-mono" />
-                <p v-if="durationHint" class="fl-hint fl-mono">{{ durationHint }}</p>
-              </div>
+          <label><span class="fs-lab">{{ t('giornate.edit.day') }}</span><input id="mp-date" v-model="f.date" type="date" class="fs-inp" :aria-invalid="errDate || undefined" /></label>
+          <p v-if="errDate" class="fs-err" role="alert">{{ t('sessionForm.essential.dateRequired') }}</p>
+          <div class="fs-two">
+            <label><span class="fs-lab">{{ t('giornate.edit.from') }}</span><input v-model="f.startTime" type="time" class="fs-inp" /></label>
+            <label><span class="fs-lab">{{ t('giornate.edit.to') }}</span><input id="mp-end" v-model="f.endTime" type="time" class="fs-inp" :aria-invalid="endBeforeStart || undefined" /></label>
+          </div>
+          <div class="fs-switch">
+            <span class="sx-rt"><b>{{ t('giornate.edit.nextDay') }}</b><span>{{ t('giornate.edit.nextDaySub') }}</span></span>
+            <div class="fs-seg2" role="group" :aria-label="t('giornate.edit.nextDay')">
+              <button type="button" :aria-pressed="nextDay" @click="setNextDay(true)">{{ t('giornate.edit.yes') }}</button>
+              <button type="button" :aria-pressed="!nextDay" @click="setNextDay(false)">{{ t('giornate.edit.no') }}</button>
             </div>
           </div>
-          <div class="mf">
-            <span id="mp-tech" class="fl-lab">{{ t('sessionMenu.techniqueLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-            <ChipGroup v-model="f.technique" :options="TECHNIQUES" labelledby="mp-tech" :cols="3" />
-          </div>
-          <div class="mf">
-            <span id="mp-wtype" class="fl-lab">{{ t('sessionMenu.waterTypeLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-            <ChipGroup v-model="f.waterType" :options="WATER_CHIPS" labelledby="mp-wtype" />
-            <p class="fl-hint">{{ t('sessionMenu.waterTypeNote') }}</p>
-          </div>
+          <label v-if="nextDay"><span class="fs-lab">{{ t('sessionMenu.endDateLabel') }}</span><input id="mp-end-date" v-model="f.endDate" type="date" :min="f.date || undefined" class="fs-inp" /></label>
+          <p v-if="endBeforeStart" class="fs-err" role="alert">{{ t('sessionMenu.endBeforeStart') }}</p>
+          <p v-if="durationHint" class="fs-hint">{{ durationHint }}</p>
+          <section><span id="mp-wtype" class="fs-lab">{{ t('fishing.where.water') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-wtype"><button v-for="w in WATER_CHIPS" :key="w.v" type="button" :aria-pressed="f.waterType === w.v" @click="f.waterType = f.waterType === w.v ? '' : w.v">{{ w.l }}</button></div>
+          </section>
+          <section><span id="mp-tech" class="fs-lab">{{ t('giornate.edit.how') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-tech"><button v-for="x in TECHNIQUES" :key="x.v" type="button" :aria-pressed="f.technique === x.v" @click="f.technique = f.technique === x.v ? '' : x.v">{{ x.l }}</button></div>
+          </section>
+          <label><span class="fs-lab">{{ t('giornate.edit.titleQ') }}</span>
+            <span class="fs-inp-ic"><Pencil :size="22" aria-hidden="true" /><input id="mp-title-inp" v-model="f.title" type="text" class="fs-inp" :placeholder="t('giornate.edit.titlePh')" /></span></label>
         </template>
 
-        <!-- LUOGO -->
-        <template v-else-if="activeSection === 'location'">
-          <button type="button" class="detect-card" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
-            <span class="detect-icon"><span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:18px;height:18px"></span><RefreshCw v-else-if="hasAutoData" :size="22" aria-hidden="true" /><MapPin v-else :size="22" aria-hidden="true" /></span>
-            <span class="detect-text">
-              <strong>{{ gpsLoading ? t('sessionForm.fields.gpsDetecting') : (autoFilling ? t('sessionForm.autoFill.loading') : (hasAutoData ? t('sessionForm.autoFill.recalc') : t('sessionForm.menu.autofill'))) }}</strong>
-              <small>{{ t('sessionForm.menu.autofillSub') }}</small>
-            </span>
-            <ChevronRight :size="20" class="menu-go" aria-hidden="true" />
-          </button>
-          <p v-if="!canAutoFill" class="fl-hint">{{ t('sessionForm.autoFill.warning') }}</p>
-          <p v-if="autoFillMsg" class="autofill-result" :class="autoFillMsg.type" :role="autoFillMsg.type === 'error' ? 'alert' : 'status'">{{ autoFillMsg.text }}</p>
-          <p v-if="autoFilling || autoFillMsg || hasAutoData" class="fl-hint">{{ t('sessionForm.autoFill.disclaimer') }}</p>
-          <p v-if="geocodeMsg" class="fl-hint" role="status">{{ geocodeMsg }}</p>
-
-          <div class="mf">
-            <label class="fl-lab" for="loc-name">{{ t('sessionMenu.placeLabel') }} <span class="req" aria-hidden="true">*</span></label>
-            <PlaceInput id="loc-name" v-model="f.location.name" v-model:lat="f.location.coords.lat" v-model:lng="f.location.coords.lng" :invalid="errPlace" required :placeholder="t('sessionForm.fields.locationNamePlaceholder')" @place="applyPlace" />
-            <p v-if="errPlace" class="fl-error" role="alert"><AlertTriangle :size="14" aria-hidden="true" /> {{ t('sessionMenu.placeRequired') }}</p>
-          </div>
-          <div class="mf">
-            <label class="fl-lab" for="mp-spot">{{ t('sessionMenu.spotLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-            <input id="mp-spot" v-model="f.location.spot" type="text" class="fl-inp" aria-describedby="mp-spot-help" :placeholder="t('sessionForm.fields.spotPlaceholder')" />
-            <p id="mp-spot-help" class="fl-hint">{{ t('sessionForm.fields.spotInfo') }}</p>
-          </div>
-          <div class="mf">
-            <LocationPicker :lat="f.location.coords.lat" :lng="f.location.coords.lng"
-              @update:lat="v => f.location.coords.lat = v" @update:lng="v => f.location.coords.lng = v" @place="p => applyPlace(p, true)" />
-          </div>
-          <div class="mf two">
-            <div>
-              <label class="fl-lab" for="mp-lat">{{ t('sessionMenu.latLabel') }}</label>
-              <div class="locked"><input id="mp-lat" :value="f.location.coords.lat ?? ''" type="text" readonly aria-readonly="true" class="fl-inp fl-mono locked-inp" placeholder="–" aria-describedby="mp-lock-help" /><Lock :size="16" class="locked-ic" role="img" :aria-label="t('sessionMenu.locked')" /></div>
-            </div>
-            <div>
-              <label class="fl-lab" for="mp-lng">{{ t('sessionMenu.lngLabel') }}</label>
-              <div class="locked"><input id="mp-lng" :value="f.location.coords.lng ?? ''" type="text" readonly aria-readonly="true" class="fl-inp fl-mono locked-inp" placeholder="–" aria-describedby="mp-lock-help" /><Lock :size="16" class="locked-ic" role="img" :aria-label="t('sessionMenu.locked')" /></div>
-            </div>
-          </div>
-          <div class="mf">
-            <label class="fl-lab" for="mp-region">{{ t('sessionMenu.regionLabel') }}</label>
-            <div class="locked"><input id="mp-region" :value="f.location.region" type="text" readonly aria-readonly="true" class="fl-inp locked-inp" placeholder="–" aria-describedby="mp-lock-help" /><Lock :size="16" class="locked-ic" role="img" :aria-label="t('sessionMenu.locked')" /></div>
-            <p id="mp-lock-help" class="fl-hint">{{ t('sessionMenu.lockedHint') }}</p>
-          </div>
-          <div class="mf">
-            <label class="fl-lab" for="mp-locnotes">{{ t('sessionMenu.locationNotesLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-            <textarea id="mp-locnotes" v-model="f.location.notes" class="fl-inp" rows="3" aria-describedby="mp-locnotes-help" :placeholder="t('sessionForm.fields.locationNotesPlaceholder')"></textarea>
-            <p id="mp-locnotes-help" class="fl-hint">{{ t('sessionForm.fields.locationNotesInfo') }}</p>
-          </div>
-        </template>
-
-        <!-- VOTO -->
+        <!-- Com'è andata -->
         <template v-else-if="activeSection === 'rating'">
-          <div class="fl-card rating-card">
-            <div class="card-head"><Star :size="20" aria-hidden="true" /><div><h3>{{ t('sessionMenu.ratingPrompt') }}</h3><p>{{ t('sessionMenu.ratingPromptSub') }}</p></div></div>
-            <StarRating v-model="f.rating" :words="ratingWords" :label="t('sessionForm.fields.ratingLabel')" />
-            <button v-if="f.rating > 0" type="button" class="fl-btn2" @click="f.rating = 0">{{ t('sessionMenu.ratingClear') }}</button>
-          </div>
-          <p class="fl-hint center">{{ t('sessionMenu.ratingTip') }}</p>
+          <section class="sx-card">
+            <div class="fs-fishycard"><Fishy :expr="f.rating >= 3 ? 'contento' : 'riposo'" :size="96" /><h2>{{ f.rating ? ratingWords[f.rating - 1] : t('giornate.edit.howQ') }}</h2></div>
+            <div class="fs-stars" role="group" :aria-label="t('sessionForm.fields.ratingLabel')">
+              <button v-for="n in 5" :key="n" type="button" class="fs-star" :class="{ on: n <= f.rating }" :aria-label="t('fishing.close.star', { n })" :aria-pressed="n <= f.rating" @click="f.rating = f.rating === n ? 0 : n">
+                <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z" /></svg>
+              </button>
+            </div>
+            <p class="sx-mu">{{ t('sessionMenu.ratingTip') }}</p>
+          </section>
         </template>
 
-        <!-- ACQUA E METEO -->
-        <template v-else-if="activeSection === 'waterweather'">
-          <div class="segment" role="group" :aria-label="t('sessionMenu.segment')">
-            <button type="button" :aria-pressed="wwTab === 'water'" :class="{ on: wwTab === 'water' }" @click="jumpTo('water')">{{ t('sessionMenu.water') }}</button>
-            <button type="button" :aria-pressed="wwTab === 'weather'" :class="{ on: wwTab === 'weather' }" @click="jumpTo('weather')">{{ t('sessionMenu.weather') }}</button>
-          </div>
-
-          <div id="mp-g-water" ref="waterGroup" class="fl-card group">
-            <p class="kind-note"><Waves :size="16" aria-hidden="true" /> {{ t('sessionMenu.waterKindNote', { kind: t('sessionMenu.waterKind.' + (f.waterType || 'mare')) }) }}</p>
-            <div class="card-head"><Waves :size="20" aria-hidden="true" /><div><h3>{{ waterSectionTitle }}</h3><p>{{ t('sessionMenu.waterSub') }}</p></div></div>
-
-            <template v-if="isSea">
-              <div class="mf">
-                <span id="mp-sea" class="fl-lab">{{ t('sessionMenu.seaStateLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-                <ChipGroup v-model="f.sea.seaState" :options="SEA_CHIPS" labelledby="mp-sea" />
-                <p class="fl-hint">{{ t('sessionForm.fields.seaStateInfo') }}</p>
-              </div>
-              <div class="mf two">
-                <div>
-                  <label class="fl-lab" for="mp-wh">{{ t('sessionMenu.waveHeight') }}</label>
-                  <input id="mp-wh" v-model="f.sea.waveHeight" type="text" inputmode="decimal" class="fl-inp fl-mono" :placeholder="t('sessionForm.fields.waveHeightPlaceholder')" aria-describedby="mp-wh-help" />
-                </div>
-                <div>
-                  <label class="fl-lab" for="mp-wp">{{ t('sessionMenu.wavePeriod') }}</label>
-                  <input id="mp-wp" v-model="f.sea.wavePeriod" type="text" inputmode="decimal" class="fl-inp fl-mono" :placeholder="t('sessionForm.fields.wavePeriodPlaceholder')" aria-describedby="mp-wh-help" />
-                </div>
-                <p id="mp-wh-help" class="fl-hint span2">{{ t('sessionForm.fields.waveHeightInfo') }} {{ t('sessionForm.fields.wavePeriodInfo') }}</p>
-              </div>
-              <div class="mf">
-                <span id="mp-tide" class="fl-lab">{{ t('sessionMenu.tideLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-                <ChipGroup v-model="f.sea.tide.state" :options="TIDE_CHIPS" labelledby="mp-tide" />
-                <p class="fl-hint">{{ t('sessionForm.fields.tideInfo') }}</p>
-              </div>
-              <div class="mf">
-                <label class="fl-lab" for="mp-tidenotes">{{ t('sessionMenu.tideNotesLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-                <input id="mp-tidenotes" v-model="f.sea.tide.notes" type="text" class="fl-inp" :placeholder="t('sessionForm.fields.tideNotesPlaceholder')" />
-              </div>
-            </template>
-
-            <template v-else-if="isRiver">
-              <div class="mf">
-                <span id="mp-level" class="fl-lab">{{ t('sessionMenu.levelLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-                <ChipGroup v-model="f.sea.waterLevel" :options="LEVEL_CHIPS" labelledby="mp-level" :cols="3" />
-                <p class="fl-hint">{{ t('sessionForm.fields.waterLevelInfo') }}</p>
-              </div>
-              <div class="mf">
-                <span id="mp-rcur" class="fl-lab">{{ t('sessionMenu.currentLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-                <ChipGroup v-model="f.sea.current" :options="RIVER_CHIPS" labelledby="mp-rcur" />
-                <p class="fl-hint">{{ t('sessionForm.fields.currentInfo') }}</p>
-              </div>
-            </template>
-
-            <div v-else class="mf">
-              <label class="fl-lab" for="mp-cur">{{ t('sessionMenu.currentLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-              <input id="mp-cur" v-model="f.sea.current" type="text" class="fl-inp" aria-describedby="mp-cur-help" :placeholder="t('sessionForm.fields.currentPlaceholder')" />
-              <p id="mp-cur-help" class="fl-hint">{{ t('sessionForm.fields.currentInfo') }}</p>
-            </div>
-            <div v-if="isSea" class="mf">
-              <label class="fl-lab" for="mp-cur">{{ t('sessionMenu.currentLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-              <input id="mp-cur" v-model="f.sea.current" type="text" class="fl-inp" aria-describedby="mp-cur-help" :placeholder="t('sessionForm.fields.currentPlaceholder')" />
-              <p id="mp-cur-help" class="fl-hint">{{ t('sessionForm.fields.currentInfo') }}</p>
-            </div>
-
-            <div class="mf two">
-              <div>
-                <label class="fl-lab" for="mp-col">{{ t('sessionMenu.colorLabel') }}</label>
-                <input id="mp-col" v-model="f.sea.waterColor" type="text" class="fl-inp" :placeholder="t('sessionForm.fields.waterColorPlaceholder')" aria-describedby="mp-col-help" />
-              </div>
-              <div>
-                <label class="fl-lab" for="mp-wt">{{ t('sessionMenu.tempWater') }}</label>
-                <div class="suffix"><input id="mp-wt" v-model.number="f.sea.waterTemp" type="number" step="0.5" inputmode="decimal" class="fl-inp fl-mono" aria-describedby="mp-col-help" /><span aria-hidden="true">°C</span></div>
-              </div>
-              <p id="mp-col-help" class="fl-hint span2">{{ t('sessionForm.fields.waterColorInfo') }}</p>
-            </div>
-          </div>
-
-          <div id="mp-g-weather" ref="weatherGroup" class="fl-card group">
-            <div class="card-head"><CloudSun :size="20" aria-hidden="true" /><div><h3>{{ t('sessionForm.sections.weather') }}</h3><p>{{ t('sessionMenu.weatherSub') }}</p></div></div>
-            <div class="mf">
-              <span id="mp-sky" class="fl-lab">{{ t('sessionMenu.sky') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-              <ChipGroup v-model="f.weather.condition" :options="SKY_CHIPS" labelledby="mp-sky" />
-            </div>
-            <div class="mf">
-              <span id="mp-wind" class="fl-lab">{{ t('sessionMenu.windDir') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></span>
-              <ChipGroup v-model="f.weather.windDirection" :options="WIND8" labelledby="mp-wind" :cols="4" />
-              <button type="button" class="wind-more" @click="windSheet = true"><Compass :size="16" aria-hidden="true" /> {{ t('sessionMenu.windMore') }}<span v-if="windIsIntermediate"> · {{ f.weather.windDirection }}</span></button>
-              <p class="fl-hint">{{ t('sessionMenu.windMoreHint') }}</p>
-            </div>
-            <div class="mf two">
-              <div>
-                <label class="fl-lab" for="mp-ws">{{ t('sessionMenu.windSpeed') }}</label>
-                <div class="suffix"><input id="mp-ws" v-model.number="f.weather.windSpeed" type="number" min="0" inputmode="decimal" class="fl-inp fl-mono" /><span aria-hidden="true">km/h</span></div>
-              </div>
-              <div>
-                <label class="fl-lab" for="mp-ta">{{ t('sessionMenu.tempAir') }}</label>
-                <div class="suffix"><input id="mp-ta" v-model.number="f.weather.tempAir" type="number" step="0.5" inputmode="decimal" class="fl-inp fl-mono" /><span aria-hidden="true">°C</span></div>
-              </div>
-            </div>
-            <div class="mf">
-              <label class="fl-lab" for="mp-pr">{{ t('sessionMenu.pressure') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-              <div class="suffix"><input id="mp-pr" v-model.number="f.weather.pressure" type="number" inputmode="numeric" class="fl-inp fl-mono" aria-describedby="mp-pr-help" /><span aria-hidden="true">hPa</span></div>
-              <p id="mp-pr-help" class="fl-hint">{{ t('sessionForm.fields.pressureInfo') }}</p>
-            </div>
-            <div class="mf">
-              <label class="fl-lab" for="mp-wn">{{ t('sessionMenu.weatherNotes') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-              <input id="mp-wn" v-model="f.weather.notes" type="text" class="fl-inp" :placeholder="t('sessionForm.fields.weatherNotesPlaceholder')" />
-            </div>
-          </div>
-        </template>
-
-        <!-- NOTE -->
-        <template v-else-if="activeSection === 'notes'">
-          <div class="fl-card">
-            <div class="card-head"><StickyNote :size="20" aria-hidden="true" /><div><h3>{{ t('sessionMenu.notes') }}</h3><p>{{ t('sessionMenu.notesPromptSub') }}</p></div></div>
-            <div class="mf">
-              <label class="fl-lab" for="mp-notes">{{ t('sessionMenu.notesLabel') }} <span class="opt">· {{ t('sessionMenu.optional') }}</span></label>
-              <textarea id="mp-notes" v-model="f.notes" class="fl-inp notes-area" rows="8" aria-describedby="mp-notes-help" :placeholder="t('sessionForm.fields.generalNotesPlaceholder')"></textarea>
-              <p id="mp-notes-help" class="fl-hint">{{ t('sessionMenu.notesHelp') }}</p>
-            </div>
-          </div>
-        </template>
-
-        </div>
-
-        <!-- Un solo «Salva» fisso in fondo -->
-        <div class="mp-actions">
-          <div v-if="!online || error" class="form-status" role="alert" :class="{ off: !online }">
-            <template v-if="!online"><WifiOff :size="16" aria-hidden="true" /> {{ t('sessionMenu.offline') }}</template>
-            <template v-else><AlertTriangle :size="16" aria-hidden="true" /> {{ t('sessionMenu.saveError') }}
-              <button type="button" class="status-retry" :disabled="saving" @click="handleSubmit">{{ t('sessionMenu.retry') }}</button></template>
-          </div>
-          <button type="submit" class="fl-btn1" :disabled="saving || !online">
-            <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span>
-            {{ saving ? t('sessionForm.saving') : t('sessionForm.menu.save') }}
+        <!-- D6: Mare e tempo -->
+        <template v-else-if="activeSection === 'seaweather'">
+          <button type="button" class="sx-btn m-press" :disabled="!canAutoFill || autoFilling || gpsLoading" @click="autoFillWeatherAndSea">
+            <span v-if="autoFilling || gpsLoading" class="m-spinner" style="width:20px;height:20px"></span><RefreshCw v-else :size="22" aria-hidden="true" /> {{ t('giornate.edit.recheck') }}
           </button>
-        </div>
-      </section>
+          <p v-if="autoFillMsg" class="fs-hint" :class="autoFillMsg.type === 'error' ? 'fs-err' : ''" :role="autoFillMsg.type === 'error' ? 'alert' : 'status'">{{ autoFillMsg.text }}</p>
+          <section v-if="isSea"><span id="mp-sea" class="fs-lab">{{ t('giornate.edit.seaQ') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-sea"><button v-for="x in SEA_CHIPS" :key="x.v" type="button" :aria-pressed="f.sea.seaState === x.v" @click="f.sea.seaState = f.sea.seaState === x.v ? '' : x.v">{{ x.l }}</button></div></section>
+          <section v-else-if="isRiver"><span id="mp-level" class="fs-lab">{{ t('sessionMenu.levelLabel') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-level"><button v-for="x in LEVEL_CHIPS" :key="x.v" type="button" :aria-pressed="f.sea.waterLevel === x.v" @click="f.sea.waterLevel = f.sea.waterLevel === x.v ? '' : x.v">{{ x.l }}</button></div></section>
+          <section><span id="mp-sky" class="fs-lab">{{ t('giornate.edit.skyQ') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-sky"><button v-for="x in SKY_CHIPS" :key="x.v" type="button" :aria-pressed="f.weather.condition === x.v" @click="f.weather.condition = f.weather.condition === x.v ? '' : x.v">{{ x.l }}</button></div></section>
+          <div class="fs-meas">
+            <b id="mp-wt-l">{{ t('giornate.edit.waterQ') }}</b>
+            <div class="fs-mrow">
+              <button type="button" class="fs-pm m-press" :aria-label="t('giornate.edit.less')" @click="stepWater(-1)"><Minus :size="30" :stroke-width="3" aria-hidden="true" /></button>
+              <div class="fs-val"><input id="mp-wt" v-model.number="f.sea.waterTemp" type="number" step="0.5" inputmode="decimal" aria-labelledby="mp-wt-l" placeholder="–" /><span>{{ t('giornate.edit.degrees') }}</span></div>
+              <button type="button" class="fs-pm m-press" :aria-label="t('giornate.edit.more')" @click="stepWater(1)"><Plus :size="30" :stroke-width="3" aria-hidden="true" /></button>
+            </div>
+          </div>
+          <ul class="sx-list" role="list"><li><button type="button" class="sx-row m-press" @click="openSection('numbers')">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><Gauge :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('giornate.edit.numbers') }}</b><span>{{ t('giornate.edit.numbersSub') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button></li></ul>
+          <p v-if="hasAutoData" class="sx-tip"><HelpCircle :size="22" aria-hidden="true" /><span>{{ t('giornate.edit.estimated') }}</span></p>
+        </template>
+
+        <!-- D13: Numeri precisi -->
+        <template v-else-if="activeSection === 'numbers'">
+          <h2 class="sx-h">{{ t('giornate.numbers.sea') }}</h2>
+          <template v-if="isSea">
+            <div class="fs-two">
+              <label><span class="fs-lab">{{ t('giornate.edit.waveH') }}</span><input id="mp-wh" v-model="f.sea.waveHeight" type="text" inputmode="decimal" class="fs-inp" :placeholder="t('sessionForm.fields.waveHeightPlaceholder')" /></label>
+              <label><span class="fs-lab">{{ t('giornate.edit.waveP') }}</span><input id="mp-wp" v-model="f.sea.wavePeriod" type="text" inputmode="decimal" class="fs-inp" :placeholder="t('sessionForm.fields.wavePeriodPlaceholder')" /></label>
+            </div>
+            <section><span id="mp-tide" class="fs-lab">{{ t('giornate.numbers.tide') }}</span>
+              <div class="fs-chips" role="group" aria-labelledby="mp-tide"><button v-for="x in TIDE_CHIPS" :key="x.v" type="button" :aria-pressed="f.sea.tide.state === x.v" @click="f.sea.tide.state = f.sea.tide.state === x.v ? '' : x.v">{{ x.l }}</button></div></section>
+            <label><span class="fs-lab">{{ t('giornate.numbers.tideNotes') }}</span><input id="mp-tidenotes" v-model="f.sea.tide.notes" type="text" class="fs-inp" :placeholder="t('sessionForm.fields.tideNotesPlaceholder')" /></label>
+          </template>
+          <label><span class="fs-lab">{{ t('giornate.numbers.current') }}</span><input id="mp-cur" v-model="f.sea.current" type="text" class="fs-inp" :placeholder="t('sessionForm.fields.currentPlaceholder')" /></label>
+          <label><span class="fs-lab">{{ t('giornate.edit.colorQ') }}</span><input id="mp-col" v-model="f.sea.waterColor" type="text" class="fs-inp" :placeholder="t('sessionForm.fields.waterColorPlaceholder')" /></label>
+          <section class="sx-card">
+            <h2 class="sx-t">{{ t('giornate.edit.riverIf') }}</h2>
+            <span id="mp-level2" class="fs-lab">{{ t('giornate.edit.riverWater') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-level2"><button v-for="x in LEVEL_CHIPS" :key="x.v" type="button" :aria-pressed="f.sea.waterLevel === x.v" @click="f.sea.waterLevel = f.sea.waterLevel === x.v ? '' : x.v">{{ x.l }}</button></div>
+            <span id="mp-rcur" class="fs-lab">{{ t('giornate.edit.riverRun') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="mp-rcur"><button v-for="x in RIVER_CHIPS" :key="x.v" type="button" :aria-pressed="f.sea.current === x.v" @click="f.sea.current = f.sea.current === x.v ? '' : x.v">{{ x.l }}</button></div>
+          </section>
+          <h2 class="sx-h">{{ t('giornate.numbers.weather') }}</h2>
+          <ul class="sx-list" role="list"><li><button type="button" class="sx-row m-press" @click="windSheet = true">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><Compass :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('giornate.edit.windFrom') }}</b><span>{{ f.weather.windDirection || t('sessionMenu.windMore') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button></li></ul>
+          <div class="fs-two">
+            <label><span class="fs-lab">{{ t('giornate.edit.windKmh') }}</span><input id="mp-ws" v-model.number="f.weather.windSpeed" type="number" min="0" inputmode="decimal" class="fs-inp" /></label>
+            <label><span class="fs-lab">{{ t('giornate.edit.airDeg') }}</span><input id="mp-ta" v-model.number="f.weather.tempAir" type="number" step="0.5" inputmode="decimal" class="fs-inp" /></label>
+          </div>
+          <label><span class="fs-lab">{{ t('giornate.numbers.pressure') }}</span><span class="fs-inp-ic"><Gauge :size="22" aria-hidden="true" /><input id="mp-pr" v-model.number="f.weather.pressure" type="number" inputmode="numeric" class="fs-inp" placeholder="hPa" /></span></label>
+          <label><span class="fs-lab">{{ t('giornate.edit.weatherNotes') }}</span><textarea id="mp-wn" v-model="f.weather.notes" class="fs-inp" rows="3" :placeholder="t('sessionForm.fields.weatherNotesPlaceholder')"></textarea></label>
+        </template>
+
+        <!-- D12: Altro sul posto -->
+        <template v-else-if="activeSection === 'location'">
+          <label><span class="fs-lab">{{ t('giornate.edit.nick') }}</span><span class="fs-inp-ic"><Star :size="22" aria-hidden="true" /><input id="mp-spot" v-model="f.location.spot" type="text" class="fs-inp" :placeholder="t('sessionForm.fields.spotPlaceholder')" /></span></label>
+          <label><span class="fs-lab">{{ t('giornate.edit.remember') }}</span><textarea id="mp-locnotes" v-model="f.location.notes" class="fs-inp" rows="4" :placeholder="t('sessionForm.fields.locationNotesPlaceholder')"></textarea></label>
+          <ul class="sx-kv">
+            <li><span>{{ t('giornate.numbers.region') }}</span><b>{{ f.location.region || '–' }}</b></li>
+            <li><span>{{ t('giornate.edit.lat') }}</span><b>{{ f.location.coords.lat ?? '–' }}</b></li>
+            <li><span>{{ t('giornate.edit.lng') }}</span><b>{{ f.location.coords.lng ?? '–' }}</b></li>
+          </ul>
+          <p class="sx-tip"><Lock :size="22" aria-hidden="true" /><span>{{ t('giornate.edit.locked') }}</span></p>
+        </template>
+
+        <!-- D14: Appunti -->
+        <template v-else-if="activeSection === 'notes'">
+          <label><span class="fs-lab">{{ t('giornate.edit.notesQ') }}</span><textarea id="mp-notes" v-model="f.notes" class="fs-inp gs-big" rows="8" :placeholder="t('sessionForm.fields.generalNotesPlaceholder')"></textarea></label>
+          <p class="fs-hint">{{ t('giornate.edit.notesSee') }}</p>
+        </template>
+
+        <!-- D7: Chi la vede -->
+        <template v-else-if="activeSection === 'visibility'">
+          <ul class="sx-list" role="radiogroup" :aria-label="t('sessionMenu.visibility')">
+            <li v-for="v in VIS" :key="v.id">
+              <button type="button" class="sx-row m-press" :class="{ 'gs-sel': f.visibility === v.id }" role="radio" :aria-checked="f.visibility === v.id" @click="f.visibility = v.id">
+                <span class="sx-o" :class="v.cls" aria-hidden="true"><component :is="v.icon" :size="24" /></span>
+                <span class="sx-rt"><b>{{ v.t }}</b><span>{{ v.s }}</span></span>
+                <span class="gs-radio" :class="{ on: f.visibility === v.id }" aria-hidden="true"><Check v-if="f.visibility === v.id" :size="22" :stroke-width="3.2" /></span>
+              </button>
+            </li>
+          </ul>
+          <button v-if="f.visibility === 'group'" type="button" class="sx-btn m-press" @click="openSection('groups')"><Users :size="22" aria-hidden="true" /> {{ t('giornate.edit.pickGroups') }}</button>
+          <p class="sx-tip"><MapPin :size="22" aria-hidden="true" /><span>{{ t('giornate.edit.precise') }}</span></p>
+        </template>
+
+        <!-- D15: Quali gruppi -->
+        <template v-else-if="activeSection === 'groups'">
+          <ul v-if="groups.length" class="sx-list" role="list">
+            <li v-for="g in groups" :key="g._id">
+              <label class="sx-row m-press gs-grp">
+                <span class="sx-o" aria-hidden="true"><Users :size="24" /></span>
+                <span class="sx-rt"><b>{{ g.name }}</b><span v-if="g.members?.length">{{ t('giornate.edit.people', { n: g.members.length }, g.members.length) }}</span></span>
+                <input type="checkbox" class="gs-chk" :value="g._id" v-model="f.allowedGroups" />
+                <span class="gs-radio" :class="{ on: f.allowedGroups.includes(g._id) }" aria-hidden="true"><Check v-if="f.allowedGroups.includes(g._id)" :size="22" :stroke-width="3.2" /></span>
+              </label>
+            </li>
+          </ul>
+          <p v-else class="sx-note">{{ t('sessionForm.fields.noGroups') }}</p>
+          <RouterLink to="/groups" class="sx-btn m-press"><Plus :size="22" aria-hidden="true" /> {{ t('giornate.edit.newGroup') }}</RouterLink>
+        </template>
+
+        <div class="fs-bar"><div class="fs-bar-in">
+          <p v-if="!online" class="fs-hint" role="status">{{ t('sessionMenu.offline') }}</p>
+          <p v-else-if="error" class="fs-err" role="alert">{{ t('sessionMenu.saveError') }}</p>
+          <button v-if="activeSection === 'groups'" type="button" class="sx-btn sx-btn-main m-press" @click="activeSection = 'visibility'"><Check :size="26" aria-hidden="true" /> {{ t('giornate.edit.okay') }}</button>
+          <button v-else type="submit" class="sx-btn sx-btn-main m-press" :disabled="saving || !online">
+            <span v-if="saving" class="m-spinner" style="width:20px;height:20px"></span><Check v-else :size="26" aria-hidden="true" /> {{ saving ? t('sessionForm.saving') : t('giornate.edit.save') }}
+          </button>
+        </div></div>
+      </template>
+
+      <!-- D9: Cancello questa giornata? -->
+      <AskSheet v-model="askDelete" :title="t('giornate.edit.askDelTitle')" :text="askDelText" :safe="t('giornate.edit.askKeep')" :risky="t('giornate.edit.askDelYes')" @yes="askDelete = false; $emit('delete')" />
+      <!-- D18: Esci senza salvare? -->
+      <AskSheet v-model="leaveAsk" :title="t('giornate.edit.askLeaveTitle')" :text="t('giornate.edit.askLeaveText')" :safe="t('giornate.edit.askStay')" :risky="t('giornate.edit.askLeave')" :icon="LogOut" @yes="settleLeave(true)" @no="settleLeave(false)" />
     </div>
 
-    <!-- Foglio: le 16 direzioni del vento -->
+    <!-- Le 16 direzioni del vento -->
     <BottomSheet v-model="windSheet" :label="t('sessionMenu.windSheetTitle')">
-      <div class="vis-sheet">
-        <h2 class="vis-title">{{ t('sessionMenu.windSheetTitle') }}</h2>
-        <ChipGroup :model-value="f.weather.windDirection" :options="WIND16" :label="t('sessionMenu.windSheetTitle')" :cols="2" @update:model-value="pickWind" />
-        <button type="button" class="fl-btn1" @click="windSheet = false">{{ t('sessionMenu.done') }}</button>
+      <div class="fs-sheet">
+        <h2>{{ t('sessionMenu.windSheetTitle') }}</h2>
+        <div class="fs-chips"><button v-for="w in WIND16" :key="w.v" type="button" :aria-pressed="f.weather.windDirection === w.v" @click="pickWind(f.weather.windDirection === w.v ? '' : w.v)">{{ w.l }} · {{ w.sub }}</button></div>
+        <button type="button" class="sx-btn sx-btn-main m-press" @click="windSheet = false">{{ t('sessionMenu.done') }}</button>
       </div>
     </BottomSheet>
-
-
-    <!-- Foglio dal basso: visibilità -->
-    <BottomSheet v-model="visSheet" :label="t('sessionMenu.sheetTitle')">
-      <div class="vis-sheet">
-        <h2 class="vis-title">{{ t('sessionMenu.sheetTitle') }}</h2>
-        <div class="vis-opts" role="radiogroup" :aria-label="t('sessionMenu.visibility')">
-          <button v-for="v in ['private', 'users', 'group']" :key="v" type="button" class="vis-opt" :class="{ on: f.visibility === v }" role="radio" :aria-checked="f.visibility === v" @click="f.visibility = v">
-            <strong>{{ t(`sessionForm.visibility.${v}`) }}</strong>
-            <small>{{ t(`session.ongoing.${({ private: 'visPrivateHint', users: 'visUsersHint', group: 'visGroupHint' })[v]}`) }}</small>
-          </button>
-        </div>
-        <div v-if="f.visibility === 'group'" class="group-checkboxes">
-          <label v-for="g in groups" :key="g._id" class="group-check"><input type="checkbox" :value="g._id" v-model="f.allowedGroups" /> {{ g.name }}</label>
-          <span v-if="!groups.length" class="text-muted" style="font-size:0.9rem">{{ t('sessionForm.fields.noGroups') }}</span>
-        </div>
-        <button type="button" class="fl-btn1" @click="visSheet = false">{{ t('sessionMenu.done') }}</button>
-      </div>
-    </BottomSheet>
-
     <!-- AZIONI -->
     <div v-if="mode === 'essential'" class="fs-bar">
       <div class="fs-bar-in">
@@ -413,7 +337,7 @@
         <button type="button" class="fs-link" :aria-pressed="concluded" @click="concluded = !concluded">{{ concluded ? t('fishing.where.nowInstead') : t('fishing.where.already') }}</button>
       </div>
     </div>
-    <div v-else-if="menuMode ? (menuHome && (!online || error)) : true" class="form-actions">
+    <div v-else-if="!menuMode" class="form-actions">
       <div v-if="(!online || error)" class="form-status" role="alert" :class="{ off: !online }">
         <template v-if="!online"><WifiOff :size="16" /> {{ t('sessionMenu.offline') }}</template>
         <template v-else><AlertTriangle :size="16" /> {{ t('sessionMenu.saveError') }}
@@ -433,7 +357,10 @@
 
 <script setup>
   import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-  import { Search, Globe, Clock, Fish, ChevronRight, ArrowLeft, MapPin, RefreshCw, Trash2, FileText, Waves, Star, Eye, StickyNote, WifiOff, AlertTriangle, Check, Lock, Compass, CloudSun, Sun, Cloud, CloudRain, Wind, CloudFog, Droplet, Droplets } from 'lucide-vue-next'
+  import { Search, Globe, Clock, Fish, ChevronRight, ArrowLeft, MapPin, RefreshCw, Trash2, FileText, Waves, Star, Eye, StickyNote, WifiOff, AlertTriangle, Check, Lock, Compass, CloudSun, Sun, Cloud, CloudRain, Wind, CloudFog, Droplet, Droplets, Minus, Plus, HelpCircle, Gauge, Users, Pencil, Camera, LogOut, Calendar, Heart } from 'lucide-vue-next'
+  import PageHeader from '../PageHeader.vue'
+  import Fishy from '../Fishy.vue'
+  import AskSheet from '../giornate/AskSheet.vue'
   const MENU_ICONS = { general: FileText, location: MapPin, rating: Star, waterweather: Waves, visibility: Eye, notes: StickyNote }
   import { useI18n } from 'vue-i18n'
   import ChipGroup from './ChipGroup.vue'
@@ -456,6 +383,7 @@
   import { useFavoritesStore } from '../../stores/favorites.js'
   import '../../assets/weather-simple.css'
   import '../../assets/fishing-simple.css'
+  import '../../assets/giornate-simple.css'
 
   const { t, tm, rt, locale } = useI18n()
   const { toast } = useToast()
@@ -549,37 +477,67 @@
     mq.addEventListener?.('change', onMq)
   })
   onBeforeUnmount(() => mq?.removeEventListener?.('change', onMq))
-  watch([menuMode, isDesktop], ([m, d]) => { if (m && d && !activeSection.value) activeSection.value = 'general' }, { immediate: true })
 
   function openSection(id) {
     activeSection.value = id
     showErr.value = false
     nextTick(() => window.scrollTo({ top: 0 }))
   }
-  // Visibilità = foglio dal basso (dialogo centrato su desktop), tutte le altre voci = pagina a sé
-  function openRow(id) {
-    if (id === 'visibility') { visSheet.value = true; return }
-    if (isDesktop.value && activeSection.value && activeSection.value !== id) { leaveSection(id); return }
-    if (activeSection.value !== id) openSection(id)
+  const PARENT = { numbers: 'seaweather', groups: 'visibility' }
+  const nextDay = computed(() => !!f.value.endDate && f.value.endDate > f.value.date)
+  function setNextDay(on) {
+    if (!on) { f.value.endDate = ''; return }
+    const d = new Date(`${f.value.date || new Date().toISOString().slice(0, 10)}T12:00:00`)
+    d.setDate(d.getDate() + 1)
+    f.value.endDate = d.toISOString().slice(0, 10)
   }
-  function sectionLabel(id) {
-    return { general: t('sessionMenu.general'), rating: t('sessionMenu.rating'), waterweather: t('sessionMenu.waterWeather'), notes: t('sessionMenu.notes') }[id] || t(`sessionForm.sections.${id}`)
-  }
-  const menuGroups = computed(() => {
-    const done = t('sessionForm.menu.filled'), todo = t('sessionForm.menu.toAdd')
-    const hasObj = o => Object.values(o || {}).some(v => v && typeof v === 'object' ? hasObj(v) : (v !== '' && v !== null && v !== undefined && v !== 0))
-    const row = (id, title, sub, ok, status) => ({ id, title, sub, done: ok, status: status || (ok ? done : todo) })
+  function stepWater(d) { const v = Number(f.value.sea.waterTemp); f.value.sea.waterTemp = Math.round(((Number.isFinite(v) ? v : 12) + d) * 2) / 2 }
+  const placeInput = ref(null)
+  const askDelete = ref(false)
+  const askDelText = computed(() => {
+    const nf = f.value.catches?.length || 0, np = mediaCount.value
+    const parts = []
+    if (nf) parts.push(t('giornate.edit.askDelFish', { n: nf }, nf))
+    if (np) parts.push(t('giornate.edit.askDelPhotos', { n: np }, np))
+    return parts.length ? t('giornate.edit.askDelText', { things: parts.join(` ${t('giornate.edit.and')} `) }) : t('giornate.edit.askDelNone')
+  })
+  const mediaCount = computed(() => (f.value.media?.length || 0) + (f.value.catches || []).reduce((n, c) => n + (c.media?.length || 0), 0))
+  // «Esci senza salvare?» (D18): la risposta arriva dal foglio
+  const leaveAsk = ref(false)
+  let leaveResolve = null
+  function askLeave() { leaveAsk.value = true; return new Promise(r => { leaveResolve = r }) }
+  function settleLeave(ok) { leaveAsk.value = false; const r = leaveResolve; leaveResolve = null; if (r) r(ok) }
+  const VIS = computed(() => [
+    { id: 'private', icon: Lock, cls: 'sx-o-sun', t: t('sessionForm.visibility.private'), s: t('session.ongoing.visPrivateHint') },
+    { id: 'group', icon: Users, cls: '', t: t('sessionForm.visibility.group'), s: t('giornate.edit.pickWhich') },
+    { id: 'users', icon: Eye, cls: 'sx-o-sea', t: t('sessionForm.visibility.users'), s: t('session.ongoing.visUsersHint') }
+  ])
+  const pageTitle = computed(() => ({
+    general: t('giornate.edit.whenWhere'), rating: t('giornate.edit.howWent'), seaweather: t('giornate.edit.seaWeather'), numbers: t('giornate.edit.numbers'), location: t('giornate.edit.otherPlace'),
+    notes: t('giornate.edit.notes'), visibility: t('giornate.edit.whoSees'), groups: t('giornate.edit.whichGroups')
+  }[activeSection.value] || t('giornate.edit.title')))
+  const pageSub = computed(() => ({
+    seaweather: t('giornate.edit.seaWeatherSub'), numbers: t('giornate.edit.numbersHead'), location: t('giornate.edit.otherPlaceSub'), notes: t('giornate.edit.notesSub'), visibility: t('giornate.edit.whoSeesSub'), groups: t('giornate.edit.whichGroupsSub')
+  }[activeSection.value] ?? (activeSection.value ? '' : headSub.value)))
+  const rowsMain = computed(() => {
+    const day = f.value.date ? new Date(`${f.value.date}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : ''
+    const when = [day, f.value.startTime ? t('giornate.edit.fromTime', { time: f.value.startTime.replace(/^0/, '') }) : '', f.value.location.name].filter(Boolean).join(', ')
+    const n = f.value.catches?.length || 0
     return [
-      { id: 'main', title: t('sessionMenu.main'), rows: [
-        row('general', t('sessionMenu.general'), t('sessionMenu.generalSub'), !!f.value.date),
-        row('location', t('sessionForm.sections.location'), t('sessionForm.menu.sub.location'), !!f.value.location.name),
-        row('rating', t('sessionMenu.rating'), t('sessionMenu.ratingSub'), f.value.rating > 0, f.value.rating > 0 ? `${f.value.rating}/5` : t('sessionMenu.ratingNone'))
-      ] },
-      { id: 'other', title: t('sessionMenu.other'), rows: [
-        row('waterweather', t('sessionMenu.waterWeather'), t('sessionMenu.waterWeatherSub'), hasObj(f.value.sea) || hasObj(f.value.weather)),
-        row('visibility', t('sessionMenu.visibility'), t('sessionMenu.sheetTitle'), true, t(`sessionForm.visibility.${f.value.visibility || 'private'}`)),
-        row('notes', t('sessionMenu.notes'), t('sessionMenu.notesSub'), !!f.value.notes, f.value.notes ? done : t('sessionMenu.notesEmpty'))
-      ] }
+      { id: 'general', icon: Calendar, cls: '', title: t('giornate.edit.whenWhere'), sub: when || t('sessionForm.menu.toAdd'), done: !!f.value.date && !!f.value.location.name },
+      { id: 'fish', icon: Fish, cls: 'sx-o-sea', title: t('giornate.edit.fish'), sub: t('giornate.list.fish', { n }, n), done: n > 0, to: f.value._id ? `/session/${f.value._id}#section-catches` : null },
+      { id: 'rating', icon: Star, cls: 'sx-o-sun', title: t('giornate.edit.howWent'), sub: f.value.rating > 0 ? ratingWords.value[f.value.rating - 1] : t('giornate.edit.notSaid'), done: f.value.rating > 0 }
+    ]
+  })
+  const rowsMore = computed(() => {
+    const hasObj = o => Object.values(o || {}).some(v => v && typeof v === 'object' ? hasObj(v) : (v !== '' && v !== null && v !== undefined && v !== 0))
+    const dm = f.value.media?.length || 0
+    return [
+      { id: 'seaweather', icon: Waves, cls: 'sx-o-sea', title: t('giornate.edit.seaWeather'), sub: hasObj(f.value.sea) || hasObj(f.value.weather) ? t('giornate.edit.auto') : t('giornate.edit.nothingYet'), done: hasObj(f.value.sea) || hasObj(f.value.weather) },
+      { id: 'location', icon: MapPin, cls: '', title: t('giornate.edit.otherPlace'), sub: f.value.location.spot || f.value.location.notes ? [f.value.location.spot, f.value.location.notes].filter(Boolean).join(', ') : t('giornate.edit.otherPlaceSub'), done: !!(f.value.location.spot || f.value.location.notes) },
+      { id: 'media', icon: Camera, cls: 'sx-o-sun', title: t('giornate.photo.title'), sub: dm ? t('giornate.edit.ofDay', { n: dm }) : t('giornate.edit.nothingYet'), done: dm > 0, to: f.value._id ? `/session/${f.value._id}?foto=1` : null },
+      { id: 'notes', icon: FileText, cls: '', title: t('giornate.edit.notes'), sub: f.value.notes ? f.value.notes.slice(0, 40) : t('giornate.edit.nothingYet'), done: !!f.value.notes },
+      { id: 'visibility', icon: Lock, cls: 'sx-o-sun', title: t('giornate.edit.whoSees'), sub: t(`sessionForm.visibility.${f.value.visibility || 'private'}`), done: true }
     ]
   })
 
@@ -972,7 +930,7 @@
   // Uscita da una sezione verso il menu: con modifiche non salvate chiede conferma e poi le scarta
   async function leaveSection(target = null) {
     if (isDirty()) {
-      const ok = await confirmDialog(t('unsaved.message'), { title: t('unsaved.title'), confirmLabel: t('unsaved.leave'), cancelLabel: t('unsaved.stay') })
+      const ok = await askLeave()
       if (!ok) return
       const prev = f.value.location
       const restored = JSON.parse(savedSnap || baseSnap.value)
@@ -985,7 +943,7 @@
     }
     if (target) { openSection(target); return }
     showErr.value = false
-    activeSection.value = null
+    activeSection.value = PARENT[activeSection.value] || null
   }
 
   // Salvataggio di una sezione riuscito: si torna al menu
@@ -994,11 +952,11 @@
     sectionSavePending = false
     if (props.error) return
     savedSnap = baseSnap.value
-    if (activeSection.value && !isDesktop.value) activeSection.value = null
+    if (activeSection.value) activeSection.value = null
   })
   // Dentro una sezione, «indietro» (freccia o gesto) torna al menu dell'uscita invece di uscire dalla pagina
   onBeforeRouteLeave(() => {
-    if (menuMode.value && activeSection.value && !isDesktop.value) { leaveSection(); return false }
+    if (menuMode.value && activeSection.value) { leaveSection(); return false }
     return true
   })
   // Con il menu a sezioni si salva dentro ogni sezione: l'avviso vale solo per la nuova uscita
@@ -1026,7 +984,7 @@
     }
     if (menuMode.value) {
       showErr.value = true
-      const bad = !f.value.date || endBeforeStart.value ? 'general' : (!f.value.location.name?.trim() ? 'location' : null)
+      const bad = !f.value.date || endBeforeStart.value || !f.value.location.name?.trim() ? 'general' : null
       if (bad) {
         if (activeSection.value !== bad) openSection(bad)
         showErr.value = true
