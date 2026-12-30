@@ -1,103 +1,51 @@
 <template>
-  <div>
-    <PageHeader :title="t('nav.friends')" back />
+  <div class="am">
+    <PageHeader :title="t('amici.friends.title')" back tone="amici" />
 
-    <!-- Ricerca utenti -->
-    <div class="search-card">
-      <div class="search-wrap">
-        <Search :size="16" class="search-icon" />
-        <input v-model="query" type="text" class="search-input" :aria-label="t('friends.search.label')" :placeholder="t('friends.search.placeholder')" @input="onSearch" />
-      </div>
-      <ul v-if="query.trim().length >= 2" class="search-results">
-        <li v-for="u in userStore.results" :key="u._id" class="search-result-row">
-          <RouterLink :to="`/users/${u._id}`" class="member-info">
-            <img alt="" v-if="u.avatar" :src="u.avatar" class="mini-avatar" />
-            <span v-else class="mini-placeholder">{{ initials(u) }}</span>
-            <span class="member-text">
-              <span class="member-name">{{ u.displayName || u.email }}</span>
-              <span v-if="u.displayName && u.email" class="member-email">{{ u.email }}</span>
-            </span>
-          </RouterLink>
-          <button
-            class="btn btn-secondary btn-sm"
-            :disabled="requestStatus[u._id] === 'sending'"
-            v-if="!statusFor(u._id)"
-            @click="sendRequest(u)"
-          >{{ t('friends.actions.add') }}</button>
-          <span v-else class="badge badge-ocean">{{ t(`friends.status.${statusFor(u._id)}`) }}</span>
-        </li>
-        <li v-if="!userStore.loading && !userStore.results.length" class="no-results">{{ t('friends.search.noResults') }}</li>
-      </ul>
-    </div>
+    <!-- Cerca una persona (F9) -->
+    <label class="am-search">
+      <Search :size="22" aria-hidden="true" />
+      <input v-model="query" type="text" class="fs-inp" :aria-label="t('friends.search.label')" :placeholder="t('amici.friends.searchPlaceholder')" autocomplete="off" @input="onSearch" />
+    </label>
+    <ul v-if="query.trim().length >= 2" class="am-people" :aria-label="t('friends.search.label')">
+      <AmPerson v-for="u in userStore.results" :key="u._id" :user="u" :sub="u.displayName && u.email ? u.email : ''" :to="`/users/${u._id}`">
+        <button v-if="!statusFor(u._id)" type="button" class="am-pill" :disabled="requestStatus[u._id] === 'sending'" @click="sendRequest(u)">{{ t('amici.friends.addThem') }}</button>
+        <span v-else class="am-badge am-badge-sea">{{ t(`friends.status.${statusFor(u._id)}`) }}</span>
+      </AmPerson>
+      <li v-if="!userStore.loading && !userStore.results.length" class="sx-p" style="padding:16px">{{ t('friends.search.noResults') }}</li>
+    </ul>
 
     <!-- Richieste ricevute -->
-    <section v-if="friendStore.received.length" class="section-block">
-      <h2 class="section-label">{{ t('friends.received.title') }} · {{ friendStore.received.length }}</h2>
-      <div class="people-list">
-        <div v-for="r in friendStore.received" :key="r._id" class="member-row">
-          <RouterLink :to="`/users/${r.requester._id}`" class="member-info">
-            <img alt="" v-if="r.requester.avatar" :src="r.requester.avatar" class="mini-avatar" />
-            <span v-else class="mini-placeholder">{{ initials(r.requester) }}</span>
-            <span class="member-text">
-              <span class="member-name">{{ r.requester.displayName || r.requester.email }}</span>
-              <span v-if="r.requester.displayName && r.requester.email" class="member-email">{{ r.requester.email }}</span>
-            </span>
-          </RouterLink>
-          <div class="row-actions">
-            <button class="icon-btn icon-btn-bordered" :title="t('friends.actions.decline')" :aria-label="t('friends.actions.decline')" @click="decline(r)"><AppIcon name="chiudi" :size="18" /></button>
-            <button class="btn btn-primary btn-sm" @click="accept(r)">{{ t('friends.actions.accept') }}</button>
-          </div>
-        </div>
+    <section v-for="r in friendStore.received" :key="r._id" class="am-ask" :aria-label="t('friends.received.title')">
+      <RouterLink :to="`/users/${r.requester._id}`" class="am-ask-top am-person-main">
+        <UserAvatar :user="r.requester" :size="56" plain />
+        <span class="am-pt"><b>{{ r.requester.displayName || r.requester.email }}</b><small>{{ t('amici.friends.wantsToBe') }}</small></span>
+      </RouterLink>
+      <div class="am-ask-btns">
+        <button type="button" class="sx-btn am-btn-yes" @click="accept(r)"><Check :size="22" aria-hidden="true" /> {{ t('friends.actions.accept') }}</button>
+        <button type="button" class="sx-btn" @click="decline(r)">{{ t('amici.friends.noThanks') }}</button>
       </div>
     </section>
 
     <!-- Richieste inviate -->
-    <section v-if="friendStore.sent.length" class="section-block">
-      <h2 class="section-label">{{ t('friends.sent.title') }} · {{ friendStore.sent.length }}</h2>
-      <div class="people-list">
-        <div v-for="r in friendStore.sent" :key="r._id" class="member-row">
-          <RouterLink :to="`/users/${r.recipient._id}`" class="member-info">
-            <img alt="" v-if="r.recipient.avatar" :src="r.recipient.avatar" class="mini-avatar" />
-            <span v-else class="mini-placeholder">{{ initials(r.recipient) }}</span>
-            <span class="member-text">
-              <span class="member-name">{{ r.recipient.displayName || r.recipient.email }}</span>
-              <span v-if="r.recipient.displayName && r.recipient.email" class="member-email">{{ r.recipient.email }}</span>
-            </span>
-          </RouterLink>
-          <button class="btn btn-ghost btn-sm" @click="cancel(r)">{{ t('friends.actions.cancel') }}</button>
-        </div>
-      </div>
-    </section>
+    <template v-if="friendStore.sent.length">
+      <h2 class="am-h">{{ t('amici.friends.sentTitle') }}</h2>
+      <ul class="am-people">
+        <AmPerson v-for="r in friendStore.sent" :key="r._id" :user="r.recipient" :sub="t('amici.friends.waiting')" :to="`/users/${r.recipient._id}`">
+          <button type="button" class="am-pill" @click="cancel(r)">{{ t('amici.friends.cancelAsk') }}</button>
+        </AmPerson>
+      </ul>
+    </template>
 
     <!-- Lista amici -->
-    <section class="section-block">
-      <h2 class="section-label">{{ t('friends.list.title') }}<template v-if="friendStore.friends.length"> · {{ friendStore.friends.length }}</template></h2>
-
-      <div v-if="friendStore.loading" class="state-center"><div class="m-spinner"></div></div>
-
-      <div v-else-if="!friendStore.friends.length" class="state-center">
-        <div style="font-size:3rem; display:flex; justify-content:center"><Users :size="48" /></div>
-        <p class="text-muted mt-1">{{ t('friends.list.empty') }}</p>
-      </div>
-
-      <div v-else class="people-list">
-        <div v-for="f in friendStore.friends" :key="f._id" class="member-row">
-          <RouterLink :to="`/users/${f._id}`" class="member-info">
-            <img alt="" v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
-            <span v-else class="mini-placeholder">{{ initials(f) }}</span>
-            <span class="member-text">
-              <span class="member-name">{{ f.displayName || f.email }}</span>
-              <span v-if="f.displayName && f.email" class="member-email">{{ f.email }}</span>
-            </span>
-          </RouterLink>
-          <div class="row-actions">
-            <RouterLink :to="`/chat/${f._id}`" class="icon-btn icon-btn-primary" :title="t('friends.actions.message')" :aria-label="t('friends.actions.message')">
-              <AppIcon name="community" :size="18" />
-            </RouterLink>
-          </div>
-        </div>
-      </div>
-    </section>
+    <h2 class="am-h">{{ t('amici.friends.count', { n: friendStore.friends.length }, friendStore.friends.length) }}</h2>
+    <div v-if="friendStore.loading" class="state-center"><div class="m-spinner"></div></div>
+    <p v-else-if="!friendStore.friends.length" class="sx-card sx-p"><Users :size="32" aria-hidden="true" /> {{ t('friends.list.empty') }}</p>
+    <ul v-else class="am-people">
+      <AmPerson v-for="f in friendStore.friends" :key="f._id" :user="f" :sub="f.location?.name || (f.displayName && f.email ? f.email : '')" :to="`/users/${f._id}`">
+        <RouterLink :to="`/chat/${f._id}`" class="am-pill am-pill-sea" :aria-label="`${t('friends.actions.message')}: ${f.displayName || f.email}`"><MessageSquare :size="20" aria-hidden="true" /> {{ t('amici.friends.write') }}</RouterLink>
+      </AmPerson>
+    </ul>
   </div>
 </template>
 
@@ -105,11 +53,15 @@
 import { confirmDialog } from '../composables/useConfirm.js'
 import { toInitials } from '../utils/initials.js'
 import PageHeader from '../components/PageHeader.vue'
-import AppIcon from '../components/AppIcon.vue'
+import AmPerson from '../components/amici/AmPerson.vue'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/amici-simple.css'
 import { ref, reactive, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import UserAvatar from '../components/UserAvatar.vue'
 import { useI18n } from 'vue-i18n'
-import { Users, Search } from 'lucide-vue-next'
+import { Users, Search, MessageSquare, Check } from 'lucide-vue-next'
 import { useFriendStore } from '../stores/friends.js'
 import { useUserStore } from '../stores/users.js'
 import { useDebouncedFn } from '../composables/useDebouncedFn.js'
@@ -183,39 +135,5 @@ async function removeFriend(f) {
 </script>
 
 <style scoped>
-.search-card  { @apply mb-4 relative; }
-.search-wrap { @apply relative; }
-.search-icon { @apply absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none; }
-.search-input { @apply w-full min-h-[48px] rounded-xl pl-10 pr-4 text-sm; }
-.section-label { @apply text-xs font-bold uppercase text-muted mb-2 mt-5; letter-spacing: 0.14em; }
-.search-results {
-  @apply flex flex-col gap-1 mt-2 max-h-64 overflow-y-auto;
-}
-.search-result-row { @apply flex items-center justify-between gap-2 py-1.5; }
-.search-result-row .btn, .search-result-row .badge { @apply shrink-0 whitespace-nowrap; }
-.no-results { @apply text-muted text-sm py-2; }
-
-.section-block { @apply mb-4; }
-
-.people-list { @apply flex flex-col gap-2; }
-.member-row  { @apply flex items-center justify-between gap-2 px-3 min-h-[64px] bg-surface border border-border/60 rounded-xl; }
-.member-info { @apply flex items-center gap-3 text-base font-semibold text-foam no-underline min-w-0 flex-1 min-h-[48px]; }
-
-.icon-btn {
-  @apply flex items-center justify-center w-12 h-12 rounded-lg text-muted bg-transparent border-none
-         cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
-}
-.member-text { @apply flex flex-col leading-tight min-w-0; }
-.member-name { @apply truncate font-bold; }
-.member-email { @apply text-xs text-muted truncate; }
-.row-actions { @apply flex items-center gap-2 shrink-0; }
-.icon-btn-bordered { @apply border border-border; }
-.icon-btn-primary { @apply text-ocean-text bg-surface-2 border border-border-light hover:text-ocean-text; }
-
-.mini-avatar { @apply w-10 h-10 rounded-full object-cover shrink-0; }
-.mini-placeholder {
-  @apply w-10 h-10 shrink-0 rounded-full border border-ocean text-ocean-text flex items-center
-         justify-center text-xs font-bold;
-  background: var(--ocean-glow);
-}
+.am-btn-yes { background: var(--pb); border-color: transparent; color: var(--onp); box-shadow: 0 4px 0 rgb(0 0 0 / .18); }
 </style>

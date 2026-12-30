@@ -1,53 +1,30 @@
 <template>
-  <div class="comment-row" :class="{ 'is-reply': isReply }">
-    <RouterLink v-if="c.user?._id" :to="`/users/${c.user._id}`" class="post-author-link">
-      <img v-if="c.user?.avatar" :src="c.user.avatar" class="mini-avatar" alt="" />
-      <span v-else class="mini-placeholder">{{ initials(c.user) }}</span>
-    </RouterLink>
-    <template v-else>
-      <img v-if="c.user?.avatar" :src="c.user.avatar" class="mini-avatar" alt="" />
-      <span v-else class="mini-placeholder">{{ initials(c.user) }}</span>
-    </template>
-
-    <div class="comment-body">
-      <span class="text-sm">
-        <RouterLink v-if="c.user?._id" :to="`/users/${c.user._id}`" class="comment-author"><strong>{{ c.user?.displayName || c.user?.email }}</strong></RouterLink>
-        <strong v-else>{{ c.user?.displayName || c.user?.email }}</strong>
-        <RouterLink v-if="c.replyTo?._id && isReply" :to="`/users/${c.replyTo._id}`" class="comment-mention">@{{ c.replyTo.displayName }}</RouterLink>
-        <LinkifiedText :text="c.message" />
-      </span>
-      <span class="comment-meta text-muted">
-        <span>{{ formatDate(c.createdAt) }}</span>
-        <button type="button" class="comment-act" @click="$emit('reply', c)">{{ t('posts.comments.reply') }}</button>
-      </span>
-      <div v-if="reactionSummary.length" class="comment-reactions">
-        <button
-          v-for="r in reactionSummary" :key="r.emoji" type="button" class="reaction-chip"
-          :class="{ mine: r.mine }" :aria-pressed="r.mine"
-          :aria-label="t('posts.comments.reactWith', { emoji: r.emoji })"
-          @click="$emit('react', c, r.emoji)"
-        >{{ r.emoji }} <span class="font-mono">{{ r.count }}</span></button>
+  <div class="cm" :class="{ 'is-reply': isReply }">
+    <RouterLink v-if="c.user?._id" :to="`/users/${c.user._id}`" class="cm-av" :aria-label="c.user?.displayName || c.user?.email"><UserAvatar :user="c.user" :size="isReply ? 48 : 56" plain /></RouterLink>
+    <UserAvatar v-else :user="c.user" :size="isReply ? 48 : 56" plain class="cm-av" />
+    <div class="cm-main">
+      <div class="cm-bubble">
+        <b class="cm-name">{{ c.user?.displayName || c.user?.email }}</b>
+        <span>
+          <RouterLink v-if="c.replyTo?._id && isReply" :to="`/users/${c.replyTo._id}`" class="comment-mention">@{{ c.replyTo.displayName }}</RouterLink>
+          <LinkifiedText :text="c.message" />
+        </span>
       </div>
-      <div v-if="pickerOpen" class="reaction-picker" role="group" :aria-label="t('posts.comments.react')">
-        <button v-for="e in EMOJIS" :key="e" type="button" class="picker-btn" :aria-label="t('posts.comments.reactWith', { emoji: e })" @click="pick(e)">{{ e }}</button>
+      <div class="cm-meta">
+        <span class="am-time">{{ formatDate(c.createdAt) }}</span>
       </div>
-    </div>
-
-    <div class="comment-side">
-      <button
-        type="button" class="side-btn" :class="{ liked: isLiked }" :aria-pressed="isLiked"
-        :aria-label="t(isLiked ? 'posts.comments.unlike' : 'posts.comments.like')"
-        @click="$emit('like', c)"
-      >
-        <Heart :size="18" :fill="isLiked ? 'currentColor' : 'none'" />
-        <span v-if="c.likes?.length" class="font-mono like-count">{{ c.likes.length }}</span>
-      </button>
-      <button type="button" class="side-btn" :aria-expanded="pickerOpen" :aria-label="t('posts.comments.react')" @click="pickerOpen = !pickerOpen">
-        <SmilePlus :size="18" />
-      </button>
-      <button v-if="canDelete" type="button" class="side-btn" :aria-label="t('posts.comments.delete')" @click="$emit('delete', c)">
-        <X :size="16" />
-      </button>
+      <div class="cm-acts">
+        <button type="button" class="cm-act" :aria-pressed="isLiked" @click="$emit('like', c)">{{ isLiked ? t('amici.comment.liked') : t('amici.comment.like') }}<template v-if="c.likes?.length"> · {{ c.likes.length }}</template></button>
+        <button type="button" class="cm-act" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">{{ t('amici.comment.react') }}</button>
+        <button type="button" class="cm-act" @click="$emit('reply', c)">{{ t('posts.comments.reply') }}</button>
+        <button v-if="canDelete" type="button" class="cm-act cm-del" @click="$emit('delete', c)">{{ t('amici.comment.delete') }}</button>
+      </div>
+      <div v-if="reactionSummary.length" class="cm-chips">
+        <button v-for="r in reactionSummary" :key="r.emoji" type="button" class="cm-chip" :class="{ mine: r.mine }" :aria-pressed="r.mine" :aria-label="t('posts.comments.reactWith', { emoji: r.emoji })" @click="$emit('react', c, r.emoji)">{{ r.emoji }} {{ r.count }}</button>
+      </div>
+      <div v-if="pickerOpen" class="cm-picker" role="group" :aria-label="t('posts.comments.react')">
+        <button v-for="r in REACTS" :key="r.e" type="button" @click="pick(r.e)"><span aria-hidden="true">{{ r.e }}</span><b>{{ t(`amici.comment.${r.k}`) }}</b></button>
+      </div>
     </div>
   </div>
 </template>
@@ -56,12 +33,14 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { Heart, SmilePlus, X } from 'lucide-vue-next'
 import LinkifiedText from './LinkifiedText.vue'
 import { useAuthStore } from '../../stores/auth.js'
-import { toInitials } from '../../utils/initials.js'
+import UserAvatar from '../UserAvatar.vue'
+import '../../assets/weather-simple.css'
+import '../../assets/fishing-simple.css'
+import '../../assets/amici-simple.css'
 
-const EMOJIS = ['👍', '❤️', '😂', '😮', '🎣']
+const REACTS = [{ e: '👍', k: 'bravo' }, { e: '❤️', k: 'nice' }, { e: '😂', k: 'laugh' }, { e: '😮', k: 'oh' }, { e: '🎣', k: 'bite' }]
 const props = defineProps({
   c: { type: Object, required: true },
   isReply: Boolean,
@@ -75,7 +54,6 @@ const pickerOpen = ref(false)
 
 const me = computed(() => String(auth.user?._id || auth.user?.id || ''))
 const isLiked = computed(() => (props.c.likes || []).some(id => String(id) === me.value))
-const initials = u => toInitials(u?.displayName || u?.email || '?')
 const reactionSummary = computed(() => {
   const map = new Map()
   for (const r of props.c.reactions || []) {
@@ -88,30 +66,27 @@ const reactionSummary = computed(() => {
 })
 function pick(e) { pickerOpen.value = false; emit('react', props.c, e) }
 </script>
-
 <style scoped>
-.comment-row { @apply flex items-start gap-3 py-1; }
-.comment-row.is-reply { @apply ml-12; }
-/* Gli stili di .mini-avatar di PostCard sono scoped e non arrivano qui: tondo, cover, misura fissa */
-.post-author-link { @apply flex shrink-0 rounded-full; }
-.mini-avatar { @apply w-9 h-9 min-w-[2.25rem] rounded-full object-cover shrink-0; }
-.mini-placeholder { @apply w-9 h-9 min-w-[2.25rem] rounded-full border border-ocean text-ocean-text flex items-center justify-center text-xs font-bold shrink-0; background: var(--ocean-glow); }
-.comment-row.is-reply .mini-avatar, .comment-row.is-reply .mini-placeholder { @apply w-7 h-7 min-w-[1.75rem]; }
-.comment-body { @apply flex flex-col gap-0.5 flex-1 min-w-0; }
-.comment-author { @apply no-underline text-foam; }
-.comment-mention { @apply no-underline text-ocean-text; }
-.comment-meta { @apply flex items-center gap-1 text-xs; }
-.comment-act { @apply min-h-[48px] min-w-[48px] px-2 -ml-2 bg-transparent border-none text-xs font-bold text-muted cursor-pointer; }
-.comment-side { @apply flex items-center shrink-0; }
-.side-btn { @apply inline-flex items-center justify-center gap-1 min-w-[48px] min-h-[48px] bg-transparent border-none text-muted cursor-pointer; }
-.side-btn.liked { @apply text-sand-text; }
-.like-count { @apply text-xs; min-width: 1ch; font-variant-numeric: tabular-nums; }
-.comment-reactions, .reaction-picker { @apply flex flex-wrap gap-1.5; }
-.reaction-chip { @apply min-h-[48px] px-2.5 rounded-full border border-border bg-transparent text-xs text-foam cursor-pointer; }
-.reaction-chip.mine { @apply border-sand-text; }
-.picker-btn { @apply min-w-[48px] min-h-[48px] rounded-full bg-transparent border border-border text-xl cursor-pointer; }
-@media (prefers-reduced-motion: no-preference) {
-  .reaction-picker { animation: pick-in var(--motion-fast) var(--ease-enter); }
-}
-@keyframes pick-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.cm { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.cm.is-reply { margin-left: 40px; }
+.cm-av { margin-top: 2px; flex: none; display: block; }
+.cm-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cm-bubble { display: grid; gap: 2px; padding: 12px 16px; border-radius: 22px; background: var(--sf); border: 2px solid var(--bd); font-size: 1.06rem; line-height: 1.35; overflow-wrap: break-word; }
+.cm-name { font-weight: 800; color: var(--fg); text-decoration: none; }
+.comment-mention { font-weight: 800; color: var(--ac); text-decoration: none; margin-right: 4px; }
+.cm-meta { padding-left: 6px; }
+.cm-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+:root[data-text='xlarge'] .cm-acts { grid-template-columns: 1fr; }
+.cm-act { min-height: 48px; padding: 0 10px; text-align: left; border: 0; background: none; color: var(--fg2); font: inherit; font-weight: 800; cursor: pointer; }
+.cm-act[aria-pressed='true'] { color: var(--pb); }
+.cm-del { color: var(--dg); }
+.cm-act:focus-visible, .cm-chip:focus-visible, .cm-picker button:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 10px; }
+.cm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-chip { min-height: 48px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; }
+.cm-chip.mine { border-color: var(--pb); }
+.cm-picker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 10px; border-radius: 22px; background: var(--sf); border: 2px solid var(--bd); }
+.cm-picker button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 72px; padding: 6px 0; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+.cm-picker button span { font-size: 1.7rem; line-height: 1; width: 52px; height: 52px; border-radius: 50%; background: var(--b-casa); display: flex; align-items: center; justify-content: center; }
+.cm-picker button b { font-size: max(15px, .95rem); font-weight: 800; overflow-wrap: break-word; max-width: 100%; }
+:root[data-text='large'] .cm-picker, :root[data-text='xlarge'] .cm-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 </style>

@@ -1,10 +1,45 @@
 <template>
-  <div class="viewer" :class="{ dragging: dragMode }" :style="dragStyle" @keydown.esc="close" @keydown.left="prev" @keydown.right="next" tabindex="-1" ref="root"
+  <!-- La tua storia (F16): una pagina, non lo schermo intero -->
+  <div v-if="isOwn" class="am am-bar-sm">
+    <PageHeader :title="t('amici.story.title')" :subtitle="stories.length ? t('amici.story.left', { n: hoursLeft }, hoursLeft) : ''" back="/board" tone="amici" />
+    <div v-if="loading" class="state-center"><div class="m-spinner"></div></div>
+    <template v-else-if="!stories.length">
+      <p class="sx-card sx-p">{{ t('stories.noStories') }}</p>
+      <RouterLink to="/story/new" class="sx-btn sx-btn-main"><Plus :size="22" aria-hidden="true" /> {{ t('amici.story.another') }}</RouterLink>
+    </template>
+    <template v-else>
+      <div class="am-spre" :style="current.media?.type === 'photo' ? { backgroundImage: `url(${current.media.url})` } : null">
+        <video v-if="current.media?.type === 'video'" :key="current._id" :src="current.media.url" class="am-spre-v" controls playsinline></video>
+        <div class="am-spre-st">
+          <StorySticker v-for="s in current.stickers" :key="s._id" :sticker="s" />
+        </div>
+      </div>
+      <div v-if="stories.length > 1" class="am-two">
+        <button type="button" class="sx-btn" :disabled="index === 0" @click="index--"><ChevronLeft :size="20" aria-hidden="true" /> {{ t('amici.story.prevOne') }}</button>
+        <button type="button" class="sx-btn" :disabled="index >= stories.length - 1" @click="index++">{{ t('amici.story.nextOne') }} <ChevronRight :size="20" aria-hidden="true" /></button>
+      </div>
+      <p v-if="stories.length > 1" class="sx-note" role="status">{{ t('amici.story.nOfM', { n: index + 1, m: stories.length }) }}</p>
+      <div class="sx-card am-views">
+        <span class="sx-o sx-o-sea" aria-hidden="true"><Eye :size="24" /></span>
+        <b>{{ t('amici.story.seenBy', { n: current.viewCount || 0 }, current.viewCount || 0) }}</b>
+      </div>
+      <RouterLink v-if="dayStk" :to="`/session/${dayStk.session}`" class="am-day">
+        <span class="sx-o sx-o-sea" aria-hidden="true"><CalendarDays :size="24" /></span>
+        <span class="sx-rt"><b>{{ t('stories.openSession') }}</b><span v-if="place">{{ place }}</span></span>
+        <ChevronRight class="sx-chev" :size="24" aria-hidden="true" />
+      </RouterLink>
+      <RouterLink to="/story/new" class="sx-btn"><Plus :size="20" aria-hidden="true" /> {{ t('amici.story.another') }}</RouterLink>
+      <button type="button" class="sx-btn am-btn-dg" @click="removeStory"><Trash2 :size="20" aria-hidden="true" /> {{ t('amici.story.deleteIt') }}</button>
+    </template>
+  </div>
+
+  <!-- La storia di un altro (F5): schermo intero, con i gesti di sempre -->
+  <div v-else class="viewer" :class="{ dragging: dragMode }" :style="dragStyle" @keydown.esc="close" @keydown.left="prev" @keydown.right="next" tabindex="-1" ref="root"
     @pointerdown="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onCancel" @contextmenu.prevent>
     <div v-if="loading" class="center"><div class="m-spinner"></div></div>
     <div v-else-if="!stories.length" class="center">
       <p>{{ t('stories.noStories') }}</p>
-      <button type="button" class="fl-btn2 back" @click="close">{{ t('stories.close') }}</button>
+      <button type="button" class="vw-pill" @click="close">{{ t('stories.close') }}</button>
     </div>
 
     <div v-else class="stage" :key="stageKey" :class="enterClass">
@@ -19,30 +54,30 @@
         </svg>
       </div>
 
-      <div class="bars" aria-hidden="true">
-        <span v-for="(s, i) in stories" :key="s._id" class="bar"><i :style="{ transform: `scaleX(${i < index ? 1 : i === index ? progress : 0})` }"></i></span>
-      </div>
-
-      <header class="top">
-        <RouterLink :to="profileTo" class="avatar" :aria-label="author?.displayName" @click="paused = true"><img v-if="author?.avatar" :src="author.avatar" alt="" /><template v-else>{{ toInitials(author?.displayName || '?') }}</template></RouterLink>
-        <span class="who"><RouterLink :to="profileTo" class="who-name"><strong>{{ author?.displayName }}</strong></RouterLink><small>{{ ago(current.createdAt) }}<template v-if="place"> · {{ place }}</template></small></span>
-        <button v-if="isOwn" type="button" class="icon" :aria-label="t('stories.delete')" @click="removeStory"><Trash2 :size="20" /></button>
-        <button type="button" class="icon" :aria-label="t('stories.close')" @click="close"><X :size="24" /></button>
+      <header class="head">
+        <div class="bars" aria-hidden="true">
+          <span v-for="(s, i) in stories" :key="s._id" class="bar"><i :style="{ transform: `scaleX(${i < index ? 1 : i === index ? progress : 0})` }"></i></span>
+        </div>
+        <div class="top">
+          <RouterLink :to="profileTo" class="avatar" :aria-label="author?.displayName" @click="paused = true"><UserAvatar :user="author" :size="48" plain /></RouterLink>
+          <span class="who"><strong>{{ author?.displayName }}</strong><small>{{ ago(current.createdAt) }}<template v-if="place"> · {{ place }}</template></small></span>
+          <button type="button" class="vw-pill" @click="close"><X :size="20" aria-hidden="true" /> {{ t('stories.close') }}</button>
+        </div>
       </header>
 
-      <button type="button" class="tap tap-l" :aria-label="'‹'" @click="e => e.detail === 0 && prev()"></button>
-      <button type="button" class="tap tap-r" :aria-label="'›'" @click="e => e.detail === 0 && next()"></button>
-
-      <div class="stickers">
-        <StorySticker v-for="s in current.stickers" :key="s._id" :sticker="s" :to="s.session ? `/session/${s.session}` : null" />
-      </div>
-
       <footer class="bottom">
-        <p v-if="isOwn" class="fl-mono views"><Eye :size="16" /> {{ t('stories.views', { n: current.viewCount || 0 }) }}</p>
-        <form v-else class="reply" @submit.prevent="sendReply">
-          <input v-model="reply" type="text" class="fl-inp" :placeholder="t('stories.reply', { name: author?.displayName || '' })" @focus="paused = true" @blur="paused = false" />
-          <button type="button" class="icon heart" :class="{ on: current.liked }" :aria-label="t('stories.like')" :aria-pressed="current.liked" @click="like"><Heart :size="24" :fill="current.liked ? 'currentColor' : 'none'" /></button>
-          <button type="submit" class="icon" :aria-label="t('stories.sendReply')" :disabled="!reply.trim()"><Send :size="22" /></button>
+        <div v-if="current.stickers?.length" class="cap">
+          <component :is="s.session ? RouterLink : 'p'" v-for="s in current.stickers" :key="s._id" :to="s.session ? `/session/${s.session}` : undefined" class="cap-l" :class="s.kind"><span v-if="s.kind === 'catch'" class="cap-e">{{ t('stories.hookLabel') }}</span> {{ s.label }}<small v-if="s.subtitle"> · {{ s.subtitle }}</small></component>
+        </div>
+        <div class="walk">
+          <button type="button" class="vw-pill" @click="prev"><ChevronLeft :size="20" aria-hidden="true" /> {{ t('amici.story.prevOne') }}</button>
+          <button type="button" class="vw-pill" @click="next">{{ t('amici.story.nextOne') }} <ChevronRight :size="20" aria-hidden="true" /></button>
+        </div>
+        <form class="reply" @submit.prevent="sendReply">
+          <label class="sr-only" for="story-reply">{{ t('stories.reply', { name: author?.displayName || '' }) }}</label>
+          <input id="story-reply" v-model="reply" type="text" class="vw-inp" :placeholder="t('stories.reply', { name: author?.displayName || '' })" autocomplete="off" @focus="paused = true" @blur="paused = false" />
+          <button v-if="reply.trim()" type="submit" class="vw-btn vw-send">{{ t('amici.story.send') }}</button>
+          <button v-else type="button" class="vw-btn" :class="{ on: current.liked }" :aria-pressed="current.liked" @click="like"><Heart :size="22" :fill="current.liked ? 'currentColor' : 'none'" aria-hidden="true" /> {{ t('stories.like') }}</button>
         </form>
       </footer>
     </div>
@@ -54,13 +89,17 @@ import { confirmDialog } from '../composables/useConfirm.js'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { X, Heart, Send, Trash2, Eye } from 'lucide-vue-next'
+import { X, Heart, Plus, Trash2, Eye, CalendarDays, ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import UserAvatar from '../components/UserAvatar.vue'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/amici-simple.css'
 import api from '../utils/api.js'
 import StorySticker from '../components/StorySticker.vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useStoryStore } from '../stores/stories.js'
 import { useToast } from '../composables/useToast.js'
-import { toInitials } from '../utils/initials.js'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -94,6 +133,12 @@ let loadToken = 0
 const meId = computed(() => String(auth.user?._id || auth.user?.id))
 const isOwn = computed(() => String(route.params.userId) === meId.value)
 const current = computed(() => stories.value[index.value])
+const hoursLeft = computed(() => {
+  const c = current.value
+  if (!c) return 0
+  return Math.max(0, Math.ceil((new Date(c.createdAt).getTime() + 86400000 - Date.now()) / 3600000))
+})
+const dayStk = computed(() => current.value?.stickers?.find(x => x.session) || null)
 const place = computed(() => current.value?.stickers?.find(s => s.kind === 'place')?.label || '')
 
 function ago(d) {
@@ -220,7 +265,7 @@ function pauseHold(on) {
 }
 function onDown(e) {
   if (e.button > 0 || !e.isPrimary || loading.value || !stories.value.length) return
-  if (e.target.closest('.top, .bottom, .stickers a')) return
+  if (e.target.closest('.head, .bottom, .stickers a')) return
   g = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }
   clearTimeout(holdTimer)
   holdTimer = setTimeout(() => pauseHold(true), HOLD_MS)
@@ -294,42 +339,43 @@ async function removeStory() {
 @keyframes story-fade { from { opacity: 0; } }
 @keyframes story-in-next { from { opacity: 0; transform: translateX(var(--dist-lg)); } }
 @keyframes story-in-prev { from { opacity: 0; transform: translateX(calc(var(--dist-lg) * -1)); } }
-.reply .fl-inp { -webkit-user-select: text; user-select: text; }
+.vw-inp { -webkit-user-select: text; user-select: text; }
 .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
-.back { max-width: 200px; }
 .bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 70% 0%, #1b3a5c, #0b1623); }
 .bg img, .bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* foto: intera (contain) su sfondo sfocato, così non viene tagliata */
 .bg img { position: absolute; inset: 0; }
 .bg img.blur { filter: blur(28px) brightness(.7); transform: scale(1.15); }
 .bg img.main { object-fit: contain; }
-/* scrim sopra/sotto: i controlli restano leggibili su qualsiasi sfondo */
-.bg::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0,0,0,.6) 0, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,.72) 100%); }
 .iso { width: 100%; height: 100%; }
-.bars { position: absolute; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 4px; z-index: 3; }
-.bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
-.bar i { display: block; height: 100%; background: #fff; transform-origin: left; will-change: transform; }
-.top { position: absolute; left: 12px; right: 12px; top: calc(22px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; z-index: 4; }
-.avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgb(var(--color-sand-text)); background: var(--ocean-glow); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 0.882rem; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* in alto e in basso due barre scure piene: il testo si legge su qualsiasi foto */
+.head { position: absolute; left: 0; right: 0; top: 0; z-index: 4; background: #3d3128; padding: calc(12px + env(safe-area-inset-top)) 16px 14px; display: grid; gap: 12px; }
+.bars { display: flex; gap: 8px; }
+.bar { flex: 1; height: 8px; border-radius: 5px; background: rgba(255,255,255,.28); overflow: hidden; }
+.bar i { display: block; height: 100%; background: #fff; transform-origin: left; will-change: transform; border-radius: 5px; }
+.top { display: flex; align-items: center; gap: 12px; }
+.avatar { flex: none; display: block; border-radius: 50%; }
 .who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .who-name { color: inherit; text-decoration: none; }
-.who { text-shadow: 0 1px 3px rgba(0,0,0,.7); }
-.who strong { font-size: 0.941rem; font-weight: 700; }
-.who small { font-size: 0.882rem; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.icon { width: 48px; height: 48px; background: none; border: 0; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
-.icon:disabled { opacity: .4; }
-.heart.on { color: #f59e0b; }
-.avatar { box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
-.tap { position: absolute; top: 90px; bottom: 90px; width: 35%; background: none; border: 0; z-index: 2; cursor: pointer; }
-.tap-l { left: 0; }
-.tap-r { right: 0; width: 65%; }
-.stickers { position: absolute; left: 16px; right: 16px; top: 28%; z-index: 3; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; pointer-events: none; }
-.stickers :deep(a) { pointer-events: auto; }
-.bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); z-index: 4; }
-.reply { display: flex; align-items: center; gap: 4px; }
-.reply .fl-inp { flex: 1; border-radius: 26px; background: rgba(11,22,35,.88); color: #fff; border-color: rgba(255,255,255,.85); }
-.reply .fl-inp::placeholder { color: rgba(255,255,255,.85); opacity: 1; }
-.views { display: flex; align-items: center; gap: 8px; font-size: 0.882rem; margin: 0; }
+.who strong { font-size: 1.15rem; font-weight: 800; overflow-wrap: break-word; }
+.who small { font-size: 1rem; opacity: .9; overflow-wrap: break-word; }
+.vw-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 2px solid #fff; background: none; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); z-index: 4; background: #3d3128; display: grid; gap: 12px; }
+.cap { display: grid; gap: 4px; }
+.walk { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.walk .vw-pill { min-height: 48px; }
+.cap-l { margin: 0; color: #fff; text-decoration: none; font-weight: 800; font-size: 1.3rem; line-height: 1.2; overflow-wrap: break-word; }
+a.cap-l { display: block; padding: 12px 0; text-decoration: underline; text-underline-offset: 4px; }
+.cap-l.place, .cap-l.water { font-size: 1.06rem; font-weight: 700; }
+.cap-e { display: inline-block; font-size: 15px; font-weight: 800; color: #ffd37a; }
+.cap-l small { font-size: 1rem; font-weight: 600; opacity: .9; }
+.reply { display: flex; align-items: stretch; gap: 12px; }
+.vw-inp { flex: 1; min-width: 0; min-height: 64px; padding: 0 18px; border-radius: 20px; border: 2px solid #fff; background: none; color: #fff; font: inherit; font-size: 1.06rem; font-weight: 600; box-sizing: border-box; }
+.vw-inp::placeholder { color: rgba(255,255,255,.92); opacity: 1; }
+.vw-inp:focus { outline: 3px solid #ffd37a; outline-offset: 2px; }
+.vw-btn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 96px; min-height: 64px; padding: 4px 12px; border-radius: 20px; border: 2px solid #fff; background: none; color: #fff; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; }
+.vw-btn.on { background: #fff; color: #3d3128; }
+.vw-send { background: var(--pb); border-color: var(--pb); color: var(--onp); }
+.vw-btn:focus-visible, .vw-pill:focus-visible { outline: 3px solid #ffd37a; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.am-views { display: flex; align-items: center; flex-direction: row; gap: 14px; font-size: 1.3rem; }
 </style>
