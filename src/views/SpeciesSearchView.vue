@@ -104,6 +104,11 @@
   </div>
 </template>
 
+<script>
+// La pagina si ricrea quando cambia l'indirizzo (apre «Che mese?»): scheda e mese scelti restano qui
+const mem = { month: null, tab: 'season' }
+</script>
+
 <script setup>
 import '../assets/weather-simple.css'
 import '../assets/fishing-simple.css'
@@ -161,10 +166,11 @@ async function report() {
 }
 
 // ── Schede ──
-const tab = ref('season')
+const tab = ref(mem.tab)
+watch(tab, v => { mem.tab = v })
 
 // ── «Di stagione» ──
-const month = ref(new Date().getMonth() + 1)
+const month = ref(mem.month || new Date().getMonth() + 1)
 const chosen = ref(month.value)
 // «Che mese?» è una pagina: sta nell'indirizzo, così «Indietro» la chiude
 const pickingMonth = computed(() => !!route.query.mese)
@@ -203,7 +209,7 @@ async function enableLocation() {
   if (!ok) { geoError.value = true; return }
   loadSeason()
 }
-function pickMonth(m) { month.value = m; router.back(); loadSeason() }
+function pickMonth(m) { month.value = m; mem.month = m; router.back(); loadSeason() }
 function onMonthKey(e) {
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
   if (!d) return

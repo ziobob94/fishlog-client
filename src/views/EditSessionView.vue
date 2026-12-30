@@ -29,7 +29,6 @@
 </template>
 
 <script setup>
-import { confirmDialog } from '../composables/useConfirm.js'
 import { computed, ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -64,7 +63,6 @@ function onCancelFullForm() {
 }
 
 async function onDelete() {
-  if (!(await confirmDialog(t('sessionForm.menu.deleteConfirm')))) return
   if (await store.deleteSession(route.params.id)) router.replace('/sessions')
 }
 

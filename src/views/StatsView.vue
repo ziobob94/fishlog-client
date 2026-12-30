@@ -58,6 +58,8 @@
           </RouterLink>
         </li>
       </ul>
+
+      <RouterLink v-if="myId" :to="`/utenti/${myId}/catture`" class="sx-btn m-press"><Fish :size="22" aria-hidden="true" /> {{ t('pesci.stats.allFish') }}</RouterLink>
     </template>
   </div>
 </template>
@@ -69,14 +71,16 @@ import '../assets/giornate-simple.css'
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Star, MapPin, ChevronRight } from 'lucide-vue-next'
+import { Star, MapPin, ChevronRight, Fish } from 'lucide-vue-next'
 import api from '../utils/api.js'
+import { useAuthStore } from '../stores/auth.js'
 import PageHeader from '../components/PageHeader.vue'
 import Fishy from '../components/Fishy.vue'
 import FishThumb from '../components/fishing/FishThumb.vue'
 import { monthParts, topPlaceOf } from '../utils/giornate.js'
 
 const { t } = useI18n()
+const myId = computed(() => useAuthStore().user?._id)
 const loading = ref(true)
 const failed = ref(false)
 const stats = ref({})

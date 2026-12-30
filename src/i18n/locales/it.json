@@ -3894,7 +3894,8 @@
 			"daysOf": "{n} giornate su {total}",
 			"error": "Non riesco a caricare i tuoi numeri",
 			"emptyTitle": "Ancora nessun numero",
-			"emptyText": "Dopo la prima giornata di pesca li trovi qui."
+			"emptyText": "Dopo la prima giornata di pesca li trovi qui.",
+			"allFish": "Tutti i miei pesci"
 		},
 		"rank": {
 			"titleMine": "I miei pesci",
