@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
   color: var(--foam, #cde);
-  font-size: .76rem;
+  font-size: 0.9rem;
   font-weight: 400;
   left: 0;
   letter-spacing: 0;

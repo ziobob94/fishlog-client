@@ -61,7 +61,7 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-ring-in { stroke-dasharray: 2 3; }
 .wr-tick { stroke: rgb(var(--color-muted)); stroke-width: 1; }
 .wr-tick-main { stroke-width: 1.6; }
-.wr-info { margin-top: 4px; min-height: 44px; padding: 0 12px 0 10px; gap: 6px; border: 1px solid rgb(var(--color-ocean-text) / .45); border-radius: 999px; background: rgb(var(--color-ocean-text) / .14); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.wr-info { margin-top: 4px; min-height: 48px; padding: 0 12px 0 10px; gap: 6px; border: 1px solid rgb(var(--color-ocean-text) / .45); border-radius: 999px; background: rgb(var(--color-ocean-text) / .08); color: rgb(var(--color-ocean-text)); display: inline-flex; align-items: center; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
 .wr-lbl { font-size: 12px; font-weight: 700; fill: rgb(var(--color-muted)); }
 .wr-hit { cursor: pointer; outline: none; }
 .wr-hit:focus-visible circle { stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
@@ -74,7 +74,7 @@ const label = computed(() => info.value.calm ? t('weather.wind.calm') : info.val
 .wr-arrow { fill: rgb(var(--color-ocean-text)); }
 .wr-hub { fill: rgb(var(--color-surface-2)); stroke: rgb(var(--color-ocean-text)); stroke-width: 1.2; }
 .wr-calm { fill: rgb(var(--color-ocean-text)); }
-.wr-cap { font-size: .85rem; color: rgb(var(--color-muted)); }
+.wr-cap { font-size: 0.9rem; color: rgb(var(--color-muted)); }
 .wr-cap { text-align: center; }
 .wr-wind { font-weight: 700; color: rgb(var(--color-ocean-text)); }
 .wr-cap abbr { text-decoration: none; font-weight: 700; color: rgb(var(--color-foam)); }

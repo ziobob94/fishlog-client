@@ -34,7 +34,7 @@ watch(() => props.modelValue, async (o) => {
 .modal-wrap { position: fixed; inset: 0; z-index: 311; display: flex; align-items: center; justify-content: center; padding: 24px; pointer-events: none; }
 .modal-box { pointer-events: auto; width: 100%; max-width: 340px; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-border-light));
   border-radius: 24px 24px 24px 8px; padding: 20px; outline: none; }
-.modal-title { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
-.modal-text { font-size: 15px; line-height: 1.5; color: rgb(var(--color-muted)); }
+.modal-title { margin: 0 0 8px; font-size: 1.176rem; font-weight: 800; }
+.modal-text { font-size: 0.882rem; line-height: 1.5; color: rgb(var(--color-muted)); }
 .modal-actions { display: grid; gap: 8px; margin-top: 16px; }
 </style>

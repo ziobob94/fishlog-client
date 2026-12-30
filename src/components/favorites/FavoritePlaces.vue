@@ -1,96 +1,95 @@
 <template>
-  <!-- «Le mie località»: fila di schede sotto la card meteo. Tocco = la card meteo grande mostra quel posto. -->
-  <section class="fp" :aria-label="t('favorites.title')">
-    <div class="fp-head">
-      <h2 class="fp-title">{{ t('favorites.title') }}</h2>
-      <button type="button" class="fp-manage m-press" :disabled="!fav.count" @click="manageOpen = true">{{ t('favorites.manage') }}</button>
+  <!-- I miei posti (A5): un elenco con il tempo di ogni posto. Un tocco apre «Che tempo fa» per quel posto. -->
+  <section class="fp sx" :aria-label="t('favorites.title')">
+    <p v-if="offline" class="sx-tip" role="status"><WifiOff :size="22" aria-hidden="true" /> <span>{{ t('favorites.offlineBanner') }}</span></p>
+    <p v-if="down" class="sx-note" role="status">{{ t('places.weatherDown') }}</p>
+    <p v-if="loadingCards" class="wx-sr" role="status">{{ t('favorites.loadingCards') }}</p>
+
+    <ul class="sx-list" role="list" :aria-busy="loadingCards ? 'true' : undefined">
+      <li>
+        <button type="button" class="sx-row m-press" @click="goHere">
+          <span class="sx-o sx-o-sea" aria-hidden="true"><MapPin :size="24" /></span>
+          <span class="sx-rt"><b>{{ t('places.hereNow') }}</b><span>{{ sub('here') }}</span></span>
+          <span class="sx-side">{{ seaWord('here') }}</span>
+          <ChevronRight :size="22" aria-hidden="true" class="sx-chev" />
+        </button>
+      </li>
+      <li v-for="p in fav.places" :key="p.id">
+        <button type="button" class="sx-row m-press" @click="pick(p)">
+          <span class="sx-o sx-o-sea" aria-hidden="true"><MapPin :size="24" /></span>
+          <span class="sx-rt"><b>{{ p.name }}</b><span>{{ sub(p.id) }}</span></span>
+          <span class="sx-side">{{ seaWord(p.id) }}</span>
+          <ChevronRight :size="22" aria-hidden="true" class="sx-chev" />
+        </button>
+      </li>
+    </ul>
+
+    <button v-if="down && !online" type="button" class="sx-btn m-press" disabled>{{ t('places.weatherDown') }}</button>
+    <button v-else-if="down" type="button" class="sx-btn m-press" @click="retry"><RefreshCw :size="22" aria-hidden="true" /> {{ t('weather.retry') }}</button>
+
+    <div v-if="fav.loaded && !fav.count" class="sx-card">
+      <h2 class="sx-t">{{ t('favorites.emptyTitle') }}</h2>
+      <p class="sx-p">{{ t('favorites.emptyText') }}</p>
     </div>
 
-    <p v-if="offline" class="fp-banner" role="status"><WifiOff :size="16" aria-hidden="true" /> {{ t('favorites.offlineBanner') }}</p>
-    <p v-if="fav.cardsAt" class="fp-stale">{{ offline ? t('favorites.updatedStale', { time: clock(fav.cardsAt) }) : t('favorites.updatedAt', { time: clock(fav.cardsAt) }) }}</p>
-    <p v-if="loadingCards" class="fp-sr" role="status">{{ t('favorites.loadingCards') }}</p>
-
-    <div ref="rail" class="fp-rail" role="list" :aria-busy="loadingCards ? 'true' : undefined" @keydown="onKey">
-      <div role="listitem" class="fp-item"><FavoriteCard kind="here" :name="t('favorites.here')" :data="cardFor('here')" :fish="fishFor('here')" :active="activeId === 'here'" @select="goHere" /></div>
-      <div v-for="p in fav.places" :key="p.id" role="listitem" class="fp-item"><FavoriteCard :name="p.name" :data="cardFor(p.id)" :fish="fishFor(p.id)" :active="activeId === p.id" @select="view(p)" /></div>
-      <div v-if="!fav.limitReached" role="listitem" class="fp-item"><FavoriteCard kind="add" @select="addOpen = true" /></div>
-    </div>
-
-    <div v-if="fav.loaded && !fav.count" class="fp-empty">
-      <h3 class="fp-empty-t">{{ t('favorites.emptyTitle') }}</h3>
-      <p>{{ t('favorites.emptyText') }}</p>
-    </div>
-
-    <FavoritesManageSheet v-model="manageOpen" />
-    <FavoritesAddSheet v-model="addOpen" @view="view" />
+    <RouterLink v-if="!fav.limitReached" to="/meteo/posto" class="sx-btn sx-btn-main m-press"><Plus :size="24" aria-hidden="true" /> {{ t('favorites.addPlace') }}</RouterLink>
+    <p v-else class="sx-note" role="status">{{ t('favorites.limit', { n: MAX }) }}</p>
+    <RouterLink v-if="fav.count" to="/posti/ordine" class="sx-btn m-press"><Pencil :size="22" aria-hidden="true" /> {{ t('favorites.reorder') }}</RouterLink>
   </section>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { WifiOff } from 'lucide-vue-next'
-import FavoriteCard from './FavoriteCard.vue'
-import FavoritesManageSheet from './FavoritesManageSheet.vue'
-import FavoritesAddSheet from './FavoritesAddSheet.vue'
+import { useRouter } from 'vue-router'
+import { WifiOff, MapPin, ChevronRight, Plus, Pencil, RefreshCw } from 'lucide-vue-next'
 import { useFavoritesStore, HERE_ID } from '../../stores/favorites.js'
 import { useWeatherStore } from '../../stores/weather.js'
 import { useFishActivityStore } from '../../stores/fishActivity.js'
 import { useOnline } from '../../composables/useOnline.js'
 import { usePlaceView } from '../../composables/usePlaceView.js'
+import { MAX_FAVORITES as MAX } from '../../utils/favorites.js'
+import { waveHeightToSeaState, waveShort, placesCardsDown } from '../../utils/sea.js'
+import { levelKey, validLevel } from '../../utils/fishActivity.js'
+import '../../assets/weather-simple.css'
 
 const { t } = useI18n()
 const fav = useFavoritesStore()
 const weather = useWeatherStore()
 const fishAct = useFishActivityStore()
 const online = useOnline()
+const router = useRouter()
+const place = usePlaceView()
 const offline = computed(() => !online.value || fav.cardsStatus === 'offline')
-const manageOpen = ref(false), addOpen = ref(false), rail = ref(null)
 const clock = ms => new Date(ms).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', hour12: false })
-
-const { activeId, view: pick, goHere } = usePlaceView()
-const cardFor = id => fav.cards[id] || null
-const fishFor = id => fishAct.records[id] || null
-// Attività dei pesci di tutte le schede: una sola chiamata batch (cache 15 min lato server).
-const loadFish = () => fishAct.load([...(fav.hereSpot ? [{ id: HERE_ID, ...fav.hereSpot }] : []), ...fav.places])
+const down = computed(() => placesCardsDown(fav.cardsStatus))
+const retry = () => { fav.loadCards(); loadFish() }
 const loadingCards = computed(() => fav.cardsStatus === 'loading')
 
-function view(p) { addOpen.value = false; return pick(p) }
+const pick = async p => { await place.view(p); router.push('/meteo') }
+const goHere = async () => { await place.goHere(); router.push('/meteo') }
+const card = id => fav.cards[id] || null
+const num = v => (v == null || Number.isNaN(Number(v)) ? null : Math.round(Number(v)))
+// «9°, vento 8, onde 30 cm, pesci così così»: solo i dati che ci sono; se manca tutto lo si dice
+function sub(id) {
+  const d = card(id)
+  if (!d) return down.value ? t('places.weatherDown') : t('weather.loading')
+  if (d.ok === false || d.temp == null) return t('favorites.noData')
+  const f = fishAct.records[id]
+  const lv = f?.ok ? validLevel(f.level) : null
+  return [`${num(d.temp)}°`, d.windSpeed != null ? t('weather.sx.wind3', { n: num(d.windSpeed) }) : '', d.hasSea && d.waveHeight != null ? t('weather.sx.waves3', { w: waveShort(d.waveHeight) }) : '', lv ? t('weather.sx.fishWord', { word: t(`fishAct.simple.${levelKey(lv)}`).toLowerCase() }) : ''].filter(Boolean).join(', ')
+}
+const seaWord = id => { const d = card(id); const k = d?.hasSea ? waveHeightToSeaState(d.waveHeight) : ''; return k ? t(`sea.state.${k}`) : '' }
 
-// La posizione GPS usata dalla card meteo diventa la scheda «La mia posizione».
+const loadFish = () => fishAct.load([...(fav.hereSpot ? [{ id: HERE_ID, ...fav.hereSpot }] : []), ...fav.places])
 watch(() => weather.place, p => {
   if (p?.mode === 'here') { const h = fav.hereSpot; if (!h || h.lat !== p.lat || h.lon !== p.lng) { fav.setHere(p.lat, p.lng); fav.loadCards(); loadFish() } }
 }, { immediate: true })
 watch(() => fav.places.length, () => { fav.loadCards(); loadFish() })
 watch(online, on => { if (on) { fav.loadCards(); loadFish() } })
-
 onMounted(async () => { await fav.load(); fav.loadCards(); loadFish() })
-
-// Frecce sinistra/destra spostano il focus tra le schede.
-function onKey(e) {
-  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-  const btns = [...rail.value.querySelectorAll('button')]
-  const i = btns.indexOf(document.activeElement)
-  if (i < 0) return
-  const next = btns[i + (e.key === 'ArrowRight' ? 1 : -1)]
-  if (next) { e.preventDefault(); next.focus() }
-}
 </script>
 
 <style scoped>
-.fp { display: grid; gap: 8px; margin: 0 0 16px; min-width: 0; }
-.fp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.fp-title { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
-.fp-manage { min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: rgb(var(--color-ocean-text)); font: inherit; font-weight: 800; cursor: pointer; }
-.fp-manage:disabled { opacity: .4; cursor: not-allowed; }
-.fp-manage:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.fp-banner { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; border: 1px solid rgb(var(--color-sand-text)); background: rgb(var(--color-sand) / .12); font-size: .88rem; font-weight: 600; }
-.fp-banner svg { color: rgb(var(--color-sand-text)); flex: none; }
-.fp-stale { margin: 0; font-size: .78rem; font-variant-numeric: tabular-nums; color: rgb(var(--color-muted)); }
-.fp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.fp-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 16px; padding: 4px 16px 8px; margin: 0 -16px; overscroll-behavior-x: contain; scrollbar-width: thin; }
-.fp-item { flex: none; display: flex; }
-.fp-empty { padding: 4px 4px 0; }
-.fp-empty-t { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 2px; }
-.fp-empty p { margin: 0; font-size: .88rem; color: rgb(var(--color-muted)); }
+.fp { margin: 0; }
 </style>

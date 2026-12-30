@@ -47,5 +47,5 @@ onUnmounted(() => { map = null })
   border: 1px solid rgb(var(--color-border));
   background: rgb(var(--color-surface-2));
 }
-.map-err { margin-top: 6px; font-size: 13px; color: rgb(var(--color-danger-text, 248 113 113)); }
+.map-err { margin-top: 6px; font-size: 0.882rem; color: rgb(var(--color-danger-text, 248 113 113)); }
 </style>

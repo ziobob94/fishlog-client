@@ -3,11 +3,12 @@
        Indietro: inverso. Tra tab della barra: dissolvenza in sequenza (esce 120 ms, poi entra 200 ms), mai le due pagine sovrapposte. Con movimento ridotto restano solo dissolvenze brevi.
        Ogni pagina è avvolta in un <div class="page">: le viste con più elementi radice funzionano comunque.
        Nelle route: meta.tab = true per le 4 voci della barra; meta.depth = 1 per i dettagli, 2 per le sotto-pagine.
-       meta.sameView = true: cambiare solo i parametri non rimonta la pagina (la vista anima da sé, es. storie tra utenti). -->
+       meta.sameView = true: cambiare solo i parametri non rimonta la pagina (la vista anima da sé, es. storie tra utenti).
+       meta.viewKey = (route) => testo: la pagina si rimonta solo se cambia questo testo (es. una gara resta montata tra i suoi passi). -->
   <RouterView v-slot="{ Component, route }">
     <div class="page-stack" :class="{ 'page-fill': route.meta.fullHeight }">
       <Transition :name="name" :mode="name === 'page-tab' ? 'out-in' : undefined">
-        <div :key="route.meta.tab || route.meta.sameView ? route.name : route.fullPath" class="page" :class="{ 'page-fill': route.meta.fullHeight }">
+        <div :key="pageKey(route)" class="page" :class="{ 'page-fill': route.meta.fullHeight }">
           <component :is="Component" />
         </div>
       </Transition>
@@ -20,6 +21,7 @@ import { ref } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 
 const router = useRouter()
+const pageKey = (route) => route.meta.tab || route.meta.sameView ? route.name : (route.meta.viewKey ? route.meta.viewKey(route) : route.fullPath)
 const name = ref('page-tab')
 
 // Direzione «indietro» solo se popstate precede DAVVERO questa navigazione: il flag scade subito, altrimenti

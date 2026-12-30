@@ -1,35 +1,36 @@
 <template>
+  <!-- Manda la giornata (D8): a schermo intero, si vede e non si vede, copia il link, spegni il link -->
   <Teleport to="body">
-    <div class="dialog-overlay" @click.self="$emit('close')" @keydown.esc="$emit('close')">
-      <div class="dialog card" role="dialog" aria-modal="true" :aria-label="t('session.share.title')">
-        <h3>{{ t('session.share.title') }}</h3>
-
-        <template v-if="!url">
-          <p class="text-muted mt-1">{{ t('session.share.intro') }}</p>
-          <ul class="info-list">
-            <li>{{ t('session.share.showsYes') }}</li>
-            <li>{{ t('session.share.showsNo') }}</li>
-          </ul>
-          <p v-if="error" class="err" role="alert">{{ error }}</p>
-          <div class="row">
-            <button type="button" class="fl-btn2" @click="$emit('close')">{{ t('common.cancel') }}</button>
-            <button type="button" class="fl-btn1" :disabled="busy" @click="create"><Link2 :size="18" /> {{ t('session.share.create') }}</button>
-          </div>
+    <div class="gs-over" role="dialog" aria-modal="true" :aria-label="t('giornate.share.title')" @keydown.esc="$emit('close')">
+      <header class="gs-ovh">
+        <button ref="back" type="button" class="fs-back" @click="$emit('close')"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('common.backShort') }}</button>
+        <h1 class="fs-title">{{ t('giornate.share.title') }}</h1>
+        <p class="fs-sub">{{ t('giornate.share.sub') }}</p>
+      </header>
+      <div class="gs-over-body">
+        <div class="sx-card gs-prev">
+          <span class="gs-prev-art"><img v-if="art" :src="art" alt="" /><Fish v-else :size="40" aria-hidden="true" /></span>
+          <span class="sx-rt"><b>{{ title }}</b><span>{{ t('giornate.share.preview') }}</span></span>
+        </div>
+        <section class="sx-card">
+          <h2 class="sx-t">{{ t('giornate.share.seen') }}</h2>
+          <ul class="gs-yn"><li v-for="k in ['y1', 'y2']" :key="k"><Check :size="22" aria-hidden="true" />{{ t(`giornate.share.${k}`) }}</li></ul>
+          <h2 class="sx-t">{{ t('giornate.share.notSeen') }}</h2>
+          <ul class="gs-yn gs-no"><li v-for="k in ['n1', 'n2']" :key="k"><X :size="22" aria-hidden="true" />{{ t(`giornate.share.${k}`) }}</li></ul>
+        </section>
+        <template v-if="url">
+          <input class="fs-inp" readonly :value="url" :aria-label="t('session.share.linkLabel')" @focus="$event.target.select()" />
+          <button type="button" class="sx-btn m-press" @click="copy"><Copy :size="22" aria-hidden="true" /> {{ copied ? t('session.share.copied') : t('giornate.share.copy') }}</button>
+          <button type="button" class="sx-btn gs-danger m-press" :disabled="busy" @click="revoke"><X :size="22" aria-hidden="true" /> {{ t('giornate.share.off') }}</button>
+          <p class="sx-note gs-c">{{ t('giornate.share.offHint') }}</p>
         </template>
-
-        <template v-else>
-          <p class="text-muted mt-1">{{ t('session.share.active') }}</p>
-          <input class="link-box fl-mono" readonly :value="url" :aria-label="t('session.share.linkLabel')" @focus="$event.target.select()" />
-          <p v-if="error" class="err" role="alert">{{ error }}</p>
-          <div class="row">
-            <button type="button" class="fl-btn2" @click="copy"><Copy :size="18" /> {{ copied ? t('session.share.copied') : t('session.share.copy') }}</button>
-            <button v-if="canNative" type="button" class="fl-btn1" @click="share"><Share2 :size="18" /> {{ t('session.share.share') }}</button>
-          </div>
-          <button type="button" class="revoke" :disabled="busy" @click="revoke"><LinkOff :size="18" /> {{ t('session.share.revoke') }}</button>
-          <p class="hint">{{ t('session.share.revokeHint') }}</p>
-          <button type="button" class="fl-btn2 mt-2" @click="$emit('close')">{{ t('session.share.close') }}</button>
-        </template>
+        <p v-if="error" class="fs-err" role="alert">{{ error }}</p>
       </div>
+      <div class="fs-bar"><div class="fs-bar-in">
+        <button v-if="!url" type="button" class="sx-btn sx-btn-main m-press" :disabled="busy" @click="create"><Send :size="26" aria-hidden="true" /> {{ t('giornate.share.send') }}</button>
+        <button v-else-if="canNative" type="button" class="sx-btn sx-btn-main m-press" @click="share"><Send :size="26" aria-hidden="true" /> {{ t('giornate.share.send') }}</button>
+        <button v-else type="button" class="sx-btn sx-btn-main m-press" @click="$emit('close')"><Check :size="26" aria-hidden="true" /> {{ t('giornate.share.done') }}</button>
+      </div></div>
     </div>
   </Teleport>
 </template>
@@ -37,9 +38,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Link2, Copy, Share2, Link2Off as LinkOff } from 'lucide-vue-next'
+import { ChevronLeft, Check, X, Copy, Send, Fish } from 'lucide-vue-next'
 import { sessionShareApi } from '../utils/sessionShare.js'
 import { nativeShare, copyText } from '../utils/nativeShare.js'
+import { sessionArt } from '../utils/giornate.js'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/giornate-simple.css'
 
 const props = defineProps({ session: { type: Object, required: true } })
 const emit = defineEmits(['close', 'changed'])
@@ -49,10 +54,12 @@ const url = ref('')
 const busy = ref(false)
 const copied = ref(false)
 const error = ref('')
+const back = ref(null)
 const canNative = computed(() => typeof navigator !== 'undefined' && !!navigator.share)
 const title = computed(() => props.session.title || props.session.location?.name || t('session.untitled'))
+const art = computed(() => sessionArt(props.session))
 
-// Un'uscita già condivisa mostra subito il suo link (la POST è idempotente);
+// Una giornata già condivisa mostra subito il suo link (la POST è idempotente);
 // una non condivisa aspetta il consenso esplicito dell'autore.
 async function create() {
   busy.value = true; error.value = ''
@@ -60,6 +67,7 @@ async function create() {
     const r = await sessionShareApi.create(props.session._id)
     url.value = r.url
     emit('changed', r.shareToken)
+    if (canNative.value) share()
   } catch (e) { error.value = e.response?.data?.error || t('common.error') }
   finally { busy.value = false }
 }
@@ -79,18 +87,5 @@ async function share() {
   const r = await nativeShare({ title: title.value, text: t('session.share.text', { title: title.value }), url: url.value })
   if (r === 'unsupported') copy()
 }
-onMounted(() => { if (props.session.shareToken) create() })
+onMounted(() => { back.value?.focus(); if (props.session.shareToken) create() })
 </script>
-
-<style scoped>
-.dialog-overlay { @apply fixed inset-0 z-[1000] bg-black/60 flex items-center justify-center; }
-.dialog { @apply max-w-sm w-[90%]; display: flex; flex-direction: column; gap: 12px; }
-.info-list { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--foam); }
-.row { display: flex; gap: 10px; }
-.row > * { flex: 1; }
-.link-box { min-height: 48px; border-radius: 14px; border: 1px solid var(--border-light); background: var(--surface-2); color: var(--foam); padding: 0 12px; font-size: 13px; width: 100%; box-sizing: border-box; }
-.revoke { min-height: 48px; border-radius: 14px; background: transparent; border: 1px solid #7f1d1d; color: rgb(var(--color-danger-text)); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-.hint { font-size: 13px; color: var(--text-muted); margin: 0; }
-.err { color: rgb(var(--color-danger-text)); font-size: 14px; margin: 0; }
-.fl-btn1:focus-visible, .fl-btn2:focus-visible, .revoke:focus-visible, .link-box:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-</style>

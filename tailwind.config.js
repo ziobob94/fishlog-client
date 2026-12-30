@@ -23,14 +23,26 @@ export default {
         'danger-text':  'rgb(var(--color-danger-text) / <alpha-value>)',
         'success-text': 'rgb(var(--color-success-text) / <alpha-value>)',
         'on-primary':   'rgb(var(--color-on-primary) / <alpha-value>)',
+        'on-sand':      'rgb(var(--color-on-sand) / <alpha-value>)',
         'sea-deep':     'rgb(var(--color-sea-deep) / <alpha-value>)',
       },
       transitionDuration: { press: 'var(--motion-press)', fast: 'var(--motion-fast)', base: 'var(--motion-base)', slow: 'var(--motion-slow)' },
       transitionTimingFunction: { enter: 'var(--ease-enter)', exit: 'var(--ease-exit)', standard: 'var(--ease-standard)', spring: 'var(--ease-spring)' },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'serif'],
-        sans:    ['Manrope', 'system-ui', 'sans-serif'],
-        mono:    ['JetBrains Mono', 'monospace'],
+        sans:    ['Nunito', 'system-ui', 'sans-serif'],
+        // Versione semplice: niente JetBrains Mono; i numeri piccoli sono in Nunito
+        mono:    ['Nunito', 'system-ui', 'sans-serif'],
+      },
+      // Testo mai sotto 15 px (con la scritta normale da 17 px: 0.9rem = 15,3 px)
+      fontSize: {
+        xs:   ['0.9rem', { lineHeight: '1.3' }],
+        sm:   ['0.95rem', { lineHeight: '1.35' }],
+        base: ['1rem', { lineHeight: '1.4' }],
+        lg:   ['1.15rem', { lineHeight: '1.35' }],
+        xl:   ['1.3rem', { lineHeight: '1.3' }],
+        '2xl': ['1.6rem', { lineHeight: '1.2' }],
+        '3xl': ['1.9rem', { lineHeight: '1.15' }],
       },
       borderRadius: {
         sm: '12px',

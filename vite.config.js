@@ -8,5 +8,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, './src') }
   },
-  server: { port: 5173 }
+  server: { port: 5173 },
+  // design-handoff contiene file di esempio (anche test node:test): non fanno parte dei test dell'app
+  test: { exclude: ['**/node_modules/**', 'design-handoff/**'] }
 })

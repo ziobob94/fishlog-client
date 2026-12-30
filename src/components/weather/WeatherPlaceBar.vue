@@ -1,52 +1,25 @@
 <template>
-  <div class="wx-bar">
-    <div class="wx-seg" role="group" :aria-label="t('weather.mode.label')" style="justify-self:start">
-      <span class="wx-seg-ind" aria-hidden="true" :style="{ width: 'calc(50% - 3px)', transform: mode === 'search' ? 'translateX(100%)' : 'none' }" />
-      <button type="button" :aria-pressed="mode === 'here'" @click="$emit('here')"><LocateFixed :size="16" style="display:inline;vertical-align:-3px" /> {{ t('weather.mode.here') }}</button>
-      <button type="button" :aria-pressed="mode === 'search'" @click="$emit('search')"><Search :size="16" style="display:inline;vertical-align:-3px" /> {{ t('weather.mode.search') }}</button>
-    </div>
-
-    <div v-if="mode === 'search'" class="wx-search">
-      <PlaceInput always-down v-model="query" :placeholder="t('weather.search.placeholder')" :lat="place?.lat ?? null" :lng="place?.lng ?? null" @place="p => $emit('pick', p)" />
-      <div class="wx-chips" role="group" :aria-label="t('weather.search.zones')">
-        <button v-for="z in zones" :key="z.key" type="button" class="wx-chip m-color" @click="$emit('pick', { name: t(`home.zones.items.${z.key}`), lat: z.lat, lng: z.lng })">{{ t(`home.zones.items.${z.key}`) }}</button>
-      </div>
-    </div>
-
-    <div v-if="place" class="wx-bar-row">
-      <div>
-        <h2 class="wx-place">{{ placeName }}</h2>
-        <p v-if="updated" class="wx-upd" role="status">{{ t('weather.updatedAt') }} <span class="wx-num">{{ updated }}</span></p>
-      </div>
-      <button type="button" class="wx-icon-btn m-press" :aria-disabled="offline || refreshing || undefined" :aria-label="refreshing ? t('weather.refreshing') : t('weather.refresh')" @click="!offline && !refreshing && $emit('refresh')">
-        <span v-if="refreshing" class="m-spinner" style="width:16px;height:16px" aria-hidden="true"></span><RefreshCw v-else :size="18" aria-hidden="true" />
-        <span>{{ refreshing ? t('weather.refreshingShort') : t('weather.refreshShort') }}</span>
-      </button>
-    </div>
+  <!-- «Cambia posto» apre la pagina «Quale posto?»; «Aggiorna» ricarica il tempo di questo posto. -->
+  <div class="pb-btns">
+    <RouterLink to="/meteo/posto" class="pb-b m-press"><Search :size="22" aria-hidden="true" /> <span>{{ t('weather.change') }}</span></RouterLink>
+    <button v-if="place" type="button" class="pb-b m-press" :aria-disabled="offline || refreshing || undefined" @click="!offline && !refreshing && $emit('refresh')">
+      <span v-if="refreshing" class="m-spinner" style="width:20px;height:20px" aria-hidden="true"></span><RefreshCw v-else :size="22" aria-hidden="true" />
+      <span>{{ refreshing ? t('weather.refreshingShort') : t('weather.refreshShort') }}</span>
+    </button>
   </div>
 </template>
 
 <script setup>
-// «Qui» (posizione del dispositivo) o «Cerca un luogo» (suggerimenti Google, posizione, mappa) + luogo e ora di aggiornamento.
-import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { LocateFixed, Search, RefreshCw } from 'lucide-vue-next'
-import PlaceInput from '../form/PlaceInput.vue'
-const props = defineProps({
-  mode: { type: String, default: 'here' }, place: { type: Object, default: null }, updated: { type: String, default: '' },
-  offline: Boolean, refreshing: Boolean,
-})
-defineEmits(['here', 'search', 'pick', 'refresh'])
+import { Search, RefreshCw } from 'lucide-vue-next'
+defineProps({ mode: { type: String, default: 'here' }, place: { type: Object, default: null }, updated: { type: String, default: '' }, offline: Boolean, refreshing: Boolean })
+defineEmits(['refresh'])
 const { t } = useI18n()
-const query = ref('')
-watch(() => props.place?.name, n => { if (n && props.mode === 'search') query.value = n }, { immediate: true })
-const placeName = computed(() => props.place?.name || (props.place?.mode === 'here' ? t('weather.yourPosition') : `${props.place?.lat?.toFixed(2)}, ${props.place?.lng?.toFixed(2)}`))
-const zones = [
-  { key: 'adriatic', lat: 43.6, lng: 14.0 }, { key: 'tyrrhenian', lat: 40.0, lng: 12.3 }, { key: 'ligurian', lat: 43.7, lng: 8.6 },
-  { key: 'ionian', lat: 38.3, lng: 17.3 }, { key: 'sicily', lat: 37.2, lng: 12.2 },
-]
 </script>
 
 <style scoped>
-.wx-search { display: grid; gap: 10px; }
+.pb-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pb-b { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; padding: 8px 8px; border-radius: 20px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-size: 1.06rem; font-weight: 800; line-height: 1.15; text-align: center; text-decoration: none; cursor: pointer; }
+.pb-b[aria-disabled='true'] { opacity: .55; cursor: not-allowed; }
+.pb-b:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
 </style>

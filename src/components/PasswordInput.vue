@@ -1,21 +1,21 @@
 <template>
-  <div class="password-input">
-    <input
-      :type="visible ? 'text' : 'password'"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :required="required"
-      @input="$emit('update:modelValue', $event.target.value)"
-    />
-    <button
-      type="button"
-      class="toggle-btn"
-      :aria-label="visible ? t('common.hidePassword') : t('common.showPassword')"
-      tabindex="-1"
-      @click="visible = !visible"
-    >
-      <EyeOff v-if="visible" :size="18" />
-      <Eye v-else :size="18" />
+  <!-- Password (versione semplice): chiave a sinistra e, sotto, il bottone con la parola «Fammela vedere». -->
+  <div class="io-pwb">
+    <span class="io-pw">
+      <KeyRound :size="22" aria-hidden="true" />
+      <input
+        :id="id || undefined"
+        class="io-inp"
+        :type="visible ? 'text' : 'password'"
+        :value="modelValue"
+        :placeholder="placeholder"
+        :required="required"
+        :autocomplete="autocomplete"
+        @input="$emit('update:modelValue', $event.target.value)"
+      />
+    </span>
+    <button v-if="reveal" type="button" class="io-pw-show" :aria-pressed="visible" @click="visible = !visible">
+      <component :is="visible ? EyeOff : Eye" :size="22" aria-hidden="true" /> {{ visible ? t('profile.io.hidePassword') : t('profile.io.showPassword') }}
     </button>
   </div>
 </template>
@@ -23,7 +23,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Eye, EyeOff } from 'lucide-vue-next'
+import { Eye, EyeOff, KeyRound } from 'lucide-vue-next'
+import '../assets/io-simple.css'
 
 const { t } = useI18n()
 const visible = ref(false)
@@ -31,20 +32,16 @@ const visible = ref(false)
 defineProps({
   modelValue: { type: String, default: '' },
   placeholder: { type: String, default: '' },
-  required: { type: Boolean, default: false }
+  required: { type: Boolean, default: false },
+  id: { type: String, default: '' },
+  autocomplete: { type: String, default: 'off' },
+  reveal: { type: Boolean, default: true }
 })
 defineEmits(['update:modelValue'])
 </script>
 
 <style scoped>
-.password-input { @apply relative flex items-center; }
-.password-input input { @apply w-full pr-10; }
-.toggle-btn {
-  @apply absolute right-2 flex items-center justify-center text-muted;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-.toggle-btn:hover { @apply text-ocean-text; }
+.io-pwb { display: grid; gap: 8px; min-width: 0; }
+.io-pw-show { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px; border: 0; background: none; color: var(--ac); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.io-pw-show:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 12px; }
 </style>

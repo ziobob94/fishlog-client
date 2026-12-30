@@ -1,92 +1,129 @@
 <template>
-  <form :id="formId" class="post-form" @submit.prevent="submit">
-    <div class="segmented" role="radiogroup" :aria-label="t('posts.form.typePost')">
-      <button type="button" role="radio" :aria-checked="form.type === 'post'" class="seg-opt" :class="{ active: form.type === 'post' }" @click="form.type = 'post'">{{ t('posts.form.typePost') }}</button>
-      <button type="button" role="radio" :aria-checked="form.type === 'event'" class="seg-opt" :class="{ active: form.type === 'event' }" @click="form.type = 'event'">{{ t('posts.form.typeEvent') }}</button>
+  <form :id="formId" class="am" novalidate @submit.prevent="submit">
+    <!-- Foto e video: si caricano solo quando si pubblica -->
+    <template v-if="form.type === 'post'">
+      <div>
+        <p class="fs-lab">{{ t('posts.form.mediaLabel') }}</p>
+        <div class="am-photos" :class="{ dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
+          <div v-for="(item, i) in pendingFiles" :key="item.id" class="am-ph">
+            <img v-if="!item.isVideo" :src="item.previewUrl" alt="" />
+            <video v-else :src="item.previewUrl" muted />
+            <button type="button" :aria-label="t('amici.compose.takeOffN', { n: i + 1 })" @click.stop="removeFile(item)">{{ t('amici.compose.takeOff') }}</button>
+          </div>
+          <button type="button" class="am-ph-add" @click="fileInput.click()"><Plus :size="30" aria-hidden="true" />{{ t('amici.compose.add') }}</button>
+        </div>
+      </div>
+    </template>
+
+    <div v-if="form.type === 'event'">
+      <label for="post-title" class="fs-lab">{{ t('amici.compose.what') }}</label>
+      <input id="post-title" v-model="form.title" type="text" class="fs-inp" :placeholder="t('amici.compose.whatPh')" autocomplete="off" maxlength="120" />
     </div>
 
-    <!-- Foto/video scelti insieme al testo, caricati solo al momento del salvataggio -->
-    <p class="field-label">{{ t('posts.form.mediaLabel') }}</p>
-    <div class="photo-grid" :class="{ dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
-      <div v-for="item in pendingFiles" :key="item.id" class="photo-preview-item">
-        <img v-if="!item.isVideo" :src="item.previewUrl" alt="" />
-        <video v-else :src="item.previewUrl" muted />
-        <button type="button" class="photo-preview-remove" :aria-label="t('common.delete')" @click.stop="removeFile(item)"><X :size="12" /></button>
-      </div>
-      <button type="button" class="photo-add" :aria-label="t('mediaUploader.dropHintClick')" @click="fileInput.click()"><Plus :size="22" /></button>
-      <input ref="fileInput" type="file" multiple accept="image/*,video/*" class="hidden" @change="onFileChange" />
-    </div>
-
-    <div v-if="saving && pendingFiles.length" class="upload-progress-wrap">
-      <p class="upload-label fl-mono" role="status">{{ t('posts.form.uploadingPhotos', { n: currentPhoto, total: pendingFiles.length }) }}</p>
-      <div class="upload-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="uploadProgress">
-        <div class="upload-progress-bar" :style="{ width: uploadProgress + '%' }"></div>
-      </div>
+    <div>
+      <label for="post-body" class="fs-lab">{{ form.type === 'event' ? t('amici.compose.more') : t('amici.compose.whatToSay') }}</label>
+      <textarea id="post-body" v-model="form.body" class="fs-inp" rows="3" :placeholder="form.type === 'event' ? t('amici.compose.morePh') : t('posts.form.bodyPlaceholder')"></textarea>
     </div>
 
     <template v-if="form.type === 'event'">
-      <label for="post-title" class="field-label">{{ t('posts.form.eventName') }}</label>
-      <input id="post-title" v-model="form.title" type="text" class="fl-inp" required :placeholder="t('posts.form.titlePlaceholder')" />
-    </template>
-
-    <label for="post-body" class="field-label">{{ form.type === 'event' ? t('posts.form.eventDesc') : t('posts.form.bodyLabel') }}</label>
-    <textarea
-      id="post-body"
-      v-model="form.body"
-      required
-      rows="3"
-      :placeholder="t('posts.form.bodyPlaceholder')"
-    />
-
-    <div v-if="form.type === 'event'" class="event-fields">
-      <label for="post-date" class="field-label">{{ t('posts.form.eventDate') }}</label>
-      <input id="post-date" v-model="form.event.date" type="datetime-local" class="fl-inp" required v-ph="'gg/mm/aaaa  --:--'" />
-      <LocationPicker
-        :lat="form.event.location.lat"
-        :lng="form.event.location.lng"
-        :name="form.event.location.name"
-        :name-placeholder="t('posts.form.locationPlaceholder')"
-        @update:lat="v => form.event.location.lat = v"
-        @update:lng="v => form.event.location.lng = v"
-        @update:name="v => form.event.location.name = v"
-      />
-    </div>
-
-    <!-- Uscita collegata (solo post): luogo, specie e misure compaiono sul post, le coordinate esatte restano nascoste -->
-    <div v-if="form.type === 'post' && mySessions.length" class="linked">
-      <p class="field-label">{{ t('posts.form.linkedSession') }}</p>
-      <label for="linked-session" class="sr-only">{{ t('posts.form.linkedSession') }}</label>
-      <select id="linked-session" v-model="form.sessionId" class="fl-inp" :class="{ 'linked-on': chosenSession }" @change="form.featuredCatchId = ''">
-        <option value="">{{ t('posts.form.noSession') }}</option>
-        <option v-for="s in mySessions" :key="s._id" :value="s._id">{{ s.title || s.location?.name || t('session.untitled') }} · {{ fmtDate(s.date) }}</option>
-      </select>
-      <p v-if="chosenSession" class="text-muted text-xs">{{ t('posts.form.linkedHint') }}</p>
-      <template v-if="chosenSession?.catches?.length">
-        <p class="field-label">{{ t('posts.form.featuredCatch') }}</p>
-        <div class="chips" role="group" :aria-label="t('posts.form.featuredCatch')">
-          <button v-for="c in chosenSession.catches" :key="c._id" type="button" class="chip" :class="{ 'chip-sand': form.featuredCatchId === c._id }" :aria-pressed="form.featuredCatchId === c._id" @click="form.featuredCatchId = c._id">
-            {{ c.species }}<template v-if="c.lengthCm"> {{ c.lengthCm }} cm</template>
-          </button>
-          <button type="button" class="chip" :class="{ 'chip-sand': !form.featuredCatchId }" :aria-pressed="!form.featuredCatchId" @click="form.featuredCatchId = ''">{{ t('posts.form.noCatch') }}</button>
+      <div class="fs-two">
+        <div>
+          <label for="post-date" class="fs-lab">{{ t('amici.compose.day') }}</label>
+          <input id="post-date" type="date" class="fs-inp" :value="when.day" @input="e => setWhen({ day: e.target.value })" />
         </div>
-      </template>
+        <div>
+          <label for="post-time" class="fs-lab">{{ t('amici.compose.time') }}</label>
+          <input id="post-time" type="time" class="fs-inp" :value="when.time" @input="e => setWhen({ time: e.target.value })" />
+        </div>
+      </div>
+      <div>
+        <span class="fs-lab">{{ t('amici.compose.where') }}</span>
+        <LocationPicker
+          :lat="form.event.location.lat"
+          :lng="form.event.location.lng"
+          :name="form.event.location.name"
+          :name-placeholder="t('posts.form.locationPlaceholder')"
+          @update:lat="v => form.event.location.lat = v"
+          @update:lng="v => form.event.location.lng = v"
+          @update:name="v => form.event.location.name = v"
+        />
+      </div>
+      <div>
+        <div v-if="pendingFiles.length" class="am-photos" style="margin-bottom:12px">
+          <div v-for="(item, i) in pendingFiles" :key="item.id" class="am-ph">
+            <img v-if="!item.isVideo" :src="item.previewUrl" alt="" />
+            <video v-else :src="item.previewUrl" muted />
+            <button type="button" :aria-label="t('amici.compose.takeOffN', { n: i + 1 })" @click.stop="removeFile(item)">{{ t('amici.compose.takeOff') }}</button>
+          </div>
+        </div>
+        <button type="button" class="sx-btn" @click="fileInput.click()"><Camera :size="22" aria-hidden="true" /> {{ t('amici.compose.addPhoto') }}</button>
+      </div>
+    </template>
+    <input ref="fileInput" type="file" multiple accept="image/*,video/*" class="hidden" tabindex="-1" aria-hidden="true" @change="onFileChange" />
+
+    <div v-if="saving && pendingFiles.length" class="am-upl" role="status">
+      <b>{{ t('posts.form.uploadingPhotos', { n: currentPhoto, total: pendingFiles.length }) }}</b>
+      <i role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="uploadProgress"><b :style="{ width: uploadProgress + '%' }"></b></i>
     </div>
 
-    <p class="field-label">{{ t('posts.form.whoCanSee') }}</p>
-    <div class="chips" role="radiogroup" :aria-label="t('posts.form.whoCanSee')">
-      <button v-for="v in ['public', 'group', 'private']" :key="v" type="button" role="radio" :aria-checked="form.visibility === v" class="chip" :class="{ 'chip-on': form.visibility === v }" @click="form.visibility = v">{{ v === 'private' ? t('posts.form.onlyMe') : t(`posts.visibility.${v}`) }}</button>
-    </div>
-    <template v-if="form.visibility === 'group'">
-      <label for="post-group" class="field-label">{{ t('posts.visibility.group') }}</label>
-      <select id="post-group" v-model="form.allowedGroups[0]" class="fl-inp" required>
-        <option value="" disabled>{{ t('posts.form.chooseGroup') }}</option>
-        <option v-for="g in groups" :key="g._id" :value="g._id">{{ g.name }}</option>
-      </select>
+    <!-- Da quale giornata? (solo racconto): luogo, specie e misure compaiono sul racconto, le coordinate esatte restano nascoste -->
+    <template v-if="form.type === 'post' && mySessions.length">
+      <div>
+        <span class="fs-lab" id="lab-day">{{ t('amici.compose.fromDay') }}</span>
+        <button type="button" class="am-day" aria-labelledby="lab-day day-txt" @click="daySheet = true">
+          <span class="sx-o sx-o-sea" aria-hidden="true"><CalendarDays :size="24" /></span>
+          <span class="sx-rt" id="day-txt"><b>{{ chosenSession ? dayLabel(chosenSession) : t('amici.compose.dayNone') }}</b><span>{{ chosenSession ? t('amici.compose.dayHint') : t('amici.compose.pickDay') }}</span></span>
+          <ChevronRight class="sx-chev" :size="24" aria-hidden="true" />
+        </button>
+      </div>
+      <div v-if="chosenSession?.catches?.length">
+        <span class="fs-lab" id="lab-fish">{{ t('amici.compose.whichFish') }}</span>
+        <div class="fs-chips" role="group" aria-labelledby="lab-fish">
+          <button v-for="c in chosenSession.catches" :key="c._id" type="button" :aria-pressed="form.featuredCatchId === c._id" @click="form.featuredCatchId = c._id">{{ c.species }}<template v-if="c.lengthCm"> {{ c.lengthCm }} cm</template></button>
+          <button type="button" :aria-pressed="!form.featuredCatchId" @click="form.featuredCatchId = ''">{{ t('amici.compose.noFish') }}</button>
+        </div>
+      </div>
     </template>
-    <button v-if="!hideSubmit" type="submit" class="fl-btn1 publish" :disabled="saving">
-      {{ saving ? t('posts.form.saving') : t('posts.form.submit') }}
+
+    <div>
+      <span class="fs-lab" id="lab-who">{{ form.type === 'event' ? t('amici.compose.whoInvite') : t('amici.compose.whoSees') }}</span>
+      <div class="fs-chips" role="group" aria-labelledby="lab-who">
+        <button v-for="v in ['public', 'group', 'private']" :key="v" type="button" :aria-pressed="form.visibility === v" @click="form.visibility = v">{{ whoLabel(v) }}</button>
+      </div>
+      <p v-if="form.visibility !== 'group'" class="fs-hint">{{ t('amici.compose.groupHint') }}</p>
+    </div>
+    <div v-if="form.visibility === 'group'">
+      <span class="fs-lab">{{ t('amici.compose.whichGroup') }}</span>
+      <ul v-if="groups.length" class="am-radio" role="group" :aria-label="t('amici.compose.whichGroup')">
+        <li v-for="g in groups" :key="g._id">
+          <button type="button" class="am-pick" :aria-pressed="form.allowedGroups[0] === g._id" @click="form.allowedGroups = [g._id]">
+            <span class="sx-o" aria-hidden="true"><Users :size="24" /></span>
+            <span class="am-pt"><b>{{ g.name }}</b><small>{{ t('amici.compose.peopleN', { n: g.members?.length || 0 }, g.members?.length || 0) }}</small></span>
+            <span class="am-circle" aria-hidden="true"><Check v-if="form.allowedGroups[0] === g._id" :size="22" /></span>
+            <span class="sr-only">{{ form.allowedGroups[0] === g._id ? t('amici.newChat.chosen') : t('amici.newChat.notChosen') }}</span>
+          </button>
+        </li>
+      </ul>
+      <div v-else class="sx-card">
+        <p class="sx-p">{{ t('amici.compose.noGroups') }}</p>
+        <RouterLink to="/groups?nuovo=1" class="sx-btn"><Plus :size="20" aria-hidden="true" /> {{ t('amici.compose.makeGroup') }}</RouterLink>
+      </div>
+    </div>
+
+    <button v-if="!hideSubmit" type="submit" class="sx-btn sx-btn-main" :disabled="saving">
+      {{ saving ? t('amici.compose.publishing') : t('amici.compose.publish') }}
     </button>
-    <p v-if="error" class="error-msg" role="alert">{{ error }}</p>
+    <p v-if="error" class="fs-err" role="alert">{{ error }}</p>
+    <button v-if="error && createdPost" type="submit" class="sx-btn" :disabled="saving"><RotateCw :size="20" aria-hidden="true" /> {{ t('amici.compose.retry') }}</button>
+
+    <BottomSheet v-model="daySheet" :label="t('amici.compose.pickDayTitle')">
+      <div class="am-sheet">
+        <h2>{{ t('amici.compose.pickDayTitle') }}</h2>
+        <button type="button" class="sx-btn" :aria-pressed="!form.sessionId" @click="chooseDay('')">{{ t('amici.compose.noDay') }}</button>
+        <button v-for="s in mySessions" :key="s._id" type="button" class="sx-btn" :aria-pressed="form.sessionId === s._id" @click="chooseDay(s._id)">{{ dayLabel(s) }}</button>
+        <button type="button" class="fs-link" @click="daySheet = false">{{ t('amici.compose.backBtn') }}</button>
+      </div>
+    </BottomSheet>
   </form>
 </template>
 
@@ -94,13 +131,18 @@
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { Plus, X } from 'lucide-vue-next'
+import { Plus, Camera, CalendarDays, ChevronRight, Users, Check, RotateCw } from 'lucide-vue-next'
+import { RouterLink } from 'vue-router'
+import BottomSheet from '../motion/BottomSheet.vue'
+import { splitDateTime, joinDateTime } from '../../utils/amici.js'
+import '../../assets/weather-simple.css'
+import '../../assets/fishing-simple.css'
+import '../../assets/amici-simple.css'
 import { useGroupStore } from '../../stores/groups.js'
 import { useAuthStore } from '../../stores/auth.js'
 import LocationPicker from '../form/LocationPicker.vue'
 import api from '../../utils/api.js'
 import { compressAll, uploadErrorMessage } from '../../utils/image.js'
-import { showError, focusFirstInvalid } from '../../utils/formValidation.js'
 
 const emit = defineEmits(['created', 'state'])
 const props = defineProps({
@@ -119,7 +161,7 @@ const saving = ref(false)
 const error  = ref('')
 const uploadProgress = ref(0)
 // Se il post è stato creato ma le foto non sono salite, «Riprova» ricarica solo le foto (niente doppioni).
-let createdPost = null
+const createdPost = ref(null)
 const currentPhoto = computed(() => Math.min(pendingFiles.value.length, Math.max(1, Math.ceil(uploadProgress.value / 100 * pendingFiles.value.length))))
 const isNetworkError = e => !!e && !e.response && (e.code === 'ERR_NETWORK' || e.message === 'Network Error')
 
@@ -188,25 +230,42 @@ function clearPendingFiles() {
   pendingFiles.value = []
 }
 
+function fail(msg, id) {
+  error.value = msg
+  if (id) document.getElementById(id)?.focus()
+}
+
+const when = computed(() => splitDateTime(form.value.event.date))
+function setWhen(part) {
+  const cur = when.value
+  form.value.event.date = joinDateTime(part.day ?? cur.day, part.time ?? cur.time)
+}
+const whoLabel = v => v === 'public' ? t('amici.compose.everyone') : v === 'group' ? t('amici.compose.aGroup') : t('amici.compose.onlyMe')
+const daySheet = ref(false)
+function chooseDay(id) { form.value.sessionId = id; form.value.featuredCatchId = ''; daySheet.value = false }
+const dayLabel = s => {
+  const day = new Date(s.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })
+  const place = s.title || s.location?.name
+  return place ? `${day}, ${place}` : day
+}
+
 async function submit() {
   error.value = ''
-  if (!form.value.body.trim()) {
-    const el = document.getElementById('post-body')
-    if (el) { showError(el, t('posts.form.bodyRequired')); focusFirstInvalid(el.closest('form')) } else error.value = t('posts.form.bodyRequired')
-    return
-  }
-  if (form.value.visibility === 'group' && !form.value.allowedGroups[0]) {
-    error.value = t('posts.form.groupRequired'); return
-  }
+  const ev = form.value.type === 'event'
+  if (ev && !form.value.title.trim()) return fail(t('amici.compose.needTitle'), 'post-title')
+  if (ev && !form.value.event.date) return fail(t('amici.compose.needDay'), 'post-date')
+  if (!ev && !form.value.body.trim()) return fail(t('amici.compose.needText'), 'post-body')
+  if (form.value.visibility === 'group' && !form.value.allowedGroups[0]) return fail(t('amici.compose.needGroup'))
   saving.value = true
   uploadProgress.value = 0
   try {
     const payload = { ...form.value }
+    if (!payload.body.trim()) payload.body = payload.title
     if (payload.type !== 'event') delete payload.event
     if (payload.type === 'event' || !payload.sessionId) { delete payload.sessionId; delete payload.featuredCatchId }
     if (!payload.featuredCatchId) delete payload.featuredCatchId
-    let created = createdPost || await props.createFn(payload)
-    createdPost = created
+    let created = createdPost.value || await props.createFn(payload)
+    createdPost.value = created
 
     if (pendingFiles.value.length) {
       const fd = new FormData()
@@ -220,7 +279,7 @@ async function submit() {
       created = data
     }
 
-    createdPost = null
+    createdPost.value = null
     emit('created', created)
     clearPendingFiles()
     form.value = emptyForm()
@@ -234,44 +293,7 @@ async function submit() {
 </script>
 
 <style scoped>
-.post-form    { @apply flex flex-col gap-2; }
-.publish { width: 100%; margin-top: 12px; }
-.linked-on { border-color: rgb(var(--color-ocean-text)); }
-.segmented { @apply flex gap-1 p-1 bg-surface-2 border border-border rounded-full; }
-.seg-opt { @apply flex-1 min-h-[44px] rounded-full bg-transparent border-none text-sm font-semibold text-foam cursor-pointer; }
-.seg-opt.active { @apply bg-ocean text-on-primary; }
-.field-label { @apply text-xs font-bold uppercase text-muted mt-2; letter-spacing: 0.14em; }
-.linked { @apply flex flex-col gap-2; }
-.chips { @apply flex flex-wrap gap-2; }
-.chip { @apply inline-flex items-center min-h-[44px] px-4 rounded-full border border-border bg-surface text-foam text-sm font-semibold cursor-pointer; }
-.chip-on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
-.chip-sand { @apply border-sand text-sand-text; background: rgb(var(--color-sand) / 0.15); }
-.sr-only { @apply absolute w-px h-px overflow-hidden; clip: rect(0 0 0 0); }
-.event-fields { @apply flex flex-col gap-2; }
-.error-msg { @apply bg-danger/10 border border-danger rounded-sm text-danger text-xs px-2.5 py-1.5; }
-textarea, input:not([type=file]):not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 52px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--foam); font-size: 16px; padding: .8rem 1rem; outline: none; }
-textarea { min-height: 96px; resize: none; }
-
-.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.photo-grid.dragging { outline: 2px dashed var(--ocean); outline-offset: 4px; }
-.photo-add { aspect-ratio: 1; border-radius: 16px; border: 2px dashed var(--border-light); background: transparent; color: rgb(var(--color-ocean-text)); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-.photo-preview-item {
-  @apply relative aspect-square bg-surface-2 overflow-hidden; border-radius: 16px;
-}
-.photo-preview-item img, .photo-preview-item video {
-  @apply w-full h-full object-cover;
-}
-.photo-preview-remove {
-  @apply absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 hover:bg-black/80 border-none
-         text-white cursor-pointer flex items-center justify-center transition-colors;
-}
-
-.upload-label { @apply text-xs text-muted m-0 mb-1; }
-.upload-progress {
-  @apply h-1.5 bg-surface-2 rounded-full overflow-hidden;
-}
-.upload-progress-bar {
-  @apply h-full bg-ocean rounded-full transition-all duration-base;
-}
+.hidden { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+textarea.fs-inp { resize: none; }
 </style>

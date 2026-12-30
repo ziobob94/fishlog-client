@@ -1,34 +1,33 @@
 <template>
   <nav class="bottom-nav" :aria-label="t('nav.mainNavigation')">
-    <RouterLink to="/" class="bottom-nav-item" exact-active-class="router-link-active">
-      <AppIcon name="home" :size="22" />
+    <RouterLink to="/" class="bottom-nav-item" :class="{ 'router-link-active': isHome }" exact-active-class="router-link-active">
+      <AppIcon name="home" :size="26" :stroke="2.2" />
       <span>{{ t('nav.home') }}</span>
     </RouterLink>
     <RouterLink to="/sessions" class="bottom-nav-item">
-      <AppIcon name="uscite" :size="22" />
+      <AppIcon name="calendario" :size="26" :stroke="2.2" />
       <span>{{ t('nav.sessions') }}</span>
     </RouterLink>
-    <button type="button" class="bottom-nav-item bottom-nav-plus" :aria-label="t('createMenu.title')" aria-haspopup="dialog" @click="onPlus">
-      <span class="bottom-nav-plus-btn"><Plus :size="28" :stroke-width="2.6" /></span>
-    </button>
-    <CreateSheet :open="sheetOpen" @close="sheetOpen = false" />
+    <!-- «Pesca» serve solo per pescare: apre «Dove peschi?», oppure la giornata in corso. -->
+    <RouterLink :to="newSessionTarget" class="bottom-nav-item bottom-nav-fish" :class="{ 'router-link-active': route.path === '/new' }" :aria-label="t('nav.fish')">
+      <span class="bottom-nav-fish-btn"><AppIcon name="uscite" :size="32" :stroke="2.2" /></span>
+      <span>{{ t('nav.fish') }}</span>
+    </RouterLink>
     <RouterLink to="/feed" class="bottom-nav-item" :class="{ 'router-link-active': isCommunity }">
-      <AppIcon name="community" :size="22" />
+      <AppIcon name="amici" :size="26" :stroke="2.2" />
       <span>{{ t('nav.community') }}</span>
       <span v-if="posts.unread.feed || chat.unreadCount" class="bottom-nav-dot"></span>
     </RouterLink>
     <RouterLink to="/market" class="bottom-nav-item">
-      <AppIcon name="market" :size="22" />
+      <AppIcon name="market" :size="26" :stroke="2.2" />
       <span>{{ t('nav.market') }}</span>
     </RouterLink>
   </nav>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { Plus } from 'lucide-vue-next'
-import CreateSheet from '../components/CreateSheet.vue'
+import { computed } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../components/AppIcon.vue'
 import { usePostStore } from '../stores/posts.js'
@@ -40,16 +39,11 @@ const posts = usePostStore()
 const chat  = useChatStore()
 const sessions = useSessionStore()
 const route = useRoute()
-const router = useRouter()
-const sheetOpen = ref(false)
 
-// Il «+» apre il foglio «Crea» in tutte le pagine.
-function onPlus() {
-  sheetOpen.value = true
-}
-
-// Community raggruppa feed, bacheca, chat, gruppi e amici
-const isCommunity = computed(() => /^\/(feed|board|chat|groups|friends|users)/.test(route.path))
+// Casa resta accesa anche in «Che tempo fa», «I miei posti» e «Dove ho pescato», che si aprono da lì
+const isHome = computed(() => route.path === '/' || /^\/(meteo|posti|dove-ho-pescato)(\/|$)/.test(route.path))
+// Amici raggruppa feed, bacheca, chat, gruppi e amici
+const isCommunity = computed(() => /^\/(feed|chat|groups|friends|users)/.test(route.path))
 
 const newSessionTarget = computed(() =>
   sessions.ongoing
@@ -61,32 +55,32 @@ const newSessionTarget = computed(() =>
 <style scoped>
 /* Solo mobile: su schermi più larghi resta la sidebar. */
 .bottom-nav {
-  @apply fixed bottom-0 inset-x-0 z-[150] grid grid-cols-5 items-stretch
-         bg-surface border-t border-border md:hidden;
+  @apply fixed bottom-0 inset-x-0 z-[150] grid grid-cols-5 items-end
+         bg-surface border-t-2 border-border md:hidden;
   min-height: var(--bottom-nav-h);
-  /* Solo una quota della safe-area: l'indicatore home di iOS è sottile e
-     la barra non deve lasciare una fascia vuota sotto le etichette. */
-  padding-bottom: calc(env(safe-area-inset-bottom) * 0.3);
+  padding: 8px 4px calc(10px + env(safe-area-inset-bottom) * 0.3);
   /* Se iOS lascia una fascia sotto la barra fissa (PWA), la tinge come la barra. */
   box-shadow: 0 60px 0 0 rgb(var(--color-surface));
 }
 
 .bottom-nav-item {
-  @apply relative flex flex-col items-center justify-center gap-0.5
-         min-h-[44px] py-1 text-muted text-xs font-semibold no-underline transition-colors duration-base;
+  @apply relative flex flex-col items-center justify-center gap-0.5 min-h-[62px] px-0.5 text-foam no-underline transition-colors duration-base;
+  font-size: max(15px, min(0.88rem, 3.9vw)); font-weight: 800; line-height: 1.1; border-radius: 18px; overflow-wrap: normal;
 }
+.bottom-nav-item:hover { @apply text-foam; }
 
-.bottom-nav-item.router-link-active {
-  @apply text-ocean-text;
-}
+.bottom-nav-item.router-link-active { background: var(--hi); }
 
-.bottom-nav-plus { @apply overflow-visible bg-transparent border-none cursor-pointer; }
-.bottom-nav-plus-btn {
-  @apply flex items-center justify-center w-14 h-14 rounded-full bg-ocean text-on-primary border-4 border-ink;
-  margin-top: -30px;
+/* «Pesca»: il bottone tondo al centro, corallo */
+.bottom-nav-fish.router-link-active { background: transparent; }
+.bottom-nav-fish-btn {
+  @apply flex items-center justify-center w-[66px] h-[66px] rounded-full text-on-primary;
+  background: var(--pb); border: 4px solid rgb(var(--color-surface)); box-shadow: 0 4px 0 var(--lip);
+  margin-top: -32px;
 }
 
 .bottom-nav-dot {
-  @apply absolute top-1 right-[calc(50%-16px)] w-2 h-2 rounded-full bg-danger;
+  @apply absolute top-1.5 right-[calc(50%-20px)] w-3 h-3 rounded-full bg-danger;
+  border: 2px solid rgb(var(--color-surface));
 }
 </style>

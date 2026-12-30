@@ -1,9 +1,8 @@
 <template>
-  <div class="auth-page">
-    <div class="card" style="padding:2rem;text-align:center">
-      <div class="m-spinner" style="margin:0 auto 1rem"></div>
-      <p class="text-muted">{{ message }}</p>
-    </div>
+  <div class="io-state" role="status">
+    <Fishy expression="think" :size="96" />
+    <div class="m-spinner"></div>
+    <p class="io-p">{{ message }}</p>
   </div>
 </template>
 
@@ -13,6 +12,8 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '../stores/auth.js'
 import api from '../utils/api.js'
+import Fishy from '../components/Fishy.vue'
+import '../assets/io-simple.css'
 
 const { t }   = useI18n()
 const router  = useRouter()
@@ -40,7 +41,3 @@ onMounted(async () => {
   }
 })
 </script>
-
-<style scoped>
-.auth-page { @apply flex items-center justify-center min-h-[80vh]; }
-</style>

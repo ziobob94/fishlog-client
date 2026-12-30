@@ -14,10 +14,10 @@
           </li>
         </ul>
       </div>
-      <button type="button" class="place-btn" :aria-label="t('placeInput.useMyPosition')" :title="t('placeInput.useMyPosition')" :disabled="locating" @click="locate">
+      <button v-if="!plain" type="button" class="place-btn" :aria-label="t('placeInput.useMyPosition')" :title="t('placeInput.useMyPosition')" :disabled="locating" @click="locate">
         <span v-if="locating" class="m-spinner" style="width:16px;height:16px"></span><LocateFixed v-else :size="20" />
       </button>
-      <button type="button" class="place-btn" :aria-label="t('placeInput.pickOnMap')" :title="t('placeInput.pickOnMap')" @click="mapOpen = true"><MapIcon :size="20" /></button>
+      <button v-if="!plain" type="button" class="place-btn" :aria-label="t('placeInput.pickOnMap')" :title="t('placeInput.pickOnMap')" @click="mapOpen = true"><MapIcon :size="20" /></button>
     </div>
     <p v-if="msg || statusMsg" class="fl-hint place-msg" :class="{ 'fl-error': !!statusMsg }" role="status">{{ statusMsg || msg }}</p>
 
@@ -51,6 +51,7 @@ const props = defineProps({
   placeholder: { type: String, default: '' },
   invalid: Boolean,
   required: Boolean,
+  plain: Boolean,        // senza le due icone: «posizione» e «mappa» le offre la pagina con le parole (A6)
   alwaysDown: Boolean,   // il menu si apre sempre verso il basso (campo in cima alla pagina), con altezza limitata allo spazio visibile sopra la tastiera
   mode: { type: String, default: 'place' }   // 'city': nel campo va il comune; 'region': la regione/area, non il locale/punto di interesse
 })
@@ -151,6 +152,7 @@ async function confirmMap() {
   mapOpen.value = false
 }
 
+defineExpose({ openMap: () => { mapOpen.value = true } })
 watch(mapOpen, (o) => { if (o) { draft.name = props.modelValue; draft.lat = props.lat; draft.lng = props.lng; draft.place = null } })
 onBeforeUnmount(() => { clearTimeout(timer); window.visualViewport?.removeEventListener('resize', onViewport) })
 </script>
@@ -167,9 +169,9 @@ onBeforeUnmount(() => { clearTimeout(timer); window.visualViewport?.removeEventL
 .place-opt:hover { background: var(--surface-2); }
 .place-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: rgb(var(--color-ocean-text)); flex: none; }
 .place-tx { display: flex; flex-direction: column; min-width: 0; }
-.place-tx strong { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.place-tx small { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-tx strong { font-size: 0.882rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place-tx small { font-size: 0.882rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .place-msg { margin-top: 6px; }
 .map-sheet { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
-.map-title { font-size: 20px; font-weight: 800; margin: 4px 0 0; color: var(--foam); }
+.map-title { font-size: 1.176rem; font-weight: 800; margin: 4px 0 0; color: var(--foam); }
 </style>

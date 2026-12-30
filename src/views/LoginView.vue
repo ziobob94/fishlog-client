@@ -1,76 +1,66 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-card card overflow-hidden">
-      <div class="auth-hero">
-        <IsobathBg />
-        <Bobber class="auth-bobber" :size="44" />
-        <FishLogo :size="44" />
-        <div>
-          <h2>{{ t('login.welcomeBack') }}</h2>
-          <p class="auth-sub">{{ t('login.subtitle') }}</p>
+  <div class="io io-login">
+    <div class="io-hero">
+      <span class="sun" aria-hidden="true"></span>
+      <Fishy class="fy" expression="rest" :size="132" />
+      <svg class="sea" viewBox="0 0 390 56" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 22C40 6 80 6 130 20s90 14 130 0 80-14 130 2v32H0Z" fill="var(--w1)" />
+        <path d="M0 32C50 18 90 20 140 32s80 10 120-2 90-8 130 4v22H0Z" fill="var(--w2)" />
+        <path d="M0 44C40 36 90 36 140 44s90 6 130-2 80-4 120 2v12H0Z" fill="var(--w3)" />
+        <path d="M0 52C60 48 120 50 190 52s140 0 200-2v6H0Z" fill="var(--bg)" />
+      </svg>
+    </div>
+
+    <div class="io-brand">
+      <h1 class="w"><b>Fish</b><b>Log</b></h1>
+      <p class="s">{{ t('login.io.tagline') }}</p>
+    </div>
+
+    <a :href="apiBase + '/auth/google'" class="io-main">{{ t('login.io.google') }}</a>
+    <a :href="apiBase + '/auth/facebook'" class="io-btn">{{ t('login.io.facebook') }}</a>
+
+    <template v-if="features.loaded && !features.passwordAuthEnabled">
+      <div class="io-or">{{ t('login.io.orEmail') }}</div>
+      <p class="io-tip"><Lock :size="22" aria-hidden="true" />{{ t('register.passwordAuthDisabled') }}</p>
+    </template>
+    <template v-else>
+      <div class="io-or">{{ t('login.io.orEmail') }}</div>
+      <form class="io" @submit.prevent="handleLogin">
+        <div class="io-field">
+          <label class="io-lab" for="lg-email">{{ t('login.emailLabel') }}</label>
+          <input id="lg-email" v-model="email" class="io-inp" type="email" :placeholder="t('login.io.emailPlaceholder')" required autocomplete="email" />
         </div>
-      </div>
+        <div class="io-field">
+          <label class="io-lab" for="lg-pw">{{ t('login.passwordLabel') }}</label>
+          <PasswordInput id="lg-pw" v-model="password" required autocomplete="current-password" />
+        </div>
+        <p v-if="error" class="io-err" role="alert">{{ error }}</p>
+        <button type="submit" class="io-btn" :disabled="loading">
+          <span v-if="loading" class="m-spinner" style="width:15px;height:15px"></span><Check v-else :size="22" aria-hidden="true" />
+          {{ loading ? t('login.loading') : t('login.io.enter') }}
+        </button>
+        <RouterLink to="/forgot-password" class="io-link">{{ t('login.io.forgot') }}</RouterLink>
+      </form>
+    </template>
 
-      <div class="oauth-buttons">
-        <a :href="apiBase + '/auth/google'" class="btn btn-oauth">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-          {{ t('login.google') }}
-        </a>
-        <a :href="apiBase + '/auth/facebook'" class="btn btn-oauth">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-          {{ t('login.facebook') }}
-        </a>
-      </div>
-
-      <template v-if="features.loaded && !features.passwordAuthEnabled">
-        <div class="divider"><span>{{ t('common.or') }}</span></div>
-        <p class="coming-soon">
-          <span class="badge badge-sand">{{ t('home.hub.comingSoon') }}</span>
-          {{ t('register.passwordAuthDisabled') }}
-        </p>
-      </template>
-      <template v-else>
-        <div class="divider"><span>{{ t('common.or') }}</span></div>
-
-        <form @submit.prevent="handleLogin">
-          <div class="form-group mb-1">
-            <label>{{ t('login.emailLabel') }}</label>
-            <input v-model="email" type="email" :placeholder="t('login.emailPlaceholder')" required />
-          </div>
-          <div class="form-group mb-1">
-            <label>{{ t('login.passwordLabel') }}</label>
-            <PasswordInput v-model="password" :placeholder="t('login.passwordPlaceholder')" required />
-          </div>
-          <p class="forgot-link mb-2">
-            <RouterLink to="/forgot-password">{{ t('login.forgotPassword') }}</RouterLink>
-          </p>
-          <div v-if="error" class="error-msg">{{ error }}</div>
-          <button type="submit" class="btn btn-primary w-full" :disabled="loading">
-            <span v-if="loading" class="m-spinner" style="width:15px;height:15px"></span>
-            {{ loading ? t('login.loading') : t('common.login') }}
-          </button>
-        </form>
-      </template>
-
-      <p class="auth-switch">
-        {{ t('login.noAccount') }}
-        <RouterLink v-if="features.passwordAuthEnabled" to="/register">{{ t('login.register') }}</RouterLink>
-        <span v-else class="text-muted">{{ t('login.register') }} ({{ t('home.hub.comingSoon') }})</span>
-      </p>
+    <div class="io-first">
+      <span>{{ t('login.io.firstTime') }}</span>
+      <RouterLink v-if="features.passwordAuthEnabled" to="/register" class="io-btn"><Plus :size="22" aria-hidden="true" /> {{ t('login.io.create') }}</RouterLink>
+      <span v-else class="io-mu">{{ t('login.io.create') }} ({{ t('home.hub.comingSoon') }})</span>
     </div>
   </div>
 </template>
 
 <script setup>
-import IsobathBg from '../components/IsobathBg.vue'
-import Bobber from '../components/Bobber.vue'
-import FishLogo from '../components/FishLogo.vue'
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Check, Lock, Plus } from 'lucide-vue-next'
+import Fishy from '../components/Fishy.vue'
+import PasswordInput from '../components/PasswordInput.vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useFeaturesStore } from '../stores/features.js'
-import PasswordInput from '../components/PasswordInput.vue'
+import '../assets/io-simple.css'
 
 const { t }    = useI18n()
 const auth     = useAuthStore()
@@ -97,32 +87,5 @@ async function handleLogin() {
 </script>
 
 <style scoped>
-.auth-page  { @apply flex items-center justify-center min-h-[80vh]; }
-.auth-card  { @apply max-w-sm w-full p-8; }
-.auth-hero { @apply relative -mx-8 -mt-8 mb-4 px-8 pt-8 pb-6 bg-sea-deep flex flex-col gap-3 items-start; }
-.auth-bobber { @apply absolute top-6 right-6; }
-.auth-logo  { @apply text-2xl font-extrabold mb-1; }
-.oauth-buttons { @apply flex flex-col gap-4 mt-4; }
-.btn-oauth  {
-  @apply flex items-center justify-center gap-2.5 bg-surface-2 border border-border
-         rounded-sm text-foam text-sm font-semibold px-4 py-2.5
-         transition-colors duration-base hover:border-ocean;
-}
-.divider {
-  @apply flex items-center gap-3 text-muted text-xs my-5;
-}
-.divider::before, .divider::after { content: ''; @apply flex-1 h-px bg-border; }
-.error-msg {
-  @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2 mb-3;
-}
-.auth-switch { @apply text-muted text-sm text-center mt-5; }
-.forgot-link { @apply text-right text-xs; }
-.coming-soon { @apply flex items-center gap-2 text-muted text-sm; }
-
-.auth-sub { @apply text-muted text-sm mt-1; }
-@media (max-width: 639px) {
-  .auth-page { @apply -mx-4 -mt-6 items-start min-h-0; }
-  .auth-card { @apply max-w-none rounded-none border-0 bg-transparent shadow-none px-5 pb-8 pt-0; }
-  .auth-hero { @apply -mx-5 mb-6 px-5 pt-10 pb-7; border-radius: 0 0 24px 24px; }
-}
+.io-login { margin: 0 auto; }
 </style>

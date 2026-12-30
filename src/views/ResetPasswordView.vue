@@ -1,31 +1,22 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-card card">
-      <div class="auth-logo" style="display:inline-flex;align-items:center;gap:.4rem"><Fish :size="22" /> FishLog</div>
-      <h2>{{ t('resetPassword.title') }}</h2>
-
-      <template v-if="!token">
-        <p class="error-msg">{{ t('resetPassword.missingToken') }}</p>
-      </template>
-      <template v-else-if="done">
-        <p class="success-msg">{{ t('resetPassword.success') }}</p>
-        <RouterLink to="/login" class="btn btn-primary w-full mt-3 text-center">{{ t('common.login') }}</RouterLink>
-      </template>
-      <form v-else @submit.prevent="handleSubmit">
-        <div class="form-group mb-2">
-          <label>{{ t('resetPassword.newPasswordLabel') }}</label>
-          <PasswordInput v-model="newPassword" required />
+  <div class="io-pub">
+    <PageHeader :title="t('resetPassword.io.title')" back="/login" :fishy="false" />
+    <form class="io io-bar-pad" @submit.prevent="handleSubmit">
+      <p v-if="!token" class="io-tip dg" role="alert"><X :size="22" aria-hidden="true" />{{ t('resetPassword.missingToken') }}</p>
+      <p v-else-if="done" class="io-tip ok" role="status"><Check :size="22" aria-hidden="true" />{{ t('resetPassword.success') }}</p>
+      <template v-else>
+        <div class="io-field">
+          <label class="io-lab" for="rs-pw">{{ t('resetPassword.newPasswordLabel') }}</label>
+          <PasswordInput id="rs-pw" v-model="newPassword" required :placeholder="t('register.io.passwordPlaceholder')" autocomplete="new-password" />
         </div>
-        <div v-if="error" class="error-msg">{{ error }}</div>
-        <button type="submit" class="btn btn-primary w-full" :disabled="loading">
-          {{ loading ? t('profile.account.saving') : t('resetPassword.submit') }}
-        </button>
-      </form>
-
-      <p class="auth-switch">
-        <RouterLink to="/login">{{ t('common.back') }}</RouterLink>
-      </p>
-    </div>
+        <p v-if="error" class="io-err" role="alert">{{ error }}</p>
+      </template>
+      <div class="io-bar"><div class="io-bar-in">
+        <button v-if="token && !done" type="submit" class="io-main" :disabled="loading"><Check :size="26" aria-hidden="true" /> {{ loading ? t('profile.account.saving') : t('common.save') }}</button>
+        <RouterLink v-else-if="done" to="/login" class="io-main"><Check :size="26" aria-hidden="true" /> {{ t('login.io.enter') }}</RouterLink>
+        <RouterLink v-else to="/forgot-password" class="io-main"><Send :size="26" aria-hidden="true" /> {{ t('resetPassword.io.askAnother') }}</RouterLink>
+      </div></div>
+    </form>
   </div>
 </template>
 
@@ -33,9 +24,11 @@
 import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Fish } from 'lucide-vue-next'
-import { useAuthStore } from '../stores/auth.js'
+import { Check, X, Send } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
 import PasswordInput from '../components/PasswordInput.vue'
+import { useAuthStore } from '../stores/auth.js'
+import '../assets/io-simple.css'
 
 const { t } = useI18n()
 const auth  = useAuthStore()
@@ -58,12 +51,3 @@ async function handleSubmit() {
   } finally { loading.value = false }
 }
 </script>
-
-<style scoped>
-.auth-page  { @apply flex items-center justify-center min-h-[80vh]; }
-.auth-card  { @apply max-w-sm w-full p-8; }
-.auth-logo  { @apply text-2xl font-extrabold mb-1; }
-.error-msg  { @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2 mb-3; }
-.success-msg { @apply bg-success/10 border border-success rounded-sm text-success text-sm px-3 py-2; }
-.auth-switch { @apply text-muted text-sm text-center mt-5; }
-</style>

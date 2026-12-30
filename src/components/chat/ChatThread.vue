@@ -5,121 +5,100 @@
     <div ref="scrollEl" class="messages-list">
       <div v-if="chatStore.loading && !chatStore.messages.length" class="state-center"><div class="m-spinner"></div></div>
 
+      <div class="am-msgs">
       <template v-for="(m, i) in chatStore.messages" :key="m._id">
-        <div v-if="showDateSeparator(m, i)" class="date-separator"><span>{{ formatDateSeparator(m.createdAt) }}</span></div>
+        <p v-if="showDateSeparator(m, i)" class="am-day">{{ formatDateSeparator(m.createdAt) }}</p>
 
-        <div
-          class="message-row"
-          :class="{ mine: m.sender?._id === auth.user?._id }"
-        >
-          <div class="message-bubble" :class="[{ deleted: m.deleted }, !m.deleted && m.type ? `type-${m.type}` : '']">
-            <RouterLink v-if="showSender(m) && m.sender?._id" :to="`/users/${m.sender._id}`" class="message-sender">{{ m.sender?.displayName || m.sender?.email }}</RouterLink>
-            <span v-else-if="showSender(m)" class="message-sender">{{ m.sender?.displayName || m.sender?.email }}</span>
+        <div class="am-msg" :class="{ mine: isMine(m) }">
+          <RouterLink v-if="showSender(m) && m.sender?._id" :to="`/users/${m.sender._id}`" class="am-who">{{ m.sender?.displayName || m.sender?.email }}</RouterLink>
+          <span v-else-if="showSender(m)" class="am-who">{{ m.sender?.displayName || m.sender?.email }}</span>
 
-            <span v-if="m.deleted" class="message-text message-deleted-text">
-              <Ban :size="14" /> {{ t('chat.deletedMessage') }}
-            </span>
+          <span v-if="m.deleted" class="am-bubble del"><Ban :size="16" aria-hidden="true" /> {{ t('chat.deletedMessage') }}</span>
 
-            <template v-else>
-              <span v-if="!m.type || m.type === 'text'" class="message-text">{{ m.body }}</span>
+          <template v-else>
+            <component :is="isMine(m) && (!m.type || m.type === 'text') ? 'button' : 'div'" v-if="!m.type || m.type === 'text'" :type="isMine(m) ? 'button' : undefined" class="am-bubble" :aria-label="isMine(m) ? t('amici.chat.changeThis', { text: m.body }) : undefined" @click="isMine(m) && openSheet(m)">{{ m.body }}</component>
 
-              <a v-else-if="m.type === 'image'" :href="m.media?.url" target="_blank" rel="noopener" class="message-image-card">
-                <ImageIcon :size="40" class="message-image-ph" />
-                <img :src="m.media?.url" class="message-media-image" alt="" @error="$event.target.style.display = 'none'" />
-              </a>
+            <a v-else-if="m.type === 'image'" :href="m.media?.url" target="_blank" rel="noopener" class="am-card-msg" :aria-label="t('amici.chat.photo')">
+              <img :src="m.media?.url" class="am-media" alt="" @error="$event.target.style.display = 'none'" />
+              <b>{{ t('amici.chat.photo') }}</b>
+            </a>
 
-              <video v-else-if="m.type === 'video'" :src="m.media?.url" controls class="message-media-video"></video>
+            <div v-else-if="m.type === 'video'" class="am-card-msg"><video :src="m.media?.url" controls class="am-media" playsinline></video></div>
 
-              <AudioMessage v-else-if="m.type === 'audio'" :src="m.media?.url" :seed="m._id" />
+            <AudioMessage v-else-if="m.type === 'audio'" :src="m.media?.url" :seed="m._id" />
 
-              <a v-else-if="m.type === 'file'" :href="m.media?.url" target="_blank" rel="noopener" class="message-file">
-                <FileText :size="20" />
-                <span class="message-file-info">
-                  <span class="message-file-name">{{ m.media?.originalName }}</span>
-                  <span class="message-file-size">{{ formatSize(m.media?.size) }}</span>
-                </span>
-              </a>
+            <a v-else-if="m.type === 'file'" :href="m.media?.url" target="_blank" rel="noopener" class="am-card-msg">
+              <span class="am-voice-top"><span class="sx-o" aria-hidden="true"><FileText :size="22" /></span><span class="am-pt"><b>{{ m.media?.originalName || t('amici.chat.file') }}</b><small v-if="m.media?.size">{{ formatSize(m.media?.size) }}</small></span></span>
+              <span class="sx-btn"><Download :size="20" aria-hidden="true" /> {{ t('amici.chat.openFile') }}</span>
+            </a>
 
-              <a v-else-if="m.type === 'location'" :href="mapsLink(m.location)" target="_blank" rel="noopener" class="message-location">
-                <MapDisplay class="message-location-map" :lat="m.location.lat" :lng="m.location.lng" />
-                <span class="message-location-link"><MapPin :size="14" /> {{ t('chat.attach.openMaps') }}</span>
-              </a>
-            </template>
+            <div v-else-if="m.type === 'location'" class="am-card-msg">
+              <MapDisplay class="am-map" :lat="m.location.lat" :lng="m.location.lng" />
+              <b>{{ m.location.name || t('amici.chat.place') }}</b>
+              <a :href="mapsLink(m.location)" target="_blank" rel="noopener" class="sx-btn"><MapPin :size="20" aria-hidden="true" /> {{ t('amici.chat.takeMe') }}</a>
+            </div>
+          </template>
 
-            <span class="message-meta">
-              <span v-if="m.editedAt && !m.deleted" class="message-edited">{{ t('chat.edited') }}</span>
-              {{ formatTime(m.createdAt) }}
-              <template v-if="m.sender?._id === auth.user?._id">
-                <Check v-if="!m.readBy?.length" :size="14" class="tick" />
-                <CheckCheck v-else :size="14" class="tick tick-read" />
-              </template>
-            </span>
-          </div>
-
-          <div v-if="!m.deleted && m.sender?._id === auth.user?._id" class="message-actions">
-            <button v-if="m.type === 'text'" class="message-action-btn" :title="t('chat.edit')" @click="startEdit(m)">
-              <Pencil :size="13" />
-            </button>
-            <button class="message-action-btn" :title="t('chat.delete')" @click="removeMessage(m._id)">
-              <Trash2 :size="13" />
-            </button>
-          </div>
+          <span class="am-time">
+            <template v-if="m.editedAt && !m.deleted">{{ t('chat.edited') }}, </template>{{ formatTime(m.createdAt) }}<template v-if="isMine(m) && !m.deleted && m.readBy?.length">, {{ t('amici.chat.read') }}</template>
+          </span>
         </div>
       </template>
+      </div>
+      <p v-if="hasOwn" class="am-hint">{{ t('amici.chat.tapToChange') }}</p>
     </div>
 
-    <div v-if="editingId" class="editing-banner">
-      <Pencil :size="14" /> {{ t('chat.editing') }}
-      <button class="icon-btn icon-btn-sm" type="button" @click="cancelEdit"><X :size="14" /></button>
-    </div>
-
-    <div class="message-input-row" ref="attachWrapper">
-      <div v-if="!editingId" class="attach-wrap">
-        <button class="icon-btn" type="button" :title="t('chat.attach.label')" @click="attachMenuOpen = !attachMenuOpen">
-          <Plus :size="20" />
-        </button>
-        <div v-if="attachMenuOpen" class="attach-menu">
-          <button type="button" @click="triggerMediaInput"><ImageIcon :size="18" /> {{ t('chat.attach.media') }}</button>
-          <button type="button" @click="triggerFileInput"><FileText :size="18" /> {{ t('chat.attach.file') }}</button>
-          <button type="button" @click="shareLocation"><MapPin :size="18" /> {{ t('chat.attach.location') }}</button>
-          <button type="button" @click="startVoiceFromMenu"><Mic :size="18" class="ic-voice" /> {{ t('chat.attach.voice') }}</button>
-        </div>
-        <input ref="mediaInputEl" type="file" accept="image/*,video/*" class="hidden-input" @change="onFileChosen" />
-        <input ref="fileInputEl" type="file" class="hidden-input" @change="onFileChosen" />
+    <div class="am-compose" :class="{ editing: editingId }">
+      <div v-if="editingId" class="am-edit">
+        <Pencil :size="18" aria-hidden="true" /> {{ t('amici.chat.changing') }}
+        <button type="button" @click="cancelEdit">{{ t('amici.chat.leave') }}</button>
       </div>
 
-      <template v-if="recording">
-        <div class="recording-indicator"><span class="rec-dot"></span> {{ formatElapsed(elapsedSeconds) }}</div>
-        <button class="btn btn-ghost btn-sm" type="button" @click="cancelVoice">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary btn-sm" type="button" @click="stopAndSendVoice">{{ t('chat.send') }}</button>
-      </template>
-      <template v-else>
-        <input
-          v-model="draft"
-          type="text"
-          :placeholder="t('chat.messagePlaceholder')"
-          @keydown.enter="send"
-        />
-        <button v-if="draft.trim() || editingId" class="send-btn" type="button" :disabled="!draft.trim()" :aria-label="t('chat.send')" @click="send">
-          <SendHorizontal :size="18" />
-        </button>
-        <button v-else class="send-btn" type="button" :title="t('chat.attach.voice')" :aria-label="t('chat.attach.voice')" @click="startVoice">
-          <Mic :size="18" />
-        </button>
-      </template>
+      <div v-if="recording" class="am-rec" role="status"><i aria-hidden="true"></i> {{ t('amici.chat.recording') }} {{ formatElapsed(elapsedSeconds) }}</div>
+      <div v-if="recording" class="am-compose-row">
+        <button class="sx-btn" type="button" style="background:var(--sf);color:var(--fg);border-color:var(--bd2);box-shadow:none" @click="cancelVoice">{{ t('common.cancel') }}</button>
+        <button class="sx-btn" type="button" @click="stopAndSendVoice"><SendHorizontal :size="20" aria-hidden="true" /> {{ t('amici.chat.send') }}</button>
+      </div>
+      <form v-else class="am-compose-row" @submit.prevent="send">
+        <input v-model="draft" type="text" class="fs-inp" :aria-label="placeholder" :placeholder="placeholder" enterkeyhint="send" />
+        <button class="sx-btn" type="submit" :disabled="!draft.trim()"><SendHorizontal :size="20" aria-hidden="true" /> {{ editingId ? t('amici.chat.saveChange') : t('amici.chat.send') }}</button>
+      </form>
+
+      <div v-if="!editingId && !recording" class="am-four">
+        <button type="button" class="sx-btn" @click="triggerMediaInput"><ImageIcon :size="20" aria-hidden="true" /> {{ t('chat.attach.media') }}</button>
+        <button type="button" class="sx-btn" @click="startVoice"><Mic :size="20" aria-hidden="true" /> {{ t('amici.chat.voiceBtn') }}</button>
+        <button type="button" class="sx-btn" @click="shareLocation"><MapPin :size="20" aria-hidden="true" /> {{ t('amici.chat.placeBtn') }}</button>
+        <button type="button" class="sx-btn" @click="triggerFileInput"><FileText :size="20" aria-hidden="true" /> {{ t('chat.attach.file') }}</button>
+      </div>
+      <input ref="mediaInputEl" type="file" accept="image/*,video/*" class="hidden-input" tabindex="-1" aria-hidden="true" @change="onFileChosen" />
+      <input ref="fileInputEl" type="file" class="hidden-input" tabindex="-1" aria-hidden="true" @change="onFileChosen" />
     </div>
+
+    <!-- Il tuo messaggio (F17) -->
+    <BottomSheet v-model="sheetOpen" :label="t('amici.chat.yourMessage')">
+      <div class="am-sheet">
+        <h2>{{ t('amici.chat.yourMessage') }}</h2>
+        <button v-if="sheetMsg && (!sheetMsg.type || sheetMsg.type === 'text')" type="button" class="sx-btn" @click="editFromSheet"><Pencil :size="20" aria-hidden="true" /> {{ t('amici.chat.changeIt') }}</button>
+        <button type="button" class="sx-btn am-btn-dg" @click="deleteFromSheet"><Trash2 :size="20" aria-hidden="true" /> {{ t('amici.chat.deleteForAll') }}</button>
+        <button type="button" class="sx-btn sx-btn-main" @click="sheetOpen = false"><ChevronLeft :size="22" aria-hidden="true" /> {{ t('amici.chat.goBack') }}</button>
+      </div>
+    </BottomSheet>
   </div>
 </template>
 
 <script setup>
 import { confirmDialog } from '../../composables/useConfirm.js'
-  import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+  import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { AlertTriangle, Plus, Image as ImageIcon, SendHorizontal, Mic, MapPin, FileText, Check, CheckCheck, Pencil, Trash2, Ban, X } from 'lucide-vue-next'
+  import { AlertTriangle, Image as ImageIcon, SendHorizontal, Mic, MapPin, FileText, Download, Pencil, Trash2, Ban, ChevronLeft } from 'lucide-vue-next'
   import { useChatStore } from '../../stores/chat.js'
   import { useAuthStore } from '../../stores/auth.js'
   import { useToast } from '../../composables/useToast.js'
-  import { useDismissable } from '../../composables/useDismissable.js'
+  import { RouterLink } from 'vue-router'
+  import BottomSheet from '../motion/BottomSheet.vue'
+  import '../../assets/weather-simple.css'
+  import '../../assets/fishing-simple.css'
+  import '../../assets/amici-simple.css'
   import { useVoiceRecorder } from '../../composables/useVoiceRecorder.js'
   import MapDisplay from '../MapDisplay.vue'
   import AudioMessage from './AudioMessage.vue'
@@ -131,7 +110,9 @@ import { confirmDialog } from '../../composables/useConfirm.js'
     conversationId: { type: String, required: true },
     // Nei gruppi mostriamo il nome del mittente sopra ogni messaggio altrui,
     // per distinguere chi ha scritto cosa; nelle chat dirette è superfluo.
-    showSenderNames: { type: Boolean, default: false }
+    showSenderNames: { type: Boolean, default: false },
+    // Come si chiama l'altra persona (per «Scrivi a Luca»)
+    partner: { type: String, default: '' }
   })
 
   const { t } = useI18n()
@@ -159,23 +140,29 @@ import { confirmDialog } from '../../composables/useConfirm.js'
     draft.value = ''
   }
 
+  const isMine = m => String(m.sender?._id || m.sender) === String(auth.user?._id)
+  const hasOwn = computed(() => chatStore.messages.some(m => isMine(m) && !m.deleted))
+  const placeholder = computed(() => props.partner ? t('amici.chat.writeTo', { name: props.partner }) : t('chat.messagePlaceholder'))
+  // Un tocco su un proprio messaggio apre «Il tuo messaggio»: cambialo o cancellalo per tutti.
+  const sheetOpen = ref(false)
+  const sheetMsg = ref(null)
+  function openSheet(m) { sheetMsg.value = m; sheetOpen.value = true }
+  function editFromSheet() { const m = sheetMsg.value; sheetOpen.value = false; if (m) startEdit(m) }
+  async function deleteFromSheet() { const m = sheetMsg.value; sheetOpen.value = false; if (m) await removeMessage(m._id) }
+
   async function removeMessage(messageId) {
     if (!(await confirmDialog(t('chat.confirmDelete')))) return
     await chatStore.deleteMessage(messageId)
   }
 
   // Allegati: menu "+" (media/file/posizione) e registrazione vocale
-  const attachMenuOpen = ref(false)
-  const attachWrapper = ref(null)
   const mediaInputEl = ref(null)
   const fileInputEl = ref(null)
   const { recording, elapsedSeconds, start: startRecording, stop: stopRecording, cancel: cancelRecording } = useVoiceRecorder()
 
-  useDismissable(attachMenuOpen, attachWrapper)
 
-  function triggerMediaInput() { attachMenuOpen.value = false; mediaInputEl.value?.click() }
-  function startVoiceFromMenu() { attachMenuOpen.value = false; startVoice() }
-  function triggerFileInput() { attachMenuOpen.value = false; fileInputEl.value?.click() }
+  function triggerMediaInput() { mediaInputEl.value?.click() }
+  function triggerFileInput() { fileInputEl.value?.click() }
 
   async function onFileChosen(e) {
     const file = e.target.files?.[0]
@@ -186,7 +173,6 @@ import { confirmDialog } from '../../composables/useConfirm.js'
   }
 
   function shareLocation() {
-    attachMenuOpen.value = false
     if (!navigator.geolocation) { toast(t('chat.attach.locationUnsupported'), { type: 'danger' }); return }
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -318,208 +304,12 @@ import { confirmDialog } from '../../composables/useConfirm.js'
     clearInterval(pollTimer)
   })
 </script>
-
 <style scoped>
-  .error-banner {
-    @apply bg-danger/10 border border-danger rounded-sm text-danger px-4 py-3 mb-4 inline-flex items-center gap-2;
-  }
-
-  .thread {
-    @apply flex flex-col gap-2 flex-1 min-h-0;
-  }
-
-  .messages-list {
-    @apply flex-1 min-h-0 overflow-y-auto flex flex-col gap-1 pr-1;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .date-separator {
-    @apply flex justify-center my-1;
-  }
-
-  .date-separator span {
-    @apply text-xs font-medium text-muted bg-surface-2 rounded-full px-2 py-0.5;
-  }
-
-  .message-row {
-    @apply flex items-end gap-1;
-  }
-
-  /* row-reverse sposta i pulsanti azione a sinistra della bolla: da solo
-     lascerebbe comunque il gruppo a sinistra dello schermo (il main-start
-     di un row-reverse è a destra), quindi va allineato con justify-start,
-     non flex-end, per finire davvero sul lato destro. */
-  .message-row.mine {
-    @apply justify-start flex-row-reverse;
-  }
-
-  .message-bubble {
-    @apply max-w-[84%] sm:max-w-[68%] min-w-[2.5rem] flex flex-col gap-0.5 bg-surface-2 border border-border px-3 py-1.5 text-sm text-foam;
-    border-radius: 20px 20px 20px 6px;
-  }
-
-  .message-row.mine .message-bubble {
-    @apply bg-ocean border-ocean text-on-primary;
-    border-radius: 20px 20px 6px 20px;
-  }
-
-  .message-sender {
-    @apply text-xs font-semibold text-ocean-text no-underline;
-  }
-
-  .message-text {
-    @apply whitespace-pre-wrap;
-  }
-
-  .message-bubble.deleted {
-    @apply opacity-70 italic;
-  }
-
-  .message-deleted-text {
-    @apply flex items-center gap-1.5 text-muted;
-  }
-
-  .message-row.mine .message-deleted-text {
-    @apply text-white/70;
-  }
-
-  .message-meta {
-    @apply self-end flex items-center gap-1 text-xs font-mono opacity-90 mt-0.5 whitespace-nowrap;
-  }
-
-  .message-edited {
-    @apply italic opacity-80;
-  }
-
-  .tick {
-    @apply opacity-90;
-  }
-
-  .tick-read {
-    @apply text-sky-300 opacity-100;
-  }
-
-  .message-actions {
-    @apply flex flex-col gap-0.5 opacity-0 transition-opacity duration-fast;
-  }
-
-  .message-row:hover .message-actions {
-    @apply opacity-100;
-  }
-
-  .message-action-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded text-muted bg-transparent border-none cursor-pointer hover:bg-surface-2 hover:text-ocean transition-colors;
-  }
-
-  .message-bubble.type-image {
-    @apply bg-transparent border-none p-0 w-[60%] max-w-[220px];
-  }
-  .message-bubble.type-image .message-meta { @apply hidden; }
-  .message-image-card {
-    @apply relative block w-full rounded-[16px] overflow-hidden bg-ocean/20 border border-border;
-    aspect-ratio: 6 / 5;
-  }
-  .message-image-ph { @apply absolute inset-0 m-auto text-ocean-text/60; }
-  .message-media-image { @apply absolute inset-0 w-full h-full object-cover cursor-pointer; }
-
-  .message-bubble.type-location, .message-row.mine .message-bubble.type-location {
-    @apply bg-ocean border-ocean p-1 border-[3px];
-  }
-  .message-bubble.type-location .message-meta { @apply px-2 pb-1 text-on-primary; }
-  .message-location-map :deep(.map-display) { border-radius: 14px; overflow: hidden; }
-
-  .message-media-video {
-    @apply max-w-full rounded-sm max-h-56;
-  }
-
-  .message-audio {
-    @apply max-w-full;
-  }
-
-  .message-file {
-    @apply flex items-center gap-2 no-underline text-inherit bg-black/10 rounded-sm px-2 py-1.5;
-  }
-
-  .message-file-info {
-    @apply flex flex-col min-w-0;
-  }
-
-  .message-file-name {
-    @apply text-sm font-medium truncate max-w-[180px];
-  }
-
-  .message-file-size {
-    @apply text-xs opacity-70;
-  }
-
-  .message-location {
-    @apply flex flex-col gap-1 no-underline text-inherit;
-  }
-
-  .message-location-map :deep(.map-display) {
-    height: 160px;
-    width: 220px;
-  }
-
-  .message-location-link {
-    @apply flex items-center gap-1 text-xs;
-  }
-
-  .editing-banner {
-    @apply flex items-center gap-2 text-xs text-ocean-text bg-ocean/10 border-l-2 border-ocean px-2.5 py-1 rounded-sm;
-  }
-
-  .editing-banner .icon-btn-sm {
-    @apply ml-auto;
-  }
-
-  .message-input-row {
-    @apply flex items-center gap-2 border-t border-border pt-3 pb-1 relative shrink-0;
-  }
-
-  .message-input-row input {
-    @apply text-sm flex-1 min-h-[44px] rounded-full px-4;
-  }
-  .send-btn {
-    @apply flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-ocean text-on-primary border-none cursor-pointer disabled:opacity-50;
-  }
-
-  .icon-btn {
-    @apply flex items-center justify-center w-11 h-11 rounded-full text-foam bg-surface-2 border border-border cursor-pointer hover:text-ocean-text transition-colors shrink-0;
-  }
-
-  .icon-btn-sm {
-    @apply w-6 h-6;
-  }
-
-  .hidden-input {
-    @apply hidden;
-  }
-
-  .attach-wrap {
-    @apply relative;
-  }
-
-  .attach-menu {
-    @apply absolute bottom-14 left-0 flex flex-col gap-0.5 bg-surface-2 border border-border rounded-xl p-2 z-10 min-w-[220px] shadow-lg;
-  }
-
-  .attach-menu button {
-    @apply flex items-center gap-3 text-left text-sm font-semibold px-3 min-h-[44px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface transition-colors;
-  }
-  .attach-menu button svg {
-    @apply text-ocean-text;
-  }
-  .attach-menu button svg.ic-voice {
-    @apply text-sand-text;
-  }
-
-  .recording-indicator {
-    @apply flex items-center gap-2 text-sm text-danger flex-1;
-  }
-
-  .rec-dot {
-    @apply w-2.5 h-2.5 rounded-full bg-danger animate-pulse;
-  }
+  .error-banner { @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4 inline-flex items-center gap-2; }
+  .thread { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; max-width: 640px; width: 100%; }
+  .messages-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 8px; }
+  .am-msgs { margin-top: auto; }
+  .am-compose { flex: none; padding: 12px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 2px solid var(--bd); background: var(--bg); }
+  .am-bubble { white-space: pre-wrap; }
+  .hidden-input { display: none; }
 </style>

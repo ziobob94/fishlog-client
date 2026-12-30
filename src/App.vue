@@ -25,21 +25,25 @@
     />
 
     <div
-      class="flex flex-col flex-1 min-w-0 min-h-0 transition-[margin] duration-slow"
-      :class="sidebarLocked ? 'ml-60' : 'ml-0'"
+      class="app-col flex flex-col flex-1 min-w-0 min-h-0 transition-[margin] duration-slow"
+      :class="sidebarLocked ? 'ml-[16.25rem]' : 'ml-0'"
     >
-      <AppTopbar :class="{ 'max-md:hidden': route.meta.ownHeader }" @toggle-sidebar="toggleSidebar" />
+      <AppTopbar v-if="!sidebarLocked" :class="{ 'max-md:hidden': route.meta.ownHeader }" @toggle-sidebar="toggleSidebar" />
+      <OfflineBar v-if="!isPublicRoute" />
       <main
-        class="flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 min-w-0"
-        :class="[isFullHeight ? 'flex flex-col min-h-0 overflow-hidden' : (route.meta.ownHeader ? 'pt-4 pb-8 md:py-8' : 'pt-3 pb-8 md:py-8'), showBottomNav && !isFullHeight ? 'pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom)*0.3)] md:pb-8' : '']"
+        class="app-main flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 min-w-0"
+        :class="[isFullHeight ? ['flex flex-col min-h-0 overflow-hidden', route.meta.ownHeader ? 'max-md:pt-4' : ''] : (route.meta.ownHeader ? 'pt-4 pb-8 md:py-8' : 'pt-3 pb-8 md:py-8')]"
       >
+        <div id="ph-slot"></div>
         <PageTransition />
       </main>
-      <LegalFooter v-if="!isFullHeight" />
+      <!-- Il piè di pagina legale sta SOPRA le barre fisse: lascia lo spazio della barra in basso o di «Salva» (main.css, .app-foot) -->
+      <div v-if="!isFullHeight" class="app-foot" :class="{ 'has-nav': showBottomNav }"><LegalFooter /></div>
     </div>
 
     <AppBottomNav v-if="showBottomNav" />
-    <FishyFab />
+    <FishyButton v-if="route.meta.fishyFloat" floating />
+    <CreateSheet :open="createSheet.open.value" @close="createSheet.hide()" />
     <FishySheet />
     <ToastHost />
     <ConfirmHost />
@@ -53,10 +57,14 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSidebar from './layout/AppSidebar.vue'
 import AppTopbar  from './layout/AppTopbar.vue'
+import OfflineBar from './components/OfflineBar.vue'
 import AppBottomNav from './layout/AppBottomNav.vue'
 import ConfirmHost from './components/ConfirmHost.vue'
 import ToastHost from './components/motion/ToastHost.vue'
-import FishyFab from './components/FishyFab.vue'
+import FishyButton from './components/FishyButton.vue'
+import CreateSheet from './components/CreateSheet.vue'
+import { useCreateSheet } from './composables/useCreateSheet.js'
+import { deskSide } from './composables/useDeskSide.js'
 import FishySheet from './components/FishySheet.vue'
 import PageTransition from './components/motion/PageTransition.vue'
 import LegalFooter from './components/LegalFooter.vue'
@@ -70,6 +78,7 @@ import { useNotificationStore } from './stores/notifications.js'
 import { connectWebSocket, disconnectWebSocket, ensureConnected } from './services/ws.js'
 
 const route = useRoute()
+const createSheet = useCreateSheet()
 
 const isPublicRoute = computed(() => !!route.meta.public)
 const isFullHeight  = computed(() => !!route.meta.fullHeight)
@@ -82,7 +91,20 @@ onBeforeUnmount(() => document.documentElement.classList.remove('lock-doc-scroll
 
 provide('toggleSidebar', () => { sidebarOpen.value = !sidebarOpen.value })
 const sidebarOpen   = ref(false)
-const sidebarLocked = ref(localStorage.getItem('sidebar_locked') === 'true')
+// Sul computer (da 1024 px) il menu sta sempre aperto a sinistra (P1); «Tieni aperto il menu» lo lascia chiudere.
+// Sul telefono e sul tablet si apre da «Menu».
+const wideMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null
+const isWide = ref(!!wideMq?.matches)
+const keepOpen = ref(localStorage.getItem('sidebar_locked') !== 'false')
+const sidebarLocked = computed(() => isWide.value && keepOpen.value)
+const onWide = () => { isWide.value = !!wideMq?.matches }
+wideMq?.addEventListener?.('change', onWide)
+onBeforeUnmount(() => wideMq?.removeEventListener?.('change', onWide))
+// Con il menu fisso la pagina non ha la barra in alto: lo dice a tutti il CSS (main.css, html.desk-side)
+const deskOn = computed(() => sidebarLocked.value && !isPublicRoute.value)
+watch(deskOn, v => { deskSide.value = v; document.documentElement.classList.toggle('desk-side', v) }, { immediate: true })
+
+onBeforeUnmount(() => document.documentElement.classList.remove('desk-side'))
 const auth    = useAuthStore()
 const posts   = usePostStore()
 const chat    = useChatStore()
@@ -90,7 +112,6 @@ const friends = useFriendStore()
 const notifications = useNotificationStore()
 
 onMounted(() => {
-  if (sidebarLocked.value) sidebarOpen.value = true
   if (auth.isLoggedIn) {
     posts.fetchUnreadCount()
     chat.fetchUnreadCount()
@@ -143,8 +164,8 @@ onBeforeUnmount(() => {
 function toggleSidebar() { sidebarOpen.value = !sidebarOpen.value }
 function closeSidebar()  { if (!sidebarLocked.value) sidebarOpen.value = false }
 function toggleLock() {
-  sidebarLocked.value = !sidebarLocked.value
-  localStorage.setItem('sidebar_locked', String(sidebarLocked.value))
-  sidebarOpen.value = sidebarLocked.value
+  keepOpen.value = !keepOpen.value
+  localStorage.setItem('sidebar_locked', String(keepOpen.value))
+  sidebarOpen.value = false
 }
 </script>

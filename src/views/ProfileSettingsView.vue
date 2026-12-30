@@ -1,50 +1,51 @@
 <template>
   <div class="ps">
-    <PageHeader :title="t('profile.settings.title')" back compact />
+    <PageHeader :title="t('profile.io.photoName')" back :fishy="false" />
 
-    <form class="form" @submit.prevent="save">
+    <form class="io io-bar-pad" @submit.prevent="save">
       <div class="photo">
-        <span class="avatar"><img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" /><template v-else>{{ initials }}</template></span>
-        <div>
+        <span class="io-av big" aria-hidden="true"><img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" /><template v-else>{{ initials }}</template></span>
+        <div class="photo-btns">
+          <input ref="cameraInput" type="file" accept="image/jpeg,image/png" capture="user" class="hidden" @change="onPhoto" />
           <input ref="fileInput" type="file" accept="image/jpeg,image/png" class="hidden" @change="onPhoto" />
-          <button type="button" class="fl-btn2 photo-btn" :disabled="uploading" @click="fileInput.click()"><Camera :size="18" /> {{ t('profile.settings.changePhoto') }}</button>
-          <p class="fl-hint">{{ t('profile.settings.photoHint') }}</p>
-          <p v-if="photoError" class="fl-error" role="alert">{{ photoError }}</p>
+          <button type="button" class="io-btn sm" :disabled="uploading" @click="cameraInput.click()"><Camera :size="22" aria-hidden="true" /> {{ t('profile.io.snap') }}</button>
+          <button type="button" class="io-btn sm" :disabled="uploading" @click="fileInput.click()"><ImageIcon :size="22" aria-hidden="true" /> {{ t('profile.io.fromPhotos') }}</button>
         </div>
       </div>
+      <p class="io-hint ph-hint">{{ t('profile.settings.photoHint') }}</p>
+      <p v-if="photoError" class="io-err" role="alert">{{ photoError }}</p>
 
-      <div>
-        <label class="fl-lab" for="ps-name">{{ t('profile.settings.name') }}</label>
-        <input id="ps-name" v-model="form.displayName" class="fl-inp" type="text" required autocomplete="name" />
+      <div class="io-field">
+        <label class="io-lab" for="ps-name">{{ t('profile.io.whatName') }}</label>
+        <input id="ps-name" v-model="form.displayName" class="io-inp" type="text" required autocomplete="name" />
       </div>
 
-      <div>
-        <label class="fl-lab" for="ps-user">{{ t('profile.settings.username') }}</label>
-        <input id="ps-user" v-model="form.username" class="fl-inp" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._]{3,30}" :title="t('profile.settings.usernameFormat')" @input="onUsername" />
-        <p class="fl-hint">{{ t('profile.settings.usernameHint') }}</p>
+      <div class="io-field">
+        <label class="io-lab" for="ps-user">{{ t('profile.io.userName') }}</label>
+        <span class="io-at"><span aria-hidden="true">@</span><input id="ps-user" v-model="form.username" class="io-inp" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._]{3,30}" :title="t('profile.settings.usernameFormat')" @input="onUsername" /></span>
+        <p class="io-hint">{{ t('profile.io.userNameHint') }}</p>
       </div>
 
-      <div>
-        <label class="fl-lab" for="ps-bio">{{ t('profile.settings.bio') }}</label>
-        <textarea id="ps-bio" v-model="form.bio" class="fl-inp" rows="3" maxlength="150"></textarea>
-        <p class="counter fl-mono">{{ form.bio.length }} / 150</p>
+      <div class="io-field">
+        <label class="io-lab" for="ps-bio">{{ t('profile.io.bio') }}</label>
+        <textarea id="ps-bio" v-model="form.bio" class="io-inp" rows="3" maxlength="150"></textarea>
+        <p class="io-hint counter">{{ form.bio.length }} / 150</p>
       </div>
 
-      <div>
-        <label class="fl-lab" for="ps-loc">{{ t('profile.settings.location') }}</label>
+      <div class="io-field">
+        <label class="io-lab" for="ps-loc">{{ t('profile.io.where') }}</label>
         <PlaceInput id="ps-loc" mode="city" v-model="form.location" @pick="p => picked = p" />
-        <p class="fl-hint">{{ t('profile.settings.locationHint') }}</p>
+        <p class="io-hint">{{ t('profile.settings.locationHint') }}</p>
       </div>
 
-      <p v-if="error" class="fl-error" role="alert">{{ error }}</p>
+      <p v-if="error" class="io-err" role="alert">{{ error }}</p>
 
-      <div class="fl-bar">
-        <button type="submit" class="fl-btn1" :disabled="saving">
-          <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span>
-          {{ saving ? t('profile.account.saving') : t('profile.settings.save') }}
+      <div class="io-bar"><div class="io-bar-in">
+        <button type="submit" class="io-main" :disabled="saving">
+          <span v-if="saving" class="m-spinner" style="width:15px;height:15px"></span><Check v-else :size="26" aria-hidden="true" />
+          {{ saving ? t('profile.account.saving') : t('profile.io.saveBtn') }}
         </button>
-        <button type="button" class="link-btn" @click="router.back()">{{ t('common.cancel') }}</button>
-      </div>
+      </div></div>
     </form>
   </div>
 </template>
@@ -55,10 +56,11 @@ import { geocodeText } from '../utils/places.js'
 import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Camera } from 'lucide-vue-next'
+import { Camera, Image as ImageIcon, MapPin, Check } from 'lucide-vue-next'
+import '../assets/io-simple.css'
 import PageHeader from '../components/PageHeader.vue'
 import { useAuthStore } from '../stores/auth.js'
-import { toInitials } from '../utils/initials.js'
+import { firstLetter } from '../utils/initials.js'
 import { showError, clearError, focusFirstInvalid } from '../utils/formValidation.js'
 
 const { t } = useI18n()
@@ -76,7 +78,8 @@ const uploading = ref(false)
 const error = ref('')
 const photoError = ref('')
 const fileInput = ref(null)
-const initials = computed(() => toInitials(form.displayName || auth.user?.email || '?'))
+const cameraInput = ref(null)
+const initials = computed(() => firstLetter(form.displayName || auth.user?.email))
 
 function onUsername(e) { form.username = form.username.toLowerCase(); clearError(e.target) }
 
@@ -120,12 +123,12 @@ async function save() {
 
 <style scoped>
 .ps { max-width: 560px; }
-.form { display: flex; flex-direction: column; gap: 20px; padding: 4px 0 calc(130px + env(safe-area-inset-bottom)); }
-.photo { display: flex; align-items: center; gap: 16px; }
-.avatar { width: 84px; height: 84px; border-radius: 50%; flex: none; background: var(--ocean-glow); border: 1px solid var(--ocean); color: rgb(var(--color-ocean-text)); font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
-.photo-btn { width: auto; padding: 0 16px; }
-.counter { text-align: right; margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
-.link-btn { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 15px; min-height: 36px; }
-.fl-bar { align-items: stretch; }
+.photo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.photo-btns { flex: 1 1 11rem; min-width: 0; display: grid; gap: 10px; }
+.hidden { display: none; }
+.ph-hint { margin-top: -8px; }
+.counter { text-align: right; }
+.io-at { position: relative; display: block; }
+.io-at > span { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--ac); pointer-events: none; }
+.io-at .io-inp { padding-left: 38px; }
 </style>

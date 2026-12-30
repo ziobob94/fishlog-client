@@ -64,3 +64,20 @@ describe('useSwipeDismiss', () => {
     expect(onDismiss).not.toHaveBeenCalled()
   })
 })
+
+describe('useSwipeDismiss, click del mouse sul computer', () => {
+  it('non cattura il puntatore a un semplice tocco, così il click arriva al bottone', () => {
+    const { handlers, ev, el } = setup()
+    const cattura = vi.fn(); el.value.setPointerCapture = cattura
+    handlers.onPointerdown(ev(0, 0))
+    handlers.onPointerup(ev(0, 30))
+    expect(cattura).not.toHaveBeenCalled()
+  })
+  it('lo cattura solo quando il trascinamento parte davvero', () => {
+    const { handlers, ev, el } = setup()
+    const cattura = vi.fn(); el.value.setPointerCapture = cattura
+    handlers.onPointerdown(ev(0, 0))
+    handlers.onPointermove(ev(30, 20))
+    expect(cattura).toHaveBeenCalledWith(1)
+  })
+})

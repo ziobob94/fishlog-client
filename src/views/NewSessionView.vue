@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHeader :title="t('nav.newSession')" back compact />
+    <PageHeader :title="t('fishing.where.title')" :subtitle="t('fishing.where.sub')" back="/sessions" fishy="always" tone="pesca" />
 
     <div v-if="error" class="error-banner" style="display:inline-flex;align-items:center;gap:.4rem"><AlertTriangle :size="16" /> {{ error }}</div>
 
@@ -71,7 +71,6 @@ async function onSubmit(payload, pendingPhotosByIndex, { concluded } = {}) {
 </script>
 
 <style scoped>
-.page-header  { @apply flex items-center gap-4 mb-4; }
-.error-banner { @apply bg-danger/10 border border-danger rounded-sm text-danger px-4 py-3 mb-4; }
+.error-banner { @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4; }
 .state-center { @apply flex items-center justify-center p-16; }
 </style>

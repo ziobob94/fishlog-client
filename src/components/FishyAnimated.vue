@@ -1,112 +1,69 @@
 <template>
-  <!-- Fishy animato per il pulsante: 5 stati (idle · listen · think · ok · hello), solo CSS/SVG. Tutto decorativo (aria-hidden):
-       l'arco e l'alone in ascolto sono un ritmo fisso, NON seguono né fingono un livello audio reale. -->
-  <svg :width="size" :height="size" viewBox="0 0 120 120" aria-hidden="true" focusable="false" class="fa" :class="`fa-${state}`">
-    <circle class="fa-halo" cx="60" cy="60" r="58" fill="none" stroke="rgb(var(--color-sand-text))" stroke-width="2.5" />
-    <circle cx="60" cy="60" r="58" fill="rgb(var(--color-sea-deep))" :stroke="state === 'ok' ? '#86efac' : 'rgb(var(--color-ocean))'" stroke-width="3" />
-    <!-- Alone dell'esca (solo ascolto) -->
-    <circle v-if="state === 'listen'" class="fa-glow" cx="51" cy="27" r="9" fill="#0b1d33" opacity=".55" />
-    <g class="fa-float"><g class="fa-hop">
-      <!-- Esca: stelo grigio curvo + bulbo arancione -->
-      <path class="fa-lure" d="M47 47C41 42 41 35 47 31" fill="none" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round" />
-      <circle class="fa-lure" cx="51" cy="27" r="6" fill="#f59e0b" /><circle cx="49.2" cy="25.3" r="1.5" fill="#fde68a" />
-      <g class="fa-ol" :stroke-width="outline">
-        <path class="fa-tail" d="M86 62 109 52q-4 17 0 31Z" fill="#0ea5e9" />
-        <path d="M45 52Q58 28 78 52Z" fill="#0ea5e9" />
-        <ellipse cx="54" cy="69" rx="37" ry="26" fill="#0ea5e9" />
-        <path d="M20 74Q36 98 66 90 88 84 86 72 62 86 36 80Z" fill="#f0f9ff" stroke="none" />
-      </g>
-      <path d="M62 68q8 2 7 13-9-3-7-13Z" fill="#7dd3fc" />
-      <g class="fa-eyes">
-        <template v-if="state === 'ok'"><path d="M31 63q6-8 12 0" fill="none" stroke="#0b1d33" stroke-width="2.6" stroke-linecap="round" /></template>
-        <template v-else-if="state === 'listen'">
-          <circle cx="38" cy="64" r="8.5" fill="#fff" stroke="#0b1d33" stroke-width="1.2" /><circle cx="39" cy="64.5" r="5" fill="#0b1d33" /><circle cx="40.5" cy="62" r="1.7" fill="#fff" />
-        </template>
-        <template v-else-if="state === 'think'">
-          <circle cx="40" cy="65" r="6.5" fill="#fff" stroke="#0b1d33" stroke-width="1.2" /><circle class="fa-pupil" cx="40" cy="65" r="3.4" fill="#0b1d33" /><circle cx="41.5" cy="63.5" r="1.1" fill="#fff" />
-        </template>
-        <template v-else>
-          <circle cx="40" cy="65" r="6.5" fill="#fff" stroke="#0b1d33" stroke-width="1.2" /><circle cx="40.8" cy="65.5" r="3.6" fill="#0b1d33" /><circle cx="42" cy="63.8" r="1.2" fill="#fff" />
-        </template>
-      </g>
-      <circle v-if="state === 'ok'" cx="40" cy="77" r="2.8" fill="#f59e0b" opacity=".8" />
-      <path v-if="state === 'ok'" class="fa-mouth" d="M21 71q6 12 18 4" fill="none" stroke="#0b1d33" stroke-width="2.2" stroke-linecap="round" />
-      <ellipse v-else-if="state === 'listen'" class="fa-mouth" cx="24" cy="74" rx="3.4" ry="2.2" fill="#0b1d33" />
-      <path v-else-if="state === 'think'" d="M20 75h9" fill="none" stroke="#0b1d33" stroke-width="2.2" stroke-linecap="round" />
-      <path v-else-if="state === 'hello'" class="fa-mouth" d="M20 71q5 9 13 3" fill="none" stroke="#0b1d33" stroke-width="2.2" stroke-linecap="round" />
-      <path v-else d="M20 73q3 5 9 3" fill="none" stroke="#0b1d33" stroke-width="2.2" stroke-linecap="round" />
-    </g></g>
-    <!-- Segni accessori: sempre una forma, mai solo colore -->
-    <path v-if="state === 'listen'" class="fa-waves" d="M60 20q5 7 0 15" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" />
-    <g v-else-if="state === 'think'" fill="#f59e0b"><circle class="fa-dot" cx="66" cy="31" r="1.7" /><circle class="fa-dot" cx="76" cy="24" r="3" /><circle class="fa-dot" cx="88" cy="17" r="4.4" /></g>
-    <!-- Saluto: due archi accanto alla coda, una sola volta -->
-    <g v-else-if="state === 'hello'" class="fa-hi" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round"><path d="M96 28q7 7 0 15" /><path d="M104 22q11 13 0 27" /></g>
-    <g v-if="state === 'ok'" class="fa-sparks" fill="#f59e0b">
-      <path d="M92 30l2.4 5.6 5.6 2.4-5.6 2.4L92 46l-2.4-5.6L84 38l5.6-2.4Z" /><path d="M104 46l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4Z" />
-    </g>
+  <!-- Fishy animato (pulsante e foglio). state: idle | listen | think | ok | hello. Le animazioni sono decorative (aria-hidden) e
+       si spengono con prefers-reduced-motion. L'onda di "listen" NON segue la voce: il browser non dà il livello audio. -->
+  <svg :class="['fy', 's-' + state]" :width="size" :height="size" viewBox="0 -10 120 120" :role="title ? 'img' : undefined" :aria-label="title || undefined" :aria-hidden="title ? undefined : 'true'" style="overflow: visible; display: block; flex: none">
+    <g v-if="state === 'idle'" class="a-all o-b"><path class="o-tail" d="M90 62 C98 52 106 44 116 40 C111 56 111 68 116 84 C106 80 98 72 90 67Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 58 L108 56 M95 66 L108 68" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M48 31 C52 19 66 16 76 22 C72 28 70 32 68 35Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 66 C10 42 30 30 56 30 C80 30 96 46 96 64 C96 84 78 96 54 96 C28 96 10 84 10 66Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 74 C28 90 62 94 92 74 C88 88 72 96 54 96 C32 96 18 88 14 74Z" fill="#f0f9ff"/><path d="M76 38 C84 50 86 66 80 82" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".4"/><circle cx="84" cy="52" r="2" fill="#0b1623" opacity=".55"/><circle cx="86" cy="68" r="2" fill="#0b1623" opacity=".55"/><path class="o-fin" d="M58 66 C68 66 74 73 72 82 C64 80 56 75 58 66Z" fill="#7dd3fc" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="70" r="1.800" fill="#0b1623" opacity=".6"/><ellipse cx="37" cy="59" rx="24" ry="19" fill="#0b1623" stroke="#94a3b8" stroke-width="2"/><path d="M20 52 q6 -10 18 -11" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".28"/><circle cx="37" cy="56" r="10" fill="#7dd3fc" opacity=".18"/><circle cx="37" cy="56" r="6.500" fill="#7dd3fc"/><circle cx="35" cy="53.8" r="1.900" fill="#fff"/><path d="M29 68 q8 6 16 0" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="33" r="4.600" fill="#94a3b8" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="o-lure"><path d="M42 32 C38 22 40 14 50 10" fill="none" stroke="#94a3b8" stroke-width="3.400" stroke-linecap="round"/><circle cx="51" cy="9" r="7.500" fill="#f2a900" stroke="#0b1623" stroke-width="2"/><circle cx="48.5" cy="6.5" r="2" fill="#fff" opacity=".8"/></g></g>
+    <g v-if="state === 'listen'" class="a-all o-b"><path class="o-tail" d="M90 62 C98 52 106 44 116 40 C111 56 111 68 116 84 C106 80 98 72 90 67Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 58 L108 56 M95 66 L108 68" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M48 31 C52 19 66 16 76 22 C72 28 70 32 68 35Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 66 C10 42 30 30 56 30 C80 30 96 46 96 64 C96 84 78 96 54 96 C28 96 10 84 10 66Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 74 C28 90 62 94 92 74 C88 88 72 96 54 96 C32 96 18 88 14 74Z" fill="#f0f9ff"/><path d="M76 38 C84 50 86 66 80 82" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".4"/><circle cx="84" cy="52" r="2" fill="#0b1623" opacity=".55"/><circle cx="86" cy="68" r="2" fill="#0b1623" opacity=".55"/><path class="o-fin" d="M58 66 C68 66 74 73 72 82 C64 80 56 75 58 66Z" fill="#7dd3fc" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="70" r="1.800" fill="#0b1623" opacity=".6"/><ellipse cx="37" cy="59" rx="24" ry="19" fill="#0b1623" stroke="#94a3b8" stroke-width="2"/><path d="M20 52 q6 -10 18 -11" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".28"/><circle cx="37" cy="56" r="12" fill="#7dd3fc" opacity=".18"/><circle cx="37" cy="56" r="8.5" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="56" r="3.6" fill="#7dd3fc"/><circle class="a-talk" cx="37" cy="70" r="3" fill="#7dd3fc"/><circle cx="42" cy="33" r="4.600" fill="#94a3b8" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="o-lure"><path d="M42 32 C38 22 40 14 50 10" fill="none" stroke="#94a3b8" stroke-width="3.400" stroke-linecap="round"/><circle cx="51" cy="9" r="7.500" fill="#f2a900" stroke="#0b1623" stroke-width="2"/><circle cx="48.5" cy="6.5" r="2" fill="#fff" opacity=".8"/></g><path class="a-ray" d="M62 2 q6 7 0 14" fill="none" stroke="#f2a900" stroke-width="3" stroke-linecap="round"/><path class="a-ray r2" d="M69 -2 q9 11 0 20" fill="none" stroke="#f2a900" stroke-width="3" stroke-linecap="round"/></g>
+    <g v-if="state === 'think'" class="a-all o-b"><path class="o-tail" d="M90 62 C98 52 106 44 116 40 C111 56 111 68 116 84 C106 80 98 72 90 67Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 58 L108 56 M95 66 L108 68" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M48 31 C52 19 66 16 76 22 C72 28 70 32 68 35Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 66 C10 42 30 30 56 30 C80 30 96 46 96 64 C96 84 78 96 54 96 C28 96 10 84 10 66Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 74 C28 90 62 94 92 74 C88 88 72 96 54 96 C32 96 18 88 14 74Z" fill="#f0f9ff"/><path d="M76 38 C84 50 86 66 80 82" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".4"/><circle cx="84" cy="52" r="2" fill="#0b1623" opacity=".55"/><circle cx="86" cy="68" r="2" fill="#0b1623" opacity=".55"/><path class="o-fin" d="M58 66 C68 66 74 73 72 82 C64 80 56 75 58 66Z" fill="#7dd3fc" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="70" r="1.800" fill="#0b1623" opacity=".6"/><ellipse cx="37" cy="59" rx="24" ry="19" fill="#0b1623" stroke="#94a3b8" stroke-width="2"/><path d="M20 52 q6 -10 18 -11" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".28"/><circle cx="41" cy="53" r="10" fill="#7dd3fc" opacity=".18"/><circle cx="41" cy="53" r="6" fill="#7dd3fc"/><circle cx="39" cy="51" r="1.7" fill="#fff"/><path d="M31 69 h12" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="33" r="4.600" fill="#94a3b8" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="o-lure"><path d="M42 32 C38 22 40 14 50 10" fill="none" stroke="#94a3b8" stroke-width="3.400" stroke-linecap="round"/><circle cx="51" cy="9" r="7.500" fill="#f2a900" stroke="#0b1623" stroke-width="2"/><circle cx="48.5" cy="6.5" r="2" fill="#fff" opacity=".8"/></g><circle class="a-dot" cx="66" cy="12" r="2.600" fill="#f2a900"/><circle class="a-dot d2" cx="75" cy="4" r="3.600" fill="#f2a900"/><circle class="a-dot d3" cx="88" cy="-3" r="5" fill="#f2a900" opacity=".85"/></g>
+    <g v-if="state === 'ok'" class="a-all o-b"><path class="o-tail" d="M90 62 C98 52 106 44 116 40 C111 56 111 68 116 84 C106 80 98 72 90 67Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 58 L108 56 M95 66 L108 68" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M48 31 C52 19 66 16 76 22 C72 28 70 32 68 35Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 66 C10 42 30 30 56 30 C80 30 96 46 96 64 C96 84 78 96 54 96 C28 96 10 84 10 66Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 74 C28 90 62 94 92 74 C88 88 72 96 54 96 C32 96 18 88 14 74Z" fill="#f0f9ff"/><path d="M76 38 C84 50 86 66 80 82" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".4"/><circle cx="84" cy="52" r="2" fill="#0b1623" opacity=".55"/><circle cx="86" cy="68" r="2" fill="#0b1623" opacity=".55"/><path class="o-fin" d="M58 66 C68 66 74 73 72 82 C64 80 56 75 58 66Z" fill="#7dd3fc" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="70" r="1.800" fill="#0b1623" opacity=".6"/><ellipse cx="37" cy="59" rx="24" ry="19" fill="#0b1623" stroke="#94a3b8" stroke-width="2"/><path d="M20 52 q6 -10 18 -11" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".28"/><path d="M29 56 q8 -9 16 0" fill="none" stroke="#7dd3fc" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 67 q7 6 14 0" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="33" r="4.600" fill="#94a3b8" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="o-lure"><path d="M42 32 C38 22 40 14 50 10" fill="none" stroke="#94a3b8" stroke-width="3.400" stroke-linecap="round"/><circle cx="51" cy="9" r="7.500" fill="#f2a900" stroke="#0b1623" stroke-width="2"/><circle cx="48.5" cy="6.5" r="2" fill="#fff" opacity=".8"/></g><path class="a-spark" d="M80 18 l2.500 6 6 2.500 -6 2.500 -2.500 6 -2.500 -6 -6 -2.500 6 -2.500ZZ" fill="#f2a900"/><path class="a-spark s2" d="M98 40 l1.700 4 4 1.700 -4 1.700 -1.700 4 -1.700 -4 -4 -1.700 4 -1.700Z" fill="#f2a900"/></g>
+    <g v-if="state === 'hello'" class="a-all o-b"><path class="o-tail" d="M90 62 C98 52 106 44 116 40 C111 56 111 68 116 84 C106 80 98 72 90 67Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M96 58 L108 56 M95 66 L108 68" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".45"/><path d="M48 31 C52 19 66 16 76 22 C72 28 70 32 68 35Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 66 C10 42 30 30 56 30 C80 30 96 46 96 64 C96 84 78 96 54 96 C28 96 10 84 10 66Z" fill="#0ea5e9" stroke="#0b1623" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 74 C28 90 62 94 92 74 C88 88 72 96 54 96 C32 96 18 88 14 74Z" fill="#f0f9ff"/><path d="M76 38 C84 50 86 66 80 82" fill="none" stroke="#0b1623" stroke-width="2" stroke-linecap="round" opacity=".4"/><circle cx="84" cy="52" r="2" fill="#0b1623" opacity=".55"/><circle cx="86" cy="68" r="2" fill="#0b1623" opacity=".55"/><path class="o-fin" d="M58 66 C68 66 74 73 72 82 C64 80 56 75 58 66Z" fill="#7dd3fc" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="62" cy="70" r="1.800" fill="#0b1623" opacity=".6"/><ellipse cx="37" cy="59" rx="24" ry="19" fill="#0b1623" stroke="#94a3b8" stroke-width="2"/><path d="M20 52 q6 -10 18 -11" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" opacity=".28"/><circle cx="37" cy="56" r="10" fill="#7dd3fc" opacity=".18"/><circle cx="37" cy="56" r="6.500" fill="#7dd3fc"/><circle cx="35" cy="53.8" r="1.900" fill="#fff"/><path d="M29 68 q8 6 16 0" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="33" r="4.600" fill="#94a3b8" stroke="#0b1623" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="o-lure"><path d="M42 32 C38 22 40 14 50 10" fill="none" stroke="#94a3b8" stroke-width="3.400" stroke-linecap="round"/><circle cx="51" cy="9" r="7.500" fill="#f2a900" stroke="#0b1623" stroke-width="2"/><circle cx="48.5" cy="6.5" r="2" fill="#fff" opacity=".8"/></g><g class="a-bub"><path d="M64 -4 h40 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-26 l-10 8 v-8 h-4 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8Z" fill="#fff8ef" stroke="#0b1623" stroke-width="2"/><text x="88" y="19" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="15" fill="#2b1d14">Ciao!</text></g></g>
   </svg>
 </template>
 
 <script setup>
-import { computed } from 'vue'
-
-const props = defineProps({
-  state: { type: String, default: 'idle', validator: v => ['idle', 'listen', 'think', 'ok', 'hello'].includes(v) },
-  size: { type: Number, default: 56 }
+defineProps({
+  state: { type: String, default: 'idle' },
+  size: { type: Number, default: 56 },
+  title: { type: String, default: '' },
 })
-// Contorno solo nel tema chiaro (--fishy-outline è trasparente nello scuro); più sottile a taglie piccole.
-const outline = computed(() => props.size <= 40 ? 4 : 3)
 </script>
 
 <style>
-/* Durate: riposo — ammicco 5 s, coda 2,8 s, galleggiamento 4 s · ascolto — bocca .9 s, arco/alone 1,2 s, coda .55 s ·
-   elaborazione — sguardo 2,4 s, puntini 1,2 s sfasati di .2 s · successo — saltello .7 s, scintille .4 s · saluto — saltello .7 s, archi 1,2 s, coda .5 s (una volta sola). */
-.fa { overflow: visible; }
-.fa-ol { stroke: var(--fishy-outline); stroke-linejoin: round; }
-.fa-float, .fa-hop, .fa-lure, .fa-eyes, .fa-tail, .fa-mouth, .fa-sparks, .fa-glow, .fa-pupil, .fa-waves, .fa-halo, .fa-hi { transform-box: fill-box; transform-origin: center; }
-.fa-tail { transform-origin: 100% 50%; }
-.fa-float { animation: fa-float 4s ease-in-out infinite; }
-.fa-eyes { animation: fa-blink 5s ease-in-out infinite; }
-.fa-tail { animation: fa-tail 2.8s ease-in-out infinite; }
-.fa-halo, .fa-waves { opacity: 0; }
-.fa-lure { transform-origin: 47px 47px; animation: fa-lure 3.2s ease-in-out infinite; }
+/* Non scoped di proposito: le classi sono nei <g> interni; prefisso .fy per non collidere. */
 
-.fa-listen .fa-tail { animation-duration: .55s; }
-.fa-listen .fa-mouth { animation: fa-mouth .9s ease-in-out infinite; }
-.fa-listen .fa-glow { animation: fa-glow 1.2s ease-in-out infinite; }
-.fa-listen .fa-waves { animation: fa-waves 1.2s ease-out infinite; }
-.fa-listen .fa-halo { animation: fa-halo 1.2s ease-out infinite; }
+.fy *{transform-box:fill-box}
+.fy .o-tail{transform-origin:0% 50%}.fy .o-lure{transform-origin:50% 100%}.fy .o-b{transform-origin:50% 50%}
+@keyframes fy-wag{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(6deg)}}
+@keyframes fy-wagf{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(11deg)}}
+@keyframes fy-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes fy-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes fy-talk{0%,100%{transform:scaleY(.22)}18%{transform:scaleY(1)}38%{transform:scaleY(.45)}58%{transform:scaleY(.95)}78%{transform:scaleY(.3)}}
+@keyframes fy-ray{0%{opacity:0}30%,70%{opacity:1}100%{opacity:0}}
+@keyframes fy-glow{0%,100%{opacity:.15;transform:scale(1)}50%{opacity:.4;transform:scale(1.35)}}
+@keyframes fy-dot{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes fy-look{0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-3px)}50%{transform:translate(-2px,-3px)}75%{transform:translate(2px,1px)}}
+@keyframes fy-hop{0%{transform:translateY(0)}35%{transform:translateY(-7px)}65%{transform:translateY(0)}80%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@keyframes fy-pop{0%{transform:scale(0);opacity:0}55%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:1}}
+.fy.s-idle  .o-tail{animation:fy-wag 2.8s ease-in-out infinite}
+.fy.s-idle  .a-eye{animation:fy-blink 5s ease-in-out infinite}
+.fy.s-idle  .o-lure{animation:fy-sway 4s ease-in-out infinite}
+.fy.s-listen  .o-tail{animation:fy-wagf .55s ease-in-out infinite}
+.fy.s-listen  .a-talk{animation:fy-talk .9s ease-in-out infinite}
+.fy.s-listen  .a-ray{animation:fy-ray 1.2s ease-in-out infinite}
+.fy.s-listen  .a-ray.r2{animation-delay:.25s}
+.fy.s-listen  .a-glow{animation:fy-glow 1.2s ease-in-out infinite}
+.fy.s-listen  .o-lure{animation:fy-sway 1.6s ease-in-out infinite}
+.fy.s-think  .a-look{animation:fy-look 2.4s ease-in-out infinite}
+.fy.s-think  .a-dot{animation:fy-dot 1.2s ease-in-out infinite}
+.fy.s-think  .a-dot.d2{animation-delay:.2s}.fy.s-think  .a-dot.d3{animation-delay:.4s}
+.fy.s-think  .o-tail{animation:fy-wag 1.6s ease-in-out infinite}
+.fy.s-ok  .a-all{animation:fy-hop .7s ease-out 1 both}
+.fy.s-ok  .a-spark{animation:fy-pop .4s ease-out .15s 1 both}
+.fy.s-ok  .a-spark.s2{animation-delay:.3s}
+.fy.s-ok  .o-tail{animation:fy-wagf .5s ease-in-out 3}
+@keyframes fy-wavefin{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(38deg)}}
+@keyframes fy-hello{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-3deg)}75%{transform:translateY(-2px) rotate(3deg)}}
+.fy .o-fin{transform-origin:10% 10%}
+.fy.s-hello .o-fin{animation:fy-wavefin .5s ease-in-out infinite}
+.fy.s-hello .a-all{animation:fy-hello 1s ease-in-out infinite}
+.fy.s-hello .a-talk{animation:fy-talk .8s ease-in-out infinite}
+.fy.s-hello .a-eye{animation:fy-blink 2.5s ease-in-out infinite}
+.fy.s-hello .o-tail{animation:fy-wagf .6s ease-in-out infinite}
+.fy.s-hello .o-lure{animation:fy-sway 1.2s ease-in-out infinite}
+.fy.s-hello .a-bub{animation:fy-pop .35s ease-out .1s 1 both;transform-origin:0% 100%}
+/* Movimento solo se l'app lo permette: «Riduci animazioni» (data-motion) vince sul telefono, «Animazioni complete» lo scavalca */
+@media (prefers-reduced-motion:reduce){:root:not([data-motion='full']) .fy *{animation:none!important}:root:not([data-motion='full']) .fy .a-spark,:root:not([data-motion='full']) .fy .a-ray,:root:not([data-motion='full']) .fy .a-dot{opacity:1}}
+:root[data-motion='reduce'] .fy *{animation:none!important}
+:root[data-motion='reduce'] .fy .a-spark,:root[data-motion='reduce'] .fy .a-ray,:root[data-motion='reduce'] .fy .a-dot{opacity:1}
 
-.fa-think .fa-pupil { animation: fa-gaze 2.4s ease-in-out infinite; }
-.fa-dot { animation: fa-dot 1.2s ease-in-out infinite; }
-.fa-dot:nth-child(2) { animation-delay: .2s; }
-.fa-dot:nth-child(3) { animation-delay: .4s; }
-
-.fa-hello .fa-tail { animation-duration: .5s; }
-.fa-hello .fa-hop { animation: fa-hop .7s ease-out 1; }
-.fa-hello .fa-hi { animation: fa-hi 1.2s ease-out 1 both; }
-.fa-ok .fa-float { animation: none; }
-.fa-ok .fa-eyes { animation: none; }
-.fa-ok .fa-sparks { animation: fa-spark .4s ease-out 1; }
-.fa-ok .fa-hop { animation: fa-hop .7s ease-out 1; }
-
-@keyframes fa-hi { 0% { opacity: 0; transform: translateX(-4px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateX(3px); } }
-@keyframes fa-lure { 50% { transform: rotate(5deg); } }
-@keyframes fa-mouth { 50% { transform: scale(.55); } }
-@keyframes fa-glow { 50% { opacity: .2; } }
-@keyframes fa-spark { 0% { opacity: 0; transform: scale(.4); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes fa-float { 50% { transform: translateY(-8px); } }
-@keyframes fa-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-@keyframes fa-tail { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
-@keyframes fa-waves { 0% { opacity: .8; transform: translateX(-3px); } 100% { opacity: 0; transform: translateX(4px); } }
-@keyframes fa-halo { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.25); } }
-@keyframes fa-gaze { 0%, 100% { transform: translate(2px, -3px); } 50% { transform: translate(-4px, -4px); } }
-@keyframes fa-dot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
-@keyframes fa-hop { 30% { transform: translateY(-12px); } 60% { transform: translateY(0); } 80% { transform: translateY(-3px); } }
-
-/* Movimento ridotto: nessuna animazione, resta l'avatar fermo (onde e alone nascosti; scintille e puntini restano ferme). */
-@media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion='full']) .fa * { animation: none !important; }
-}
-:root[data-motion='reduce'] .fa * { animation: none !important; }
 </style>

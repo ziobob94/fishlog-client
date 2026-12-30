@@ -1,110 +1,111 @@
 <template>
-  <div class="ranking">
-    <header class="head">
-      <button type="button" class="back m-press m-color" :aria-label="t('common.back')" @click="goBack"><ChevronLeft :size="22" /></button>
-      <div class="head-text">
-        <h1>{{ title }}</h1>
-        <p class="text-muted">{{ t('catchesRanking.subtitle') }}</p>
-      </div>
-      <label class="period">
-        <span class="sr-only">{{ t('catchesRanking.period.label') }}</span>
-        <select v-model="period" class="period-select m-color">
-          <option v-for="p in periodOptions" :key="p.value" :value="p.value">{{ p.label }}</option>
-        </select>
-      </label>
-    </header>
+  <div class="gs-page gs-rank">
+    <PageHeader :title="headTitle" :subtitle="headSub" :back="backTo" tone="pesci" />
 
-    <div v-if="notFound" class="state-center"><p class="text-muted">{{ t('catchesRanking.notFound') }}</p></div>
+    <div v-if="notFound" class="gs-empty"><Fishy expr="perplesso" :size="120" /><p>{{ t('catchesRanking.notFound') }}</p></div>
 
     <!-- Errore -->
-    <section v-else-if="error && !data" class="state-card card state-error" role="alert">
-      <AlertTriangle :size="22" />
-      <h2>{{ t('catchesRanking.error.title') }}</h2>
+    <section v-else-if="error && !data" class="gs-empty" role="alert">
+      <Fishy expr="offline" :size="120" />
+      <h2 class="sx-h">{{ t('catchesRanking.error.title') }}</h2>
       <p>{{ t('catchesRanking.error.text') }}</p>
-      <button type="button" class="btn btn-primary w-full m-press" @click="load()"><RefreshCw :size="16" /> {{ t('catchesRanking.error.retry') }}</button>
+      <button type="button" class="sx-btn sx-btn-main m-press" @click="load()"><RefreshCw :size="22" aria-hidden="true" /> {{ t('catchesRanking.error.retry') }}</button>
     </section>
 
-    <!-- Caricamento a scheletri -->
-    <div v-else-if="loading && !data" class="skeletons" aria-busy="true">
-      <div class="sk sk-card"></div><div class="sk sk-card sk-short"></div>
-      <div v-for="n in 6" :key="n" class="sk sk-row"></div>
-    </div>
+    <div v-else-if="loading && !data" class="state-center" aria-busy="true"><div class="m-spinner"></div></div>
 
     <template v-else-if="data">
-      <!-- Nessuna cattura (nel periodo/profilo) -->
-      <section v-if="!data.totals.catches" class="state-card card">
-        <Bobber :size="40" />
-        <h2>{{ t('catchesRanking.empty.title') }}</h2>
-        <p>{{ isSelf ? t('catchesRanking.empty.textMine') : t('catchesRanking.empty.textOther') }}</p>
-        <RouterLink v-if="isSelf" to="/new" class="btn btn-primary m-press"><Plus :size="16" /> {{ t('catchesRanking.empty.cta') }}</RouterLink>
+      <!-- Nessun pesce -->
+      <section v-if="!data.totals.catches && !species && period === 'all'" class="gs-empty">
+        <Fishy expr="riposo" :size="120" />
+        <h2 class="sx-h">{{ t('pesci.rank.emptyTitle') }}</h2>
+        <p>{{ isSelf ? t('pesci.rank.emptyMine') : t('catchesRanking.empty.textOther') }}</p>
+        <RouterLink v-if="isSelf" to="/new" class="sx-btn sx-btn-main m-press"><Plus :size="22" aria-hidden="true" /> {{ t('catchesRanking.empty.cta') }}</RouterLink>
       </section>
 
-      <template v-else>
-        <!-- Record + totali -->
-        <section class="record card">
-          <StampBadge v-if="data.record" :title="t('catchesRanking.recordStamp').toUpperCase()" :value="fmtKg(data.record.weightKg)" unit="kg" :size="88" />
-          <div v-if="data.record" class="record-text">
-            <p class="eyebrow">{{ isSelf ? t('catchesRanking.recordMine') : t('catchesRanking.recordOther') }}</p>
-            <RouterLink :to="`/session/${data.record.sessionId}`" class="record-link">
-              {{ data.record.species }}<template v-if="data.record.lengthCm"> · <span class="mono">{{ fmtCm(data.record.lengthCm) }} cm</span></template>
-            </RouterLink>
-            <p class="text-muted text-sm">{{ data.record.location }} · {{ fmtDate(data.record.date) }}</p>
-          </div>
+      <!-- E1: i miei pesci -->
+      <template v-else-if="overview">
+        <section v-if="record" class="gs-rec">
+          <Trophy :size="30" aria-hidden="true" />
+          <h2>{{ isSelf ? t('pesci.rank.recordMine') : t('pesci.rank.recordOther') }}</h2>
+          <img v-if="recordArt" :src="recordArt" alt="" draggable="false" />
+          <Fish v-else :size="72" aria-hidden="true" />
+          <RouterLink :to="`/session/${record.sessionId}`" class="gs-rec-t">{{ record.species }}<template v-if="record.lengthCm">, {{ fmtCm(record.lengthCm) }} cm</template></RouterLink>
+          <p>{{ [record.weightKg ? fmtKg(record.weightKg) + ' kg' : '', fmtDate(record.date), record.location].filter(Boolean).join(', ') }}</p>
         </section>
-        <dl class="totals">
-          <div><dd class="mono">{{ data.totals.catches }}</dd><dt>{{ t('catchesRanking.totals.catches') }}</dt></div>
-          <div><dd class="mono">{{ data.totals.species }}</dd><dt>{{ t('catchesRanking.totals.species') }}</dt></div>
-          <div><dd class="mono">{{ fmtKg(data.totals.maxWeightKg) }}<small> kg</small></dd><dt>{{ t('catchesRanking.totals.heaviest') }}</dt></div>
-        </dl>
 
-        <!-- Ordinamento -->
-        <div class="segmented" role="group" :aria-label="t('catchesRanking.sort.label')">
-          <button v-for="s in SORTS" :key="s" type="button" class="seg m-color m-press" :class="{ on: sort === s }" :aria-pressed="sort === s" @click="setSort(s)">
-            {{ t(`catchesRanking.sort.${s}`) }}
-          </button>
+        <RouterLink :to="{ query: { fila: 1 } }" class="sx-btn m-press"><Trophy :size="22" aria-hidden="true" /> {{ t('pesci.rank.line') }}</RouterLink>
+
+        <h2 class="sx-h">{{ isSelf ? t('pesci.rank.allMine') : t('pesci.rank.allOther') }}</h2>
+        <ul class="sx-list" role="list">
+          <li v-for="s in data.data" :key="s.species">
+            <RouterLink :to="{ query: { fila: 1, specie: s.species } }" class="sx-row m-press">
+              <FishThumb :species="s.species" large />
+              <span class="sx-rt"><b>{{ s.species }}</b><span class="gs-b">{{ t('pesci.rank.taken', { n: s.count ?? 1 }, s.count ?? 1) }}</span><span v-if="s.recordLengthCm ?? s.lengthCm">{{ t('pesci.rank.longest', { n: fmtCm(s.recordLengthCm ?? s.lengthCm) }) }}</span></span>
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+            </RouterLink>
+          </li>
+        </ul>
+
+        <div v-if="isSelf" class="fs-two">
+          <RouterLink to="/stats" class="sx-btn m-press"><BarChart3 :size="22" aria-hidden="true" /> {{ t('pesci.rank.numbers') }}</RouterLink>
+          <RouterLink to="/dove-ho-pescato" class="sx-btn m-press"><Globe :size="22" aria-hidden="true" /> {{ t('pesci.rank.map') }}</RouterLink>
         </div>
+      </template>
 
-        <!-- Chip per specie -->
-        <div v-if="sort !== 'species'" class="chips" role="group" :aria-label="t('catchesRanking.speciesFilter')">
-          <button type="button" class="chip m-color m-press" :class="{ on: !species }" :aria-pressed="!species" @click="setSpecies('')">{{ t('catchesRanking.allSpecies') }}</button>
-          <button v-for="s in data.species" :key="s.species" type="button" class="chip m-color m-press" :class="{ on: sameSpecies(s.species) }" :aria-pressed="sameSpecies(s.species)" @click="setSpecies(s.species)">{{ s.species }}</button>
+      <!-- E7: in fila -->
+      <template v-else>
+        <div class="gs-filters">
+          <div class="gs-f">
+            <span id="rk-sort" class="fs-lab">{{ t('pesci.rank.sortBy') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="rk-sort">
+              <button v-for="s in SORTS" :key="s" type="button" :aria-pressed="sort === s" @click="setSort(s)">{{ t(`pesci.rank.sort.${s}`) }}</button>
+            </div>
+          </div>
+          <div class="gs-f">
+            <span id="rk-when" class="fs-lab">{{ t('pesci.rank.when') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="rk-when">
+              <button v-for="p in periodOptions" :key="p.value" type="button" :aria-pressed="period === p.value" @click="period = p.value">{{ p.label }}</button>
+            </div>
+          </div>
+          <div v-if="sort !== 'species'" class="gs-f">
+            <span id="rk-which" class="fs-lab">{{ t('pesci.rank.which') }}</span>
+            <div class="fs-chips" role="group" aria-labelledby="rk-which">
+              <button type="button" :aria-pressed="!species" @click="setSpecies('')">{{ t('pesci.rank.allFish') }}</button>
+              <button v-for="s in data.species" :key="s.species" type="button" :aria-pressed="sameSpecies(s.species)" @click="setSpecies(s.species)">{{ s.species }}</button>
+            </div>
+          </div>
         </div>
 
         <!-- Per specie -->
-        <ol v-if="sort === 'species'" class="list">
+        <ul v-if="sort === 'species'" class="sx-list" role="list">
           <li v-for="(s, i) in data.data" :key="s.species">
-            <button type="button" class="row row-btn m-color m-press" @click="pickSpecies(s.species)">
-              <span class="pos mono">{{ i + 1 }}</span>
-              <span class="thumb"><Fish :size="20" /></span>
-              <span class="info"><strong>{{ s.species }}</strong><small class="text-muted">{{ t('catchesRanking.catchesCount', { n: s.count }, s.count) }}</small></span>
-              <span class="vals"><small class="text-muted">{{ t('catchesRanking.record') }}</small>
-                <span class="mono big">{{ fmtKg(s.recordWeightKg) }} <small>kg</small> · {{ fmtCm(s.recordLengthCm) }} <small>cm</small></span></span>
+            <button type="button" class="sx-row m-press" @click="pickSpecies(s.species)">
+              <span class="gs-pos" aria-hidden="true">{{ i + 1 }}</span>
+              <FishThumb :species="s.species" />
+              <span class="sx-rt"><b>{{ s.species }}</b><span class="gs-b">{{ t('pesci.rank.taken', { n: s.count ?? 1 }, s.count ?? 1) }}</span><span>{{ t('pesci.rank.biggest', { kg: fmtKg(s.recordWeightKg), cm: fmtCm(s.recordLengthCm) }) }}</span></span>
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
             </button>
           </li>
-          <p class="hint text-muted">{{ t('catchesRanking.speciesHint') }}</p>
-        </ol>
+        </ul>
 
         <!-- Per peso / lunghezza -->
         <template v-else>
-          <p v-if="!rows.length" class="hint text-muted">{{ t('catchesRanking.empty.textOther') }}</p>
-          <ol v-else class="list">
+          <p v-if="!rows.length" class="sx-note">{{ t('catchesRanking.empty.textOther') }}</p>
+          <ul v-else class="sx-list" role="list">
             <li v-for="(c, i) in rows" :key="c.catchId">
-              <RouterLink :to="`/session/${c.sessionId}`" class="row m-color m-press" :aria-label="t('catchesRanking.openCatch', { species: c.species, pos: i + 1 })">
-                <span class="pos mono" :class="{ first: i === 0 }">{{ i + 1 }}</span>
-                <img v-if="c.photoUrl" :src="c.photoUrl" alt="" class="thumb" loading="lazy" />
-                <span v-else class="thumb"><Fish :size="20" /></span>
-                <span class="info"><strong>{{ c.species }}</strong><small class="text-muted">{{ c.location }}<template v-if="c.location"> · </template>{{ fmtDate(c.date) }}</small></span>
-                <span class="vals">
-                  <span class="mono big">{{ sort === 'length' ? fmtCm(c.lengthCm) : fmtKg(c.weightKg) }} <small>{{ sort === 'length' ? 'cm' : 'kg' }}</small></span>
-                  <span class="mono small text-muted">{{ sort === 'length' ? fmtKg(c.weightKg) + ' kg' : fmtCm(c.lengthCm) + ' cm' }}</span>
-                </span>
+              <RouterLink :to="`/session/${c.sessionId}`" class="sx-row m-press" :aria-label="t('catchesRanking.openCatch', { species: c.species, pos: i + 1 })">
+                <span class="gs-pos" aria-hidden="true">{{ i + 1 }}</span>
+                <span class="fs-thumb" aria-hidden="true"><img v-if="c.photoUrl" :src="c.photoUrl" alt="" loading="lazy" draggable="false" /><img v-else-if="fishArtUrl(c.species)" :src="fishArtUrl(c.species)" alt="" class="fs-art" draggable="false" /><Fish v-else :size="34" /></span>
+                <span class="sx-rt"><b>{{ c.species }}</b><span class="gs-b">{{ sizeOf(c) }}</span><span>{{ [fmtDate(c.date), c.location].filter(Boolean).join(', ') }}</span></span>
+                <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
               </RouterLink>
             </li>
-          </ol>
-          <div v-if="data.hasMore || loadingMore" class="more">
-            <button type="button" class="btn btn-ghost w-full m-press" :disabled="loadingMore" @click="loadMore">{{ t('catchesRanking.showMore') }}</button>
-            <p class="text-muted text-sm">{{ t('catchesRanking.shown', { shown: items.length, total: data.total }) }}</p>
-          </div>
+          </ul>
+          <template v-if="data.hasMore || loadingMore">
+            <button type="button" class="sx-btn m-press" :disabled="loadingMore" @click="loadMore"><ChevronDown :size="22" aria-hidden="true" /> {{ t('pesci.rank.more') }}</button>
+            <p class="gs-c sx-note-t">{{ t('pesci.rank.shown', { shown: items.length, total: data.total }) }}</p>
+          </template>
         </template>
       </template>
     </template>
@@ -112,19 +113,23 @@
 </template>
 
 <script setup>
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/giornate-simple.css'
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChevronLeft, AlertTriangle, RefreshCw, Plus, Fish } from 'lucide-vue-next'
+import { RefreshCw, Plus, Fish, Trophy, ChevronRight, ChevronDown, BarChart3, Globe } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import Fishy from '../components/Fishy.vue'
+import FishThumb from '../components/fishing/FishThumb.vue'
 import { useUserStore } from '../stores/users.js'
 import { useAuthStore } from '../stores/auth.js'
-import StampBadge from '../components/StampBadge.vue'
-import Bobber from '../components/Bobber.vue'
 import { SORTS, rankCatches, normSpecies, fmtKg, fmtCm } from '../utils/catchesRanking.js'
+import { fishArtUrl } from '../utils/fishArt.js'
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const userStore = useUserStore()
 const auth = useAuthStore()
 
@@ -141,14 +146,26 @@ let seq = 0
 
 const userId = computed(() => String(route.params.id))
 const isSelf = computed(() => userId.value === auth.user?._id)
-const title = computed(() => isSelf.value
-  ? t('catchesRanking.titleMine')
-  : t('catchesRanking.titleOther', { name: data.value?.user?.displayName || '' }))
+// Senza «fila» si vede il riepilogo (E1); con «fila» l'elenco in classifica (E7)
+const overview = computed(() => !route.query.fila)
+const backTo = computed(() => !overview.value ? true : (isSelf.value ? '/board' : `/users/${userId.value}`))
+const who = computed(() => data.value?.user?.displayName || '')
+const headTitle = computed(() => overview.value
+  ? (isSelf.value ? t('pesci.rank.titleMine') : t('pesci.rank.titleOther', { name: who.value }))
+  : t('pesci.rank.titleLine'))
+const headSub = computed(() => {
+  const d = data.value
+  if (!d?.totals) return ''
+  if (overview.value) return t('pesci.rank.sub', { n: d.totals.catches, k: d.totals.species })
+  return isSelf.value ? t('pesci.rank.subLineMine', { n: d.total ?? d.totals.catches }, d.total ?? d.totals.catches) : t('pesci.rank.subLineOther', { name: who.value })
+})
+const record = computed(() => data.value?.record || null)
+const recordArt = computed(() => fishArtUrl(record.value?.species))
 const year = new Date().getFullYear()
 const periodOptions = computed(() => [
-  { value: 'all', label: t('catchesRanking.period.all') },
-  { value: String(year), label: t('catchesRanking.period.year', { year }) },
-  { value: '30d', label: t('catchesRanking.period.30d') }
+  { value: 'all', label: t('pesci.rank.always') },
+  { value: '30d', label: t('catchesRanking.period.30d') },
+  { value: String(year), label: t('catchesRanking.period.year', { year }) }
 ])
 
 // Il server ordina e filtra; qui si riapplica la stessa logica alle righe già caricate
@@ -156,10 +173,11 @@ const periodOptions = computed(() => [
 const rows = computed(() => rankCatches(items.value, { sort: sort.value, species: species.value }))
 
 const sameSpecies = s => normSpecies(s) === normSpecies(species.value)
-const fmtDate = d => new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })
+const fmtDate = d => d ? new Date(d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(new Date(d).getFullYear() !== year ? { year: 'numeric' } : {}) }) : ''
+const sizeOf = c => [c.weightKg != null ? `${fmtKg(c.weightKg)} kg` : '', c.lengthCm != null ? `${fmtCm(c.lengthCm)} cm` : ''].filter(Boolean).join(', ')
 
 function params(page = 1) {
-  return { sort: sort.value, period: period.value, page, species: species.value || undefined }
+  return { sort: overview.value ? 'species' : sort.value, period: overview.value ? 'all' : period.value, page, species: !overview.value && species.value ? species.value : undefined }
 }
 
 async function load() {
@@ -169,7 +187,7 @@ async function load() {
     const res = await userStore.fetchUserCatches(userId.value, params())
     if (mine !== seq) return
     data.value = res
-    items.value = sort.value === 'species' ? [] : res.data
+    items.value = overview.value || sort.value === 'species' ? [] : res.data
   } catch (e) {
     if (mine !== seq) return
     if (e.response?.status === 404) notFound.value = true
@@ -194,63 +212,14 @@ async function loadMore() {
 function setSort(s) { if (sort.value !== s) { sort.value = s; if (s === 'species') species.value = ''; load() } }
 function setSpecies(s) { species.value = s; load() }
 function pickSpecies(s) { sort.value = 'weight'; species.value = s; load() }
-function goBack() { window.history.length > 1 ? router.back() : router.push(isSelf.value ? '/board' : `/users/${userId.value}`) }
 
+// Lo stato nasce dall'indirizzo: «?fila=1&specie=Spigola» apre l'elenco già filtrato
+function fromRoute() {
+  sort.value = 'weight'; period.value = 'all'
+  species.value = overview.value ? '' : String(route.query.specie || '')
+}
 watch(period, () => load())
-watch(userId, () => { data.value = null; species.value = ''; load() })
-onMounted(load)
+watch(() => [route.query.fila, route.query.specie], () => { fromRoute(); load() })
+watch(userId, () => { data.value = null; fromRoute(); load() })
+onMounted(() => { fromRoute(); load() })
 </script>
-
-<style scoped>
-.ranking { @apply max-w-lg mx-auto; }
-h1, h2 { font-family: var(--font-display); font-weight: 700; }
-.mono { font-family: var(--font-mono); }
-.head { @apply flex items-center gap-2 mb-4; }
-.head-text { @apply flex-1 min-w-0; }
-.head-text h1 { @apply text-xl leading-tight; }
-.head-text p { @apply text-xs; }
-.back { @apply flex items-center justify-center rounded-lg bg-transparent border-none cursor-pointer text-foam; min-width: 44px; min-height: 44px; }
-.period-select { @apply bg-surface-2 text-foam border border-border rounded-lg px-2 text-sm cursor-pointer; min-height: 44px; max-width: 120px; }
-:is(.back, .period-select, .seg, .chip, .row, .row-btn):focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-
-.record { @apply flex items-center gap-4 mb-3; border-radius: 24px 24px 24px 8px; }
-.eyebrow { @apply text-xs font-bold tracking-widest uppercase; color: rgb(var(--color-ocean-text)); }
-.record-link { @apply font-bold text-lg no-underline text-foam; }
-.totals { @apply grid grid-cols-3 gap-2 mb-4 text-center bg-surface border border-border/60 rounded-lg py-3; }
-.totals dd { @apply text-xl font-bold m-0; }
-.totals dd small { @apply text-xs font-normal text-muted; }
-.totals dt { @apply text-xs text-muted; }
-
-.segmented { @apply flex gap-1 p-1 mb-3 rounded-lg bg-surface border border-border/60; }
-.seg { @apply flex-1 text-sm font-semibold rounded-md bg-transparent border-none text-muted cursor-pointer; min-height: 44px; }
-.seg.on { background: rgb(var(--color-ocean)); color: rgb(var(--color-on-primary)); }
-.chips { @apply flex gap-2 overflow-x-auto mb-3 pb-1; }
-.chip { @apply shrink-0 px-3 rounded-full text-sm font-semibold bg-surface-2 border border-border text-foam cursor-pointer; min-height: 44px; }
-.chip.on { background: rgb(var(--color-ocean)); border-color: transparent; color: rgb(var(--color-on-primary)); }
-
-.list { @apply list-none p-0 m-0; }
-.row { @apply flex items-center gap-3 py-2.5 no-underline text-foam border-0 border-b border-solid border-border/50 w-full bg-transparent text-left; min-height: 56px; }
-.row-btn { @apply cursor-pointer; font: inherit; }
-.row:active { background: var(--ocean-glow); }
-.pos { @apply flex items-center justify-center rounded-md text-sm font-bold bg-surface-2 shrink-0; width: 28px; height: 28px; }
-.pos.first { background: rgb(var(--color-sand)); color: rgb(var(--color-on-primary)); }
-.thumb { @apply flex items-center justify-center rounded-lg bg-surface-2 text-ocean object-cover shrink-0; width: 44px; height: 44px; }
-.info { @apply flex flex-col flex-1 min-w-0; }
-.info small { @apply truncate; }
-.vals { @apply flex flex-col items-end shrink-0; }
-.big { @apply font-bold; }
-.big small, .small { @apply text-xs; }
-.hint { @apply text-xs mt-3; }
-.more { @apply mt-3 text-center; }
-
-.state-card { @apply flex flex-col items-center text-center gap-2; }
-.state-error { border-color: rgb(var(--color-danger) / .5); }
-.state-error svg { color: rgb(var(--color-danger-text)); }
-
-.sk { @apply rounded-lg bg-surface-2; animation: sk var(--motion-loop-skeleton) ease-in-out infinite; }
-.sk-card { height: 84px; margin-bottom: 12px; }
-.sk-short { height: 56px; }
-.sk-row { height: 52px; margin-bottom: 10px; }
-@keyframes sk { 50% { opacity: .5 } }
-@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
-</style>

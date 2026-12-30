@@ -1,133 +1,172 @@
 <template>
-  <div class="close-page">
-    <PageHeader v-if="page === 'main'" :title="t('session.ongoing.close')" back compact />
-    <PageHeader v-else :title="t('sessionMenu.notes')" compact>
-      <button type="button" class="hdr-done" @click="page = 'main'">{{ t('sessionMenu.done') }}</button>
-    </PageHeader>
-
+  <div class="fs-flow">
     <div v-if="!session" class="state-center"><div class="m-spinner"></div></div>
 
-    <!-- Note: pagina a sé -->
-    <div v-else-if="page === 'notes'" class="close-form">
-      <section>
-        <label class="fl-lab" for="close-notes">{{ t('session.ongoing.notesOptional') }}</label>
-        <textarea id="close-notes" ref="notesEl" v-model="notes" class="fl-inp" rows="10" :placeholder="t('session.ongoing.notesPlaceholder')" />
-      </section>
-      <div class="fl-bar"><button type="button" class="fl-btn1" @click="page = 'main'">{{ t('sessionMenu.done') }}</button></div>
-    </div>
-
-    <div v-else class="close-form">
-      <div v-if="!online" class="info-banner" role="status"><WifiOff :size="16" /> {{ t('sessionMenu.offline') }}</div>
-      <div v-if="error" class="error-banner" role="alert">
-        <span class="eb-text"><AlertTriangle :size="16" /> {{ t('sessionMenu.saveError') }}</span>
-        <button type="button" class="eb-retry" :disabled="closing || !online" @click="closeSession">{{ t('sessionMenu.retry') }}</button>
-      </div>
-
-      <div class="summary-card">
-        <h3>{{ session.location?.name || session.title || t('session.untitled') }}</h3>
-        <p class="fl-mono meta">{{ metaLine }}</p>
-        <div class="stats">
-          <div><span class="fl-mono num">{{ session.catches?.length || 0 }}</span><span class="lbl">{{ t('session.ongoing.statCatches') }}</span></div>
-          <div><span class="fl-mono num">{{ totalKg }}</span><span class="lbl">{{ t('session.ongoing.statKg') }}</span></div>
-          <div><span class="fl-mono num amber">{{ hours }}</span><span class="lbl">{{ t('session.ongoing.hoursLabel') }}</span></div>
+    <!-- B10: giornata chiusa -->
+    <main v-else-if="finished" class="fs-page">
+      <div class="fs-bye">
+        <FishyAnimated state="ok" :size="190" />
+        <h1 class="fs-title">{{ rating >= 4 || (!rating && catchesN) ? t('fishing.bye.title1') : t('fishing.bye.title') }}</h1>
+        <p>{{ [session.location?.name || session.title, dateLabel].filter(Boolean).join(', ') }}</p>
+        <div class="fs-three">
+          <div><b>{{ catchesN }}</b><span>{{ t('fishing.bye.pesci') }}</span></div>
+          <div><b>{{ totalKg }}</b><span>{{ t('fishing.bye.kg') }}</span></div>
+          <div><b>{{ hoursN }}</b><span>{{ hw.key === 'minutes' ? t('fishing.close.minutesShort') : t('fishing.bye.ore') }}</span></div>
         </div>
-      </div>
-
-      <h2 class="grp">{{ t('sessionMenu.main') }}</h2>
-      <section>
-        <span class="fl-lab">{{ t('session.ongoing.howWent') }}</span>
-        <div class="stars">
-          <button v-for="n in 5" :key="n" type="button" class="star" :class="{ on: n <= rating }" :aria-label="`${n}`" :aria-pressed="n <= rating" @click="rating = rating === n ? 0 : n">
-            <svg viewBox="0 0 24 24" width="26" height="26" :fill="n <= rating ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z" /></svg>
-          </button>
+        <div v-if="biggest" class="fs-big">
+          <FishThumb :species="biggest.species" :media="biggest.media" />
+          <div><small>{{ t('fishing.bye.biggest') }}</small><b>{{ biggest.species }}<template v-if="biggest.lengthCm">, {{ String(biggest.lengthCm).replace('.', ',') }} cm</template><template v-else-if="biggest.weightKg">, {{ String(biggest.weightKg).replace('.', ',') }} kg</template></b></div>
         </div>
-      </section>
+        <p v-else class="sx-note">{{ t('fishing.bye.noFish') }}</p>
+        <RouterLink to="/post/new" class="sx-btn m-press"><Share2 :size="22" aria-hidden="true" /> {{ t('fishing.bye.tell') }}</RouterLink>
+        <button type="button" class="sx-btn m-press" :disabled="!!session._pending" @click="showShare = true"><Send :size="22" aria-hidden="true" /> {{ t('fishing.bye.send') }}</button>
+      </div>
+      <div class="fs-bar"><div class="fs-bar-in"><RouterLink to="/" class="sx-btn sx-btn-main m-press"><Home :size="26" aria-hidden="true" /> {{ t('fishing.bye.home') }}</RouterLink></div></div>
+      <ShareSessionSheet v-if="showShare" :session="session" @close="showShare = false" />
+    </main>
 
-      <h2 class="grp">{{ t('sessionMenu.other') }}</h2>
-      <button type="button" class="menu-row" @click="visSheet = true">
-        <span class="mr-text"><strong>{{ t('sessionMenu.visibility') }}</strong><small>{{ t(`session.ongoing.${hintKey}`) }}</small></span>
-        <span class="mr-val fl-mono">{{ t(`sessionForm.visibility.${visibility}`) }}</span><ChevronRight :size="18" class="mr-go" />
-      </button>
-      <button type="button" class="menu-row" @click="openNotes">
-        <span class="mr-text"><strong>{{ t('sessionMenu.notes') }}</strong><small class="mr-note">{{ notes || t('sessionMenu.notesEmpty') }}</small></span>
-        <ChevronRight :size="18" class="mr-go" />
-      </button>
+    <!-- B9: com'è andata? -->
+    <template v-else>
+      <PageHeader :title="t('fishing.close.title')" :subtitle="sub" :back="`/session/${route.params.id}/edit`" :fishy="false" tone="pesca" />
+      <main class="fs-page">
+        <div v-if="!online" class="fs-banner" role="status"><WifiOff :size="22" aria-hidden="true" /><span>{{ t('sessionMenu.offline') }}</span></div>
+        <div v-if="error" class="fs-banner fs-banner-dg" role="alert"><AlertTriangle :size="22" aria-hidden="true" /><span>{{ t('sessionMenu.saveError') }}</span><button type="button" :disabled="closing" @click="closeSession">{{ t('sessionMenu.retry') }}</button></div>
 
-      <BottomSheet v-model="visSheet" :label="t('sessionMenu.sheetTitle')">
-        <div class="vis-sheet">
-          <h2 class="vis-title">{{ t('sessionMenu.sheetTitle') }}</h2>
-          <div class="vis-opts" role="radiogroup" :aria-label="t('sessionMenu.visibility')">
-            <button v-for="v in ['private', 'users', 'group']" :key="v" type="button" class="vis-opt" :class="{ on: visibility === v }" role="radio" :aria-checked="visibility === v" @click="visibility = v">
-              <strong>{{ t(`sessionForm.visibility.${v}`) }}</strong>
-              <small>{{ t(`session.ongoing.${({ private: 'visPrivateHint', users: 'visUsersHint', group: 'visGroupHint' })[v]}`) }}</small>
+        <section class="sx-card">
+          <div class="fs-fishycard">
+            <Fishy :expr="rating >= 3 ? 'contento' : 'riposo'" :size="104" />
+            <h2>{{ t(`fishing.close.h${rating}`) }}</h2>
+          </div>
+          <p class="sx-mu">{{ t('fishing.close.vote') }}</p>
+          <div class="fs-stars" role="group" :aria-label="t('fishing.close.title')">
+            <button v-for="n in 5" :key="n" type="button" class="fs-star" :class="{ on: n <= rating }" :aria-label="t('fishing.close.star', { n })" :aria-pressed="n <= rating" @click="rating = rating === n ? 0 : n">
+              <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z" /></svg>
             </button>
           </div>
-          <div v-if="visibility === 'group'" class="groups">
-            <label v-for="g in groups" :key="g._id" class="group-check">
-              <input type="checkbox" :value="g._id" v-model="allowedGroups" /> {{ g.name }}
-            </label>
-            <span v-if="!groups.length" class="text-muted">{{ t('sessionForm.fields.noGroups') }}</span>
-          </div>
-          <button type="button" class="fl-btn1" @click="visSheet = false">{{ t('sessionMenu.done') }}</button>
-        </div>
-      </BottomSheet>
+        </section>
 
-      <div class="fl-bar">
-        <button type="button" class="fl-btn1" :disabled="closing || !online" @click="closeSession">
-          <span v-if="closing" class="m-spinner" style="width:15px;height:15px"></span>
-          {{ t('session.ongoing.close') }}
-        </button>
-        <button type="button" class="link-btn" @click="router.replace(`/session/${route.params.id}/edit`)">{{ t('session.ongoing.keepFishing') }}</button>
+        <ul class="sx-list" role="list"><li>
+          <RouterLink :to="`/session/${route.params.id}/catch/new`" class="sx-row m-press">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><Fish :size="24" /></span>
+            <span class="sx-rt"><b>{{ fishRow }}</b><span>{{ t('fishing.close.missingOne') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </RouterLink>
+        </li></ul>
+
+        <label class="fs-field">
+          <span class="fs-lab">{{ t('fishing.close.write') }}</span>
+          <textarea v-model="notes" class="fs-inp" rows="3" :placeholder="t('fishing.close.writePh')"></textarea>
+        </label>
+
+        <ul class="sx-list" role="list"><li>
+          <button type="button" class="sx-row m-press" @click="visSheet = true">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><Lock :size="24" /></span>
+            <span class="sx-rt"><b>{{ visLabel }}</b><span>{{ t('fishing.close.change') }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </button>
+        </li></ul>
+
+        <BottomSheet v-model="visSheet" :label="t('fishing.close.visTitle')">
+          <div class="fs-sheet">
+            <h2>{{ t('fishing.close.visTitle') }}</h2>
+            <ul class="sx-list" role="radiogroup" :aria-label="t('fishing.close.visTitle')">
+              <li v-for="v in ['private', 'users', 'group']" :key="v">
+                <button type="button" class="sx-row m-press" role="radio" :aria-checked="visibility === v" @click="visibility = v">
+                  <span class="sx-rt"><b>{{ t(`sessionForm.visibility.${v}`) }}</b><span>{{ t(`session.ongoing.${HINT[v]}`) }}</span></span>
+                  <span class="fs-radio" :class="{ on: visibility === v }" aria-hidden="true"><Check v-if="visibility === v" :size="22" :stroke-width="3.2" /></span>
+                </button>
+              </li>
+            </ul>
+            <div v-if="visibility === 'group'" class="fs-chips">
+              <button v-for="g in groups" :key="g._id" type="button" :aria-pressed="allowedGroups.includes(g._id)" @click="toggleGroup(g._id)">{{ g.name }}</button>
+              <span v-if="!groups.length" class="sx-note">{{ t('sessionForm.fields.noGroups') }}</span>
+            </div>
+            <button type="button" class="sx-btn sx-btn-main m-press" @click="visSheet = false">{{ t('fishing.close.visDone') }}</button>
+          </div>
+        </BottomSheet>
+      </main>
+
+      <div class="fs-bar">
+        <div class="fs-bar-in">
+          <button type="button" class="sx-btn sx-btn-main m-press" :disabled="closing" @click="closeSession">
+            <span v-if="closing" class="m-spinner" style="width:20px;height:20px"></span><Flag v-else :size="26" aria-hidden="true" /> {{ t('fishing.close.finish') }}
+          </button>
+          <button type="button" class="fs-link" @click="router.replace(`/session/${route.params.id}/edit`)">{{ t('fishing.close.keep') }}</button>
+        </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, WifiOff, ChevronRight } from 'lucide-vue-next'
+import { AlertTriangle, WifiOff, ChevronRight, Fish, Flag, Lock, Check, Share2, Send, Home } from 'lucide-vue-next'
 import BottomSheet from '../components/motion/BottomSheet.vue'
-import { useOnline } from '../composables/useOnline.js'
-import { useUnsavedGuard } from '../composables/useUnsavedGuard.js'
 import PageHeader from '../components/PageHeader.vue'
-import { elapsedLabel, totalKgLabel } from '../utils/sessionTime.js'
+import Fishy from '../components/Fishy.vue'
+import FishyAnimated from '../components/FishyAnimated.vue'
+import FishThumb from '../components/fishing/FishThumb.vue'
+import ShareSessionSheet from '../components/ShareSessionSheet.vue'
+import { useOnline } from '../composables/useOnline.js'
+import { elapsedLabel, totalKgLabel, sessionMinutes } from '../utils/sessionTime.js'
+import { hoursWords } from '../utils/catchFlow.js'
 import api from '../utils/api.js'
 import { useSessionStore } from '../stores/sessions.js'
 import { useToast } from '../composables/useToast.js'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const store = useSessionStore()
 const { toast } = useToast()
+const HINT = { private: 'visPrivateHint', users: 'visUsersHint', group: 'visGroupHint' }
 
 const session = computed(() => store.current)
 const online = useOnline()
-const page = ref('main') // 'main' | 'notes' (Note è una pagina a sé)
 const visSheet = ref(false)
-const notesEl = ref(null)
-const snap = ref('')
-const state = () => JSON.stringify([rating.value, notes.value, visibility.value, allowedGroups.value])
-const guard = useUnsavedGuard(() => snap.value !== '' && state() !== snap.value)
-async function openNotes() { page.value = 'notes'; await nextTick(); notesEl.value?.focus(); window.scrollTo({ top: 0 }) }
+const showShare = ref(false)
 const error = ref(null)
 const closing = ref(false)
+const finished = ref(false)
 const rating = ref(0)
 const notes = ref('')
 const visibility = ref('private')
 const allowedGroups = ref([])
 const groups = ref([])
 
-const metaLine = computed(() => {
-  const c = session.value?.location?.coords
-  const d = session.value?.date ? new Date(session.value.date).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
-  return [d].filter(Boolean).join(' · ')
-})
+// La bozza di chiusura (voto, parole, chi la vede) resta sul telefono finché non si chiude davvero
+const DKEY = () => `fl-close-draft:${route.params.id}`
+const catchesN = computed(() => session.value?.catches?.length || 0)
 const totalKg = computed(() => totalKgLabel(session.value?.catches))
-const hours = computed(() => elapsedLabel(session.value))
-const hintKey = computed(() => ({ private: 'visPrivateHint', users: 'visUsersHint', group: 'visGroupHint' })[visibility.value])
+const mins = computed(() => {
+  const m = sessionMinutes(session.value)
+  if (m != null) return m
+  const [a, b] = elapsedLabel(session.value).split(':').map(Number)
+  return a * 60 + b
+})
+const hw = computed(() => hoursWords(mins.value))
+const hoursN = computed(() => hw.value.n)
+const biggest = computed(() => {
+  const l = (session.value?.catches || []).filter(c => c.species)
+  return [...l].sort((a, b) => (Number(b.lengthCm) || 0) - (Number(a.lengthCm) || 0) || (Number(b.weightKg) || 0) - (Number(a.weightKg) || 0))[0] || null
+})
+const dateLabel = computed(() => session.value?.date ? new Date(session.value.date).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }) : '')
+const timeWords = computed(() => t(`fishing.close.${hw.value.key}`, { n: hw.value.n }))
+const sub = computed(() => {
+  const place = session.value?.location?.name
+  return place ? t('fishing.close.sub', { time: timeWords.value, place }) : t('fishing.close.subNoPlace', { time: timeWords.value })
+})
+const fishRow = computed(() => {
+  const n = catchesN.value
+  if (!n) return t('fishing.close.fishRowNone')
+  return n === 1 ? t('fishing.close.fishRowOne', { kg: totalKg.value }) : t('fishing.close.fishRow', { n, kg: totalKg.value })
+})
+const visLabel = computed(() => ({ private: t('fishing.close.onlyMe'), users: t('fishing.close.friends'), group: t('fishing.close.group') })[visibility.value])
+const toggleGroup = id => { allowedGroups.value = allowedGroups.value.includes(id) ? allowedGroups.value.filter(g => g !== id) : [...allowedGroups.value, id] }
 
 onMounted(async () => {
   if (store.current?._id !== route.params.id) await store.fetchSession(route.params.id)
@@ -137,9 +176,16 @@ onMounted(async () => {
   notes.value = s.notes || ''
   visibility.value = s.visibility || 'private'
   allowedGroups.value = (s.allowedGroups || []).map(g => g._id || g)
-  snap.value = state()
+  if (route.query.fatto) { finished.value = true; return }
+  try { const d = JSON.parse(localStorage.getItem(DKEY()) || 'null'); if (d) { rating.value = d.r ?? rating.value; notes.value = d.n ?? notes.value; visibility.value = d.v || visibility.value; allowedGroups.value = d.g || allowedGroups.value } } catch { /* niente bozza */ }
   try { const { data } = await api.get('/groups'); groups.value = Array.isArray(data) ? data : (data?.data ?? []) } catch { groups.value = [] }
+  watchDraft()
 })
+function watchDraft() {
+  watch([rating, notes, visibility, allowedGroups], () => {
+    try { localStorage.setItem(DKEY(), JSON.stringify({ r: rating.value, n: notes.value, v: visibility.value, g: allowedGroups.value })) } catch { /* niente spazio */ }
+  }, { deep: true })
+}
 
 async function closeSession() {
   closing.value = true
@@ -150,53 +196,17 @@ async function closeSession() {
   })
   closing.value = false
   if (!result) { error.value = store.error; return }
-  guard.allowLeave()
-  toast(t('session.ongoing.closed'), { type: 'success' })
-  router.replace('/sessions')
+  try { localStorage.removeItem(DKEY()) } catch { /* niente */ }
+  if (result._pending) toast(t('fishing.day.offlineSaved'), { type: 'info' })
+  finished.value = true
+  window.scrollTo({ top: 0 })
 }
 </script>
 
 <style scoped>
-.close-form { display: flex; flex-direction: column; gap: 22px; max-width: 640px; padding: 4px 0 calc(130px + env(safe-area-inset-bottom)); }
+.fs-flow { min-width: 0; }
 .state-center { display: flex; justify-content: center; padding: 4rem; }
-.error-banner { align-items: center; background: rgba(240,80,80,.1); border: 1px solid var(--danger); border-radius: 14px; color: rgb(var(--color-danger-text)); display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .75rem 1rem; }
-.summary-card { background: rgb(var(--color-sea-deep)); border: 1px solid var(--border); border-radius: 24px 24px 24px 8px; padding: 18px 20px; }
-.summary-card h3 { font-family: var(--font-display); color: var(--foam); font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
-.meta { color: rgb(var(--color-ocean-text)); font-size: 12px; margin: 4px 0 16px; }
-.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.stats > div { display: flex; flex-direction: column; gap: 2px; }
-.num { color: var(--foam); font-size: 30px; line-height: 1; letter-spacing: -.04em; }
-.num.amber { color: rgb(var(--color-sand-text)); }
-.lbl { color: var(--text-muted); font-size: 12px; font-weight: 600; }
-.stars { display: flex; gap: 8px; }
-.star { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; height: 52px; flex: 1; max-width: 64px; padding: 0; }
-.star.on { color: rgb(var(--color-sand-text)); border-color: var(--sand); }
-.seg { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
-.seg button { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--foam); cursor: pointer; font-weight: 700; font-size: 14px; min-height: 52px; }
-.seg button.on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
-.vis-hint { margin-top: 8px; }
-.groups { display: flex; flex-direction: column; gap: .5rem; margin-top: .75rem; }
-.group-check { align-items: center; display: flex; gap: .5rem; margin: 0; text-transform: none; letter-spacing: 0; }
-.hdr-done { background: none; border: 0; color: rgb(var(--color-ocean-text)); font-weight: 800; min-height: 44px; padding: 0 12px; cursor: pointer; }
-.grp { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin: 6px 2px -8px; }
-.menu-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 14px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; color: var(--foam); text-align: left; cursor: pointer; }
-.mr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.mr-text strong { font-size: 16px; font-weight: 700; }
-.mr-text small { color: var(--text-muted); font-size: 13px; }
-.mr-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mr-val { font-size: 13px; color: rgb(var(--color-ocean-text)); }
-.mr-go { color: var(--text-muted); flex: none; }
-.menu-row:focus-visible, .vis-opt:focus-visible, .eb-retry:focus-visible, .hdr-done:focus-visible, .star:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.vis-sheet { display: flex; flex-direction: column; gap: 14px; }
-.vis-title { font-size: 22px; font-weight: 800; margin: 6px 0 0; color: var(--foam); }
-.vis-opts { display: flex; flex-direction: column; gap: 8px; }
-.vis-opt { display: flex; flex-direction: column; gap: 2px; text-align: left; min-height: 64px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; color: var(--foam); cursor: pointer; }
-.vis-opt small { color: var(--text-muted); font-size: 13px; }
-.vis-opt.on { border-color: rgb(var(--color-ocean-text)); background: rgba(14, 165, 233, .1); }
-.eb-text { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
-.eb-retry { background: none; border: 1px solid currentColor; border-radius: 10px; color: inherit; cursor: pointer; font-weight: 700; min-height: 44px; padding: 0 14px; }
-.info-banner { display: flex; align-items: center; gap: .5rem; background: var(--surface-2); border: 1px solid var(--border-light); border-radius: 14px; color: var(--foam); padding: .75rem 1rem; font-size: 14px; }
-.later { color: var(--text-muted); font-size: 12px; margin: 0; text-align: center; }
-.link-btn { background: none; border: none; color: rgb(var(--color-ocean-text)); cursor: pointer; font-weight: 700; font-size: 15px; min-height: 36px; }
-.fl-bar { align-items: stretch; }
+.fs-field { display: block; }
+.fs-radio { margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--bd2); display: flex; align-items: center; justify-content: center; }
+.fs-radio.on { background: var(--pb); border-color: var(--pb); color: var(--onp); }
 </style>

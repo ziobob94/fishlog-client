@@ -1,60 +1,36 @@
 <template>
-  <div class="audio-msg">
-    <button type="button" class="audio-play" :aria-label="playing ? 'Pausa' : 'Riproduci'" @click="toggle">
-      <Pause v-if="playing" :size="18" fill="currentColor" />
-      <Play v-else :size="18" fill="currentColor" />
-    </button>
-    <div
-      ref="wave"
-      class="audio-wave"
-      role="slider"
-      aria-label="Posizione"
-      :aria-valuemin="0"
-      :aria-valuemax="Math.round(duration)"
-      :aria-valuenow="Math.round(current)"
-      @pointerdown="onSeekStart"
-      @pointermove="onSeekMove"
-      @pointerup="onSeekEnd"
-      @pointercancel="onSeekEnd"
-    >
-      <span v-for="(h, i) in bars" :key="i" :class="{ played: i / bars.length < progress }" :style="{ height: h + 'px' }"></span>
-    </div>
+  <!-- Messaggio a voce (F8): titolo con i secondi, «Ascolta», «Più veloce», «Scaricalo» -->
+  <div class="am-voice">
+    <div class="am-voice-top"><span class="sx-o" aria-hidden="true"><Mic :size="22" /></span><span>{{ t('amici.chat.voice', { n: seconds }, seconds) }}</span></div>
     <audio ref="el" :src="src" preload="metadata" playsinline @loadedmetadata="onMeta" @durationchange="onMeta" @timeupdate="onTime" @play="onPlay" @pause="playing = false" @ended="onEnded"></audio>
-    <span class="audio-time">{{ fmt(playing || current ? current : duration) }}</span>
-    <div class="audio-tools">
-      <button type="button" class="audio-chip" aria-label="Velocità di riproduzione" @click="cycleRate">{{ rateLabel }}</button>
-      <button type="button" class="audio-chip" aria-label="Scarica vocale" :disabled="downloading" @click="download">
-        <Download :size="14" />
-      </button>
+    <div class="am-voice-btns">
+      <button type="button" class="sx-btn" :aria-pressed="playing" @click="toggle">{{ playing ? t('amici.chat.pause') : t('amici.chat.listen') }}</button>
+      <button type="button" class="sx-btn" :aria-label="t('amici.chat.fasterAria')" @click="cycleRate">{{ rateLabel }}</button>
     </div>
+    <label v-if="duration" class="am-seek">
+      <span class="sr-only">{{ t('amici.chat.where') }}</span>
+      <input type="range" min="0" :max="duration" step="0.1" :value="current" @input="onSeek" />
+      <span class="am-time">{{ fmt(playing || current ? current : duration) }}</span>
+    </label>
+    <button type="button" class="am-textlink" :disabled="downloading" @click="download"><Download :size="18" aria-hidden="true" />&nbsp;{{ t('amici.chat.download') }}</button>
   </div>
 </template>
 
 <script setup>
   import { ref, computed } from 'vue'
-  import { Play, Pause, Download } from 'lucide-vue-next'
+  import { Download, Mic } from 'lucide-vue-next'
+  import { useI18n } from 'vue-i18n'
 
+  const { t } = useI18n()
   const props = defineProps({ src: { type: String, default: '' }, seed: { type: String, default: '' } })
 
   const el = ref(null)
-  const wave = ref(null)
   const rate = ref(1)
   const downloading = ref(false)
-  let seeking = false
   const playing = ref(false)
   const duration = ref(0)
   const current = ref(0)
   const progress = computed(() => (duration.value ? current.value / duration.value : 0))
-
-  // Forma d'onda decorativa ma stabile: derivata dall'id del messaggio.
-  const bars = computed(() => {
-    let h = 7
-    for (const c of props.seed || 'x') h = (h * 31 + c.charCodeAt(0)) >>> 0
-    return Array.from({ length: 20 }, () => {
-      h = (h * 1664525 + 1013904223) >>> 0
-      return 6 + (h % 18)
-    })
-  })
 
   // Lo stato `playing` segue gli eventi reali dell'elemento (play/pause), non il tocco:
   // su iOS/Safari il primo play() può fallire o ritardare e lo stato ottimistico
@@ -81,23 +57,19 @@
     a.currentTime = 1e101
   }
 
-  const rateLabel = computed(() => `x${String(rate.value).replace('.', ',')}`)
+  const rateLabel = computed(() => rate.value === 1 ? t('amici.chat.faster') : t('amici.chat.speed', { n: String(rate.value).replace('.', ',') }))
+  const seconds = computed(() => Math.max(1, Math.round(duration.value || 0)))
   function cycleRate() {
     rate.value = rate.value === 1 ? 1.5 : rate.value === 1.5 ? 2 : 1
     if (el.value) el.value.playbackRate = rate.value
   }
 
-  function seekTo(e) {
+  function onSeek(e) {
     const a = el.value
-    const box = wave.value?.getBoundingClientRect()
-    if (!a || !box || !duration.value) return
-    const ratio = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width))
-    a.currentTime = ratio * duration.value
+    if (!a || !duration.value) return
+    a.currentTime = Number(e.target.value)
     current.value = a.currentTime
   }
-  function onSeekStart(e) { seeking = true; wave.value?.setPointerCapture?.(e.pointerId); seekTo(e) }
-  function onSeekMove(e) { if (seeking) seekTo(e) }
-  function onSeekEnd() { seeking = false }
 
   async function download() {
     if (!props.src || downloading.value) return
@@ -128,14 +100,8 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
   }
 </script>
-
 <style scoped>
-  .audio-msg { @apply grid items-center gap-x-2 gap-y-0; grid-template-columns: auto 1fr; min-width: 160px; }
-  .audio-play { @apply flex items-center justify-center w-11 h-11 rounded-full bg-ocean text-on-primary border-none cursor-pointer; }
-  .audio-wave { @apply flex items-center gap-[2px] h-7 cursor-pointer; touch-action: none; }
-  .audio-wave span { @apply w-[2px] rounded-full bg-ocean-text/50; }
-  .audio-wave span.played { @apply bg-ocean-text; }
-  .audio-time { @apply font-mono text-xs text-muted; grid-column: 1; }
-  .audio-tools { @apply flex items-center gap-1 justify-end; grid-column: 2; }
-  .audio-chip { @apply flex items-center justify-center min-w-[28px] h-6 px-1.5 rounded-full bg-black/10 text-ocean-text border-none text-xs font-mono cursor-pointer disabled:opacity-50; }
+.am-seek { display: flex; align-items: center; gap: 12px; }
+.am-seek input { flex: 1; min-width: 0; height: 48px; accent-color: var(--pb); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

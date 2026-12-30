@@ -1,13 +1,14 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-card card">
-      <div class="auth-logo" style="display:inline-flex;align-items:center;gap:.4rem"><Fish :size="22" /> FishLog</div>
-      <h2>{{ t('confirmEmail.title') }}</h2>
-
-      <p v-if="status === 'ok'" class="success-msg">{{ t('confirmEmail.success') }}</p>
-      <p v-else class="error-msg">{{ t('confirmEmail.error') }}</p>
-
-      <RouterLink to="/login" class="btn btn-primary w-full mt-3 text-center">{{ t('common.login') }}</RouterLink>
+  <div class="io-pub">
+    <PageHeader :title="t('confirmEmail.title')" back="/login" :fishy="false" />
+    <div class="io io-bar-pad">
+      <ul class="io-list">
+        <li v-if="status === 'ok'" class="io-row" role="status"><span class="io-o t-ok"><Check :size="24" aria-hidden="true" /></span><span class="io-rt"><b>{{ t('confirmEmail.io.okTitle') }}</b><span>{{ t('confirmEmail.success') }}</span></span></li>
+        <li v-else class="io-row" role="alert"><span class="io-o t-dg"><X :size="24" aria-hidden="true" /></span><span class="io-rt"><b>{{ t('confirmEmail.io.errTitle') }}</b><span>{{ t('confirmEmail.error') }}</span></span></li>
+      </ul>
+      <div class="io-bar"><div class="io-bar-in">
+        <RouterLink to="/login" class="io-main"><Check :size="26" aria-hidden="true" /> {{ t('login.io.enter') }}</RouterLink>
+      </div></div>
     </div>
   </div>
 </template>
@@ -15,17 +16,11 @@
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Fish } from 'lucide-vue-next'
+import { Check, X } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import '../assets/io-simple.css'
 
 const { t } = useI18n()
 const route = useRoute()
 const status = route.query.status || 'error'
 </script>
-
-<style scoped>
-.auth-page  { @apply flex items-center justify-center min-h-[80vh]; }
-.auth-card  { @apply max-w-sm w-full p-8; }
-.auth-logo  { @apply text-2xl font-extrabold mb-1; }
-.error-msg  { @apply bg-danger/10 border border-danger rounded-sm text-danger text-sm px-3 py-2; }
-.success-msg { @apply bg-success/10 border border-success rounded-sm text-success text-sm px-3 py-2; }
-</style>

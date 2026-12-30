@@ -1,3 +1,4 @@
+/* Movimento (durate, curve, distanze, riduzione): @import './motion.css'; */
 /* Token del nuovo design FishLog. Sostituiscono i valori del tema scuro in src/assets/main.css.
    Stesso formato del repo: triplette RGB usate da tailwind.config.js (rgb(var(--x) / <alpha-value>)). */
 :root {
@@ -26,6 +27,7 @@
   --color-success-text: 134 239 172;/* #86efac */
   --color-on-primary: 11 22 35;     /* #0b1623 TESTO sul pulsante primario (non più bianco) */
   --color-sea-deep: 16 48 77;       /* #10304d fondi con isobate e mappamondo */
+  --color-ocean-fill: 14 165 233;   /* fondo del pulsante primario (nel chiaro vedi sotto) */
 
   /* Firma: angolo meno arrotondato in basso a sinistra sulle card principali */
   --radius-signature: 24px 24px 24px 8px;
@@ -34,9 +36,18 @@
 /* Il tema chiaro resta quello attuale; aggiungere solo le varianti testo: */
 :root[data-theme='light'] {
   --color-ocean-text: 3 105 161;
-  --color-sand-text: 180 83 9;      /* #b45309 */
+  --color-sand-text: 146 64 14;     /* #92400e (era #b45309: 4,4:1 sulle superfici secondarie) */
+  --color-ocean-fill: 3 105 161;    /* #0369a1 fondo del pulsante primario nel chiaro (bianco 5,9:1) */
   --color-danger-text: 185 28 28;
   --color-success-text: 21 128 61;
   --color-on-primary: 255 255 255;
   --color-sea-deep: 224 240 250;
+}
+
+/* Tipografia — titoli in Fraunces (serif, tono «carta nautica»), testi e UI in Manrope, numeri/coordinate in JetBrains Mono.
+   Google Fonts: Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800 · Manrope:wght@400;500;600;700;800 · JetBrains+Mono:wght@500;700 */
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }

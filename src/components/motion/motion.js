@@ -57,7 +57,7 @@ export function ms(varName) {
  */
 export function useSwipeDismiss(el, { onDismiss, onProgress, scrollEl, closeScale = 1 } = {}) {
   const dragging = ref(false)
-  let startY = 0, lastY = 0, lastT = 0, vy = 0, h = 1, active = false
+  let startY = 0, lastY = 0, lastT = 0, vy = 0, h = 1, active = false, downId = 0
 
   // Il gesto di chiusura non parte da aree che gestiscono i propri tocchi (mappe: data-no-sheet-drag)
   // e si annulla se arriva un secondo dito (pinch/pan a due dita).
@@ -75,12 +75,16 @@ export function useSwipeDismiss(el, { onDismiss, onProgress, scrollEl, closeScal
     if (scrollEl?.value && scrollEl.value.contains(e.target) && scrollEl.value.scrollTop > 0) return
     active = true; startY = lastY = e.clientY; lastT = e.timeStamp; vy = 0
     h = el.value.getBoundingClientRect().height || 1
-    el.value.setPointerCapture?.(e.pointerId)
+    downId = e.pointerId   // niente setPointerCapture qui: sul computer rubava il click ai bottoni dentro il foglio
   }
   const move = (e) => {
     if (!active) return
     const dy = Math.max(0, e.clientY - startY)
-    if (dy > 4) dragging.value = true
+    if (dy > 4 && !dragging.value) {
+      dragging.value = true
+      // il mouse resta agganciato al foglio solo quando il trascinamento è vero e proprio
+      try { el.value.setPointerCapture?.(downId) } catch { /* puntatore già finito */ }
+    }
     if (!dragging.value) return
     vy = (e.clientY - lastY) / Math.max(1, e.timeStamp - lastT); lastY = e.clientY; lastT = e.timeStamp
     const p = Math.min(1, dy / h)

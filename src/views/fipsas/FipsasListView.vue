@@ -1,57 +1,97 @@
 <template>
+  <!-- H1: elenco delle gare. «Prepara una gara» apre i quattro dati per cominciare, il resto si fa passo per passo (H2). -->
   <div>
-    <PageHeader :title="t('gare.titolo')" back />
-    <p class="text-sm text-muted mb-3">{{ t('gare.sottotitolo') }}</p>
+    <PageHeader :title="t('gare.titolo')" :subtitle="t('gare.sottotitolo')" back="/" fishy="always" tone="gare" />
+    <main class="fs-page gs-page gs-nobar">
+      <button v-if="!nuova" type="button" class="sx-btn sx-btn-main m-press" @click="nuova = true"><Plus :size="26" aria-hidden="true" /> {{ t('gare.nuovaProva') }}</button>
 
-    <div class="flex gap-2 mb-4">
-      <button class="btn btn-primary" @click="nuova = !nuova">{{ t('gare.nuovaProva') }}</button>
-    </div>
+      <form v-else class="sx-card" @submit.prevent="crea">
+        <h2 class="sx-t">{{ t('gare.nuovaProvaTitolo') }}</h2>
+        <label class="gs-field"><span class="fs-lab">{{ t('gare.prova.manifestazione') }}</span>
+          <input v-model="n.manifestazione" class="fs-inp" maxlength="160" required :placeholder="t('gare.prova.manifestazionePh')" /></label>
+        <div class="fs-two">
+          <label class="gs-field"><span class="fs-lab">{{ t('gare.prova.numero') }}</span>
+            <input v-model.number="n.provaNumero" class="fs-inp" type="number" inputmode="numeric" min="1" required /></label>
+          <label class="gs-field"><span class="fs-lab">{{ t('gare.prova.data') }}</span>
+            <input v-model="n.data" class="fs-inp" type="date" required /></label>
+        </div>
+        <label class="gs-field"><span class="fs-lab">{{ t('gare.prova.campo') }}</span>
+          <input v-model="n.campoDiGara" class="fs-inp" maxlength="160" /></label>
+        <p v-if="errore" class="fs-err" role="alert">{{ errore }}</p>
+        <button class="sx-btn sx-btn-main m-press" :disabled="creando"><Check :size="24" aria-hidden="true" /> {{ t('gare.crea') }}</button>
+        <button type="button" class="sx-btn m-press" @click="nuova = false"><X :size="22" aria-hidden="true" /> {{ t('common.cancel') }}</button>
+      </form>
 
-    <form v-if="nuova" class="card mb-4 grid gap-3 sm:grid-cols-2" @submit.prevent="crea">
-      <h2 class="font-display text-lg sm:col-span-2">{{ t('gare.nuovaProvaTitolo') }}</h2>
-      <label class="f sm:col-span-2">{{ t('gare.prova.manifestazione') }}<input v-model="n.manifestazione" maxlength="160" required /></label>
-      <label class="f">{{ t('gare.prova.numero') }}<input v-model.number="n.provaNumero" type="number" min="1" class="fl-mono" required /></label>
-      <label class="f">{{ t('gare.prova.data') }}<input v-model="n.data" type="date" class="fl-mono" required /></label>
-      <label class="f sm:col-span-2">{{ t('gare.prova.campo') }}<input v-model="n.campoDiGara" maxlength="160" /></label>
-      <p v-if="errore" class="error-msg sm:col-span-2" role="alert">{{ errore }}</p>
-      <div class="sm:col-span-2 flex gap-2"><button class="btn btn-primary">{{ t('gare.crea') }}</button><button type="button" class="btn btn-ghost" @click="nuova = false">{{ t('common.cancel') }}</button></div>
-    </form>
-
-    <div v-if="caricamento" class="state-center"><div class="m-spinner"></div></div>
-    <p v-else-if="!prove.length" class="state-empty">{{ t('gare.nessunaProva') }}</p>
-    <ul v-else class="grid gap-3">
-      <li v-for="p in prove" :key="p._id">
-        <RouterLink :to="`/gare/${p._id}`" class="card block">
-          <div class="flex items-start justify-between gap-2">
-            <div><h3 class="font-display text-lg">{{ p.manifestazione }} · {{ t('gare.provaN', { n: p.provaNumero }) }}</h3>
-              <p class="text-sm text-muted">{{ p.campoDiGara || '—' }} · <span class="fl-mono">{{ new Date(p.data).toLocaleDateString('it-IT') }}</span></p></div>
-            <span class="badge" :class="p.ruolo === 'organizer' ? 'badge-ocean' : 'badge-sand'">{{ t(`gare.ruolo.${p.ruolo}`) }}</span>
-          </div>
+      <div v-if="caricamento" class="state-center"><div class="m-spinner"></div></div>
+      <p v-else-if="fallito" class="fs-banner fs-banner-dg" role="alert"><AlertTriangle :size="22" aria-hidden="true" /><span>{{ t('common.error') }}</span><button type="button" @click="carica">{{ t('common.retry') }}</button></p>
+      <template v-else-if="!prove.length">
+        <p class="sx-tip"><HelpCircle :size="22" aria-hidden="true" /> <span>{{ t('gare.nessunaProva') }}</span></p>
+      </template>
+      <template v-else>
+        <h2 class="sx-h">{{ t('gare.leTue') }}</h2>
+        <RouterLink v-if="oggi" :to="`/gare/${oggi._id}`" class="gs-today m-press">
+          <span class="gs-today-k">{{ t('gare.oggiSiPesa') }}</span>
+          <span class="gs-today-t">{{ oggi.manifestazione }}</span>
+          <span class="gs-today-s">{{ [t('gare.provaN', { n: oggi.provaNumero }), oggi.campoDiGara].filter(Boolean).join(', ') }}</span>
+          <span class="gs-today-r">{{ t(`gare.ruolo.${oggi.ruolo}`) }}</span>
         </RouterLink>
-      </li>
-    </ul>
+        <ul v-if="altre.length" class="sx-list">
+          <li v-for="p in altre" :key="p._id">
+            <RouterLink :to="`/gare/${p._id}`" class="sx-row m-press">
+              <span class="gs-o" :class="finita(p) ? 'gs-o-sun' : 'gs-o-sea'" aria-hidden="true"><Trophy v-if="finita(p)" :size="24" /><Flag v-else :size="24" /></span>
+              <span class="sx-rt">
+                <b>{{ p.manifestazione }}, {{ t('gare.provaNminuscolo', { n: p.provaNumero }) }}<template v-if="finita(p)">, {{ t('gare.finita') }}</template></b>
+                <span>{{ finita(p) ? t('gare.guardaClassifica') : giorno(p.data) }} · {{ t(`gare.ruolo.${p.ruolo}`) }}</span>
+              </span>
+              <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+            </RouterLink>
+          </li>
+        </ul>
+      </template>
+    </main>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Plus, Check, X, Trophy, Flag, ChevronRight, AlertTriangle, HelpCircle } from 'lucide-vue-next'
 import PageHeader from '../../components/PageHeader.vue'
 import { fipsasApi } from '../../composables/useFipsas.js'
+import { gareFinita } from '../../utils/gareFlusso.js'
+import '../../assets/weather-simple.css'
+import '../../assets/fishing-simple.css'
+import '../../assets/gare-simple.css'
 
 const { t } = useI18n()
 const router = useRouter()
-const prove = ref([]), caricamento = ref(true), nuova = ref(false), errore = ref('')
+const prove = ref([]), caricamento = ref(true), fallito = ref(false), nuova = ref(false), errore = ref(''), creando = ref(false)
 const n = reactive({ manifestazione: '', provaNumero: 1, data: new Date().toISOString().slice(0, 10), campoDiGara: '' })
-onMounted(async () => { try { prove.value = await fipsasApi.list() } finally { caricamento.value = false } })
+
+const giornoDi = (d) => new Date(d).toISOString().slice(0, 10)
+const oggiStr = () => new Date().toISOString().slice(0, 10)
+const finita = (p) => gareFinita(giornoDi(p.data), oggiStr())
+const oggi = computed(() => prove.value.find((p) => giornoDi(p.data) === oggiStr()))
+const altre = computed(() => prove.value.filter((p) => p !== oggi.value))
+const giorno = (d) => new Date(d).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
+
+async function carica() {
+  caricamento.value = true; fallito.value = false
+  try { prove.value = await fipsasApi.list() } catch { fallito.value = true } finally { caricamento.value = false }
+}
+onMounted(carica)
 async function crea() {
-  errore.value = ''
-  try { const p = await fipsasApi.create({ ...n }); router.push(`/gare/${p._id}/prova`) } catch (e) { errore.value = e.response?.data?.error || t('common.error') }
+  errore.value = ''; creando.value = true
+  try { const p = await fipsasApi.create({ ...n }); router.push(`/gare/${p._id}`) } catch (e) { errore.value = e.response?.data?.error || t('common.error') } finally { creando.value = false }
 }
 </script>
 
 <style scoped>
-.f { display: grid; gap: 4px; font-size: 12px; color: rgb(var(--color-muted)); } .f input { min-height: 44px; }
-.state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
+.gs-today { display: grid; gap: 4px; padding: 16px 18px; border-radius: 28px; background: var(--b-gare); color: var(--fg); text-decoration: none; }
+.gs-today:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.gs-today-k { font-weight: 800; }
+.gs-today-t { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1.1; margin: 6px 0; overflow-wrap: break-word; }
+.gs-today-s { font-weight: 700; overflow-wrap: break-word; }
+.gs-today-r { font-weight: 700; color: var(--fg2); }
 </style>

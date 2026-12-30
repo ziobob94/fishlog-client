@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import api from '../utils/api.js'
 import i18n from '../i18n/index.js'
 import { compressImage, uploadErrorMessage } from '../utils/image.js'
+import { senzaErrori } from '../utils/offlineAction.js'
 
 // Storie a 24 ore: elenco per autore (fila in Community), creazione e visualizzazione.
 export const useStoryStore = defineStore('stories', () => {
@@ -61,7 +62,8 @@ export const useStoryStore = defineStore('stories', () => {
   }
 
   const markViewed = id => api.post(`/stories/${id}/view`).catch(() => {})
-  async function toggleLike(id) { const { data } = await api.post(`/stories/${id}/like`); return data.liked }
+  // senza internet: resta com'era (null) e compare «Senza internet: non è partito»
+  async function toggleLike(id) { const data = await senzaErrori(() => api.post(`/stories/${id}/like`).then(r => r.data)); return data ? data.liked : null }
   async function remove(id) { await api.delete(`/stories/${id}`); await fetchRail() }
 
   return { groups, loading, error, draftId, fetchRail, fetchUser, create, discardDraft, markViewed, toggleLike, remove }

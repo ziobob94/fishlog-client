@@ -1,99 +1,115 @@
 <template>
-  <div>
-    <PageHeader :title="t('nav.stats')" back />
+  <div class="gs-page">
+    <PageHeader :title="t('pesci.stats.title')" :subtitle="t('pesci.stats.sub', { y: year })" back tone="pesci" />
 
     <div v-if="loading" class="state-center"><div class="m-spinner"></div></div>
 
+    <div v-else-if="failed" class="gs-empty">
+      <Fishy expr="offline" :size="120" />
+      <p>{{ t('pesci.stats.error') }}</p>
+      <button type="button" class="sx-btn sx-btn-main m-press" @click="load">{{ t('giornate.list.retry') }}</button>
+    </div>
+
+    <div v-else-if="!(stats.totalSessions || stats.totalCatches)" class="gs-empty">
+      <Fishy expr="riposo" :size="120" />
+      <h2 class="sx-h">{{ t('pesci.stats.emptyTitle') }}</h2>
+      <p>{{ t('pesci.stats.emptyText') }}</p>
+    </div>
+
     <template v-else>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.totalSessions || 0 }}</span>
-          <span class="stat-label">{{ t('stats.totalSessions') }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.totalCatches || 0 }}</span>
-          <span class="stat-label">{{ t('stats.totalCatches') }}</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value text-sand-text">{{ avgRating }}</span>
-          <span class="stat-label">{{ t('stats.avgRating') }}</span>
-        </div>
+      <div class="gs-stat2">
+        <div class="gs-stat-a"><b>{{ stats.totalSessions || 0 }}</b><span>{{ t('pesci.stats.days', {}, stats.totalSessions || 0) }}</span></div>
+        <div class="gs-stat-b"><b>{{ stats.totalCatches || 0 }}</b><span>{{ t('pesci.stats.fish', {}, stats.totalCatches || 0) }}</span></div>
       </div>
 
-      <template v-if="months.length">
-        <TideDivider class="mt-6">{{ t('stats.byMonth') }} · {{ t('stats.last12') }}</TideDivider>
-        <figure class="chart card" role="img" :aria-label="chartLabel">
-          <div class="bars">
-            <div v-for="(m, i) in months" :key="i" class="bar-col">
-              <div class="bar" :class="{ 'bar-max': m.catches === maxCatches && maxCatches > 0 }"
-                   :style="{ height: barHeight(m.catches) }"></div>
-              <span class="bar-label">{{ monthLetter(m.month) }}</span>
-            </div>
+      <section v-if="months.length" class="sx-card">
+        <h2 class="sx-t">{{ t('pesci.stats.byMonth') }}</h2>
+        <p v-if="best" class="sx-p">{{ t('pesci.stats.bestMonth') }} <b>{{ monthName(best.month) }}</b>, {{ t('pesci.stats.with', { n: best.catches }) }}</p>
+        <div class="gs-bars" role="img" :aria-label="chartLabel">
+          <div v-for="(m, i) in months" :key="i" class="gs-bar-col">
+            <b>{{ m.catches }}</b>
+            <span class="gs-bar" :class="{ max: best && m === best }" :style="{ height: barHeight(m.catches) }"></span>
+            <span class="gs-bar-l" aria-hidden="true">{{ monthLetter(m.month) }}</span>
           </div>
-          <figcaption class="sr-only">{{ chartLabel }}</figcaption>
-        </figure>
-      </template>
+        </div>
+        <ul class="sr-only"><li v-for="(m, i) in months" :key="i">{{ monthName(m.month) }}: {{ m.catches }}</li></ul>
+      </section>
 
-      <template v-if="stats.topSpecies?.length">
-        <TideDivider class="mt-6">{{ t('stats.topSpecies') }}</TideDivider>
-        <ul class="species-list">
-          <li v-for="s in stats.topSpecies" :key="s.species" class="species-row">
-            <RouterLink :to="`/species/${encodeURIComponent(s.species)}`" class="species-name">{{ s.species }}</RouterLink>
-            <span class="species-track"><span class="species-fill" :style="{ width: (s.count / topCount * 100) + '%' }"></span></span>
-            <span class="species-count font-mono">{{ s.count }}</span>
-          </li>
-        </ul>
-      </template>
+      <section v-if="stats.avgRating" class="sx-card">
+        <h2 class="sx-t">{{ t('pesci.stats.avg', { n: avgRating }) }}</h2>
+        <div class="gs-stars" role="img" :aria-label="t('pesci.stats.avgStars', { n: avgRating })">
+          <Star v-for="n in 5" :key="n" :class="{ on: n <= Math.round(stats.avgRating) }" aria-hidden="true" />
+        </div>
+      </section>
+
+      <ul v-if="topFish || topPlace" class="sx-list" role="list">
+        <li v-if="topFish">
+          <RouterLink :to="`/species/${encodeURIComponent(topFish.species)}`" class="sx-row m-press">
+            <FishThumb :species="topFish.species" large />
+            <span class="sx-rt"><b>{{ t('pesci.stats.mostly', { name: lower(topFish.species) }) }}</b><span>{{ t('pesci.stats.ofTotal', { n: topFish.count, total: stats.totalCatches }) }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </RouterLink>
+        </li>
+        <li v-if="topPlace">
+          <RouterLink to="/dove-ho-pescato" class="sx-row m-press">
+            <span class="sx-o" aria-hidden="true"><MapPin :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('pesci.stats.often', { name: topPlace.name }) }}</b><span>{{ t('pesci.stats.daysOf', { n: topPlace.n, total: stats.totalSessions }) }}</span></span>
+            <ChevronRight :size="22" class="sx-chev" aria-hidden="true" />
+          </RouterLink>
+        </li>
+      </ul>
+
+      <RouterLink v-if="myId" :to="`/utenti/${myId}/catture`" class="sx-btn m-press"><Fish :size="22" aria-hidden="true" /> {{ t('pesci.stats.allFish') }}</RouterLink>
     </template>
   </div>
 </template>
 
 <script setup>
-import PageHeader from '../components/PageHeader.vue'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/giornate-simple.css'
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { Star, MapPin, ChevronRight, Fish } from 'lucide-vue-next'
 import api from '../utils/api.js'
-import TideDivider from '../components/TideDivider.vue'
+import { useAuthStore } from '../stores/auth.js'
+import PageHeader from '../components/PageHeader.vue'
+import Fishy from '../components/Fishy.vue'
+import FishThumb from '../components/fishing/FishThumb.vue'
+import { monthParts, topPlaceOf } from '../utils/giornate.js'
 
 const { t } = useI18n()
+const myId = computed(() => useAuthStore().user?._id)
 const loading = ref(true)
+const failed = ref(false)
 const stats = ref({})
+const places = ref(null)
+const year = new Date().getFullYear()
 
-const avgRating = computed(() => stats.value.avgRating ? stats.value.avgRating.toFixed(1).replace('.', ',') : '—')
-const months = computed(() => (stats.value.catchesByMonth || []))
+const avgRating = computed(() => stats.value.avgRating ? stats.value.avgRating.toFixed(1).replace('.', ',') : '')
+const months = computed(() => (stats.value.catchesByMonth || []).map(m => ({ ...m, month: monthParts(m).month })))
 const maxCatches = computed(() => Math.max(0, ...months.value.map(m => m.catches)))
-const topCount = computed(() => Math.max(1, ...(stats.value.topSpecies || []).map(s => s.count)))
-const barHeight = n => maxCatches.value ? `${Math.max(4, Math.round(n / maxCatches.value * 100))}%` : '4%'
-const monthLetter = m => new Date(2000, m - 1, 1).toLocaleDateString('it-IT', { month: 'narrow' }).toUpperCase()
-const chartLabel = computed(() => `${t('stats.byMonth')}: ` + months.value.map(m => `${m.month}/${m.year} ${m.catches}`).join(', '))
+const best = computed(() => maxCatches.value > 0 ? months.value.find(m => m.catches === maxCatches.value) : null)
+const topFish = computed(() => (stats.value.topSpecies || [])[0] || null)
+const topPlace = computed(() => places.value)
+const barHeight = n => maxCatches.value ? `${Math.max(8, Math.round(n / maxCatches.value * 100))}%` : '8%'
+const monthName = m => new Date(2000, m - 1, 1).toLocaleDateString('it-IT', { month: 'long' })
+const monthLetter = m => monthName(m).charAt(0).toUpperCase()
+const lower = s => String(s || '').toLowerCase()
+const chartLabel = computed(() => `${t('pesci.stats.byMonth')}: ` + months.value.map(m => `${monthName(m.month)} ${m.catches}`).join(', '))
 
-onMounted(async () => {
+async function load() {
+  loading.value = true; failed.value = false
   try {
     const { data } = await api.get('/sessions/stats')
-    stats.value = data
-  } finally { loading.value = false }
-})
+    stats.value = data || {}
+  } catch { failed.value = true } finally { loading.value = false }
+  // «Vai spesso al…»: contato dalle giornate, se non arrivano non si mostra
+  try {
+    const { data } = await api.get('/sessions', { params: { limit: 200 } })
+    places.value = topPlaceOf(data?.data || data?.sessions || [])
+  } catch { places.value = null }
+}
+onMounted(load)
 </script>
-
-<style scoped>
-.stats-grid  { @apply grid grid-cols-3 gap-2 sm:gap-4; }
-.stat-card   { @apply flex flex-col gap-1 p-3 sm:p-4 bg-surface border border-border/60 rounded-xl; }
-.stat-value  { @apply font-mono text-3xl sm:text-4xl font-medium text-foam leading-tight; }
-.stat-label  { @apply text-xs text-muted; }
-
-.chart { @apply rounded-xl p-4; }
-.bars { @apply flex items-end gap-1.5 h-40; }
-.bar-col { @apply flex-1 flex flex-col items-center justify-end h-full gap-2; }
-.bar { @apply w-full rounded-t-md bg-ocean; min-height: 4px; }
-.bar-max { @apply bg-sand; }
-.bar-label { @apply text-xs text-muted; }
-
-.species-list { @apply flex flex-col gap-2 list-none; }
-.species-row { @apply flex items-center gap-3 bg-surface border border-border/60 rounded-xl px-4 min-h-[56px]; }
-.species-name { @apply font-bold text-foam w-28 shrink-0 truncate; }
-.species-track { @apply flex-1 h-2 rounded-full bg-surface-2 overflow-hidden; }
-.species-fill { @apply block h-full rounded-full bg-ocean; }
-.species-count { @apply w-8 text-right text-foam; }
-.sr-only { @apply absolute w-px h-px overflow-hidden; clip: rect(0 0 0 0); }
-</style>

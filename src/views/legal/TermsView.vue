@@ -1,7 +1,9 @@
 <template>
-  <div class="legal-page">
-    <div class="card legal-card">
-      <h1>Termini di Servizio</h1>
+  <div class="io-pub">
+    <PageHeader title="Termini di Servizio" back :fishy="false" />
+    <div class="io-legal">
+    <div class="io-card legal-card">
+      
       <p class="legal-updated">Ultimo aggiornamento: 8 settembre 2026</p>
 
       <p v-if="legal.loaded && !legal.contactEmail" class="legal-placeholder-notice">
@@ -101,9 +103,13 @@
       </p>
     </div>
   </div>
+  </div>
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
+import '../../assets/io-simple.css'
+
 import { onMounted } from 'vue'
 import { useLegalStore } from '../../stores/legal.js'
 
@@ -115,16 +121,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.legal-page  { @apply flex justify-center; }
-.legal-card  { @apply max-w-2xl w-full p-6 sm:p-8; }
-.legal-card h1 { @apply text-2xl font-extrabold mb-1; }
-.legal-updated { @apply text-muted text-xs mb-4; }
-.legal-placeholder-notice {
-  @apply bg-sand/10 border border-sand text-sand text-sm rounded-sm px-3 py-2 mb-5;
-}
-.legal-card h2 { font-family: var(--font-sans); @apply text-base font-bold mt-6 mb-2 text-foam; }
-.legal-card p  { @apply text-sm leading-relaxed mb-3 text-muted; }
-.legal-card ul { @apply list-disc pl-5 text-sm leading-relaxed mb-3 text-muted; }
-.legal-card li { @apply mb-1.5; }
-.legal-card a  { @apply text-ocean-text hover:underline; }
+.legal-card :deep(.legal-updated), .legal-updated { color: var(--mu); font-size: .95rem; margin: 0 0 8px; }
+.legal-placeholder-notice { background: var(--sunb); color: var(--fg); font-weight: 700; border-radius: 16px; padding: 12px 14px; line-height: 1.4; margin: 0 0 12px; }
 </style>
