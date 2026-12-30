@@ -1,5 +1,14 @@
 import datetime as D, json, math
-T='2026-12-29'; me={'_id':'u1','displayName':'Mauro','username':'mauro','email':'nome@esempio.it','role':'admin','bio':"Pesco dalla spiaggia.",'location':{'name':'Senigallia'},'marketMessages':True,'defaultVisibility':'private','notificationPrefs':{},'sellerStatus':'none','shop':{},'providers':[],'hasPassword':True,'marketPreferences':{'surveyCompleted':True,'technique':'spinning','categories':[]}}
+T='2026-12-29'; me={'_id':'u1','displayName':'Mauro','username':'mauro','email':'nome@esempio.it','role':'admin','bio':"Pesco dalla spiaggia.",'location':{'name':'Senigallia'},'marketMessages':True,'defaultVisibility':'private','notificationPrefs':{},'sellerStatus':'none','shop':{'canPublish':True},'providers':[],'hasPassword':True,'marketPreferences':{'surveyCompleted':True,'technique':'spinning','categories':[]}}
+def me_for(sc):
+    m=dict(me)
+    sh={2:{'enabled':True,'sellerType':'negozio','verificationStatus':'none','canPublish':False},
+        3:{'enabled':True,'sellerType':'negozio','verificationStatus':'pending','canPublish':False,'legalName':'Pesca Rossi Srl','documentUploaded':True},
+        4:{'enabled':True,'sellerType':'negozio','verificationStatus':'rejected','canPublish':False,'legalName':'Pesca Rossi Srl','vatNumber':'01234567890','city':'Senigallia','phone':'+39 333 1234567','documentUploaded':True,'rejectionReason':'il documento non si legge bene'},
+        5:{'enabled':True,'sellerType':'negozio','verificationStatus':'verified','canPublish':True,'name':'Pesca Rossi','legalName':'Pesca Rossi Srl','vatNumber':'01234567890','city':'Senigallia','address':'','delivery':['ritiro'],'showPhone':False,'description':''}}.get(sc)
+    if sh is not None: m['shop']=sh
+    if sc==6: m['role']='user'
+    return m
 def u(i,n): return {'_id':i,'displayName':n,'username':n.lower(),'location':{'name':'Senigallia'}}
 G,L,S=u('u2','Giulia'),u('u3','Luca'),u('u4','Sergio')
 SVG='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="%2389c7cf"/><rect y="170" width="400" height="130" fill="%23efd3a2"/><ellipse cx="200" cy="190" rx="110" ry="40" fill="%23627b8f"/></svg>'
@@ -18,7 +27,14 @@ W={'location':{'name':'Senigallia'},'updatedAt':T+'T12:20:00.000Z','current':{'c
 P=[{'_id':'p1','type':'post','author':L,'title':'','body':"Prima orata dell'inverno! Il gambero non sbaglia mai.",'media':[{'_id':'m','url':SVG,'type':'image'}],'likes':['u1','u2'],'comments':[{'_id':'k1','author':G,'body':'Bellissima!','likes':[],'reactions':[],'createdAt':T+'T11:00:00.000Z'}],'visibility':'public','allowedGroups':[],'createdAt':T+'T10:20:00.000Z'},
  {'_id':'p2','type':'event','author':G,'title':'Alba al molo','body':'Chi viene?','media':[],'likes':[],'comments':[],'event':{'date':'2027-01-03T05:30:00.000Z','location':{'name':'Molo di Senigallia'},'attendees':[],'responses':[],'status':'open'},'status':'open','visibility':'public','allowedGroups':[],'createdAt':'2026-12-28T10:20:00.000Z'}]
 def li(i,t,p,co,loc,cat): return {'_id':i,'title':t,'price':p,'currency':'EUR','condition':co,'location':{'name':loc},'category':cat,'seller':S,'sellerType':'private','status':'active','views':14,'media':[],'description':'Tenuta bene.','visibility':'public','createdAt':T+'T08:00:00.000Z'}
+S2=dict(S,shop={'enabled':True,'sellerType':'privato'})
+def ph(c): return [{'_id':'m'+str(k),'url':SVG,'thumbUrl':SVG,'type':'image'} for k in range(c)]
 LI=[li('l1','Canna da spiaggia',45,'usato','Senigallia','canne'),li('l2','Mulinello 4000',60,'usato','Fano','mulinelli'),li('l3','Finte da spigola',12,'nuovo','Ancona','esche'),li('l4','Stivali misura 43',20,'usato','Pesaro','abbigliamento')]
+LI[0].update(seller=S2,description='Lunga 4 metri, in tre pezzi. Usata due estati, tenuta bene. Si ritira a Senigallia.',views=32)
+L5=(dict(li('l5','Mulinello 4000',60,'usato','Senigallia','mulinelli'),seller={**me,'_id':'u1'},views=14))
+MINE=[L5,dict(li('l6','Stivali misura 43',20,'usato','Pesaro','abbigliamento'),seller=me,status='reserved'),dict(li('l7','Finte da spigola',12,'nuovo','Ancona','esche'),seller=me,status='sold')]
+SHOPS=[{'_id':'u%d'%(10+k),'displayName':n,'shop':{'name':n,'description':'','logo':None},'activeListings':c} for k,(n,c) in enumerate((('Pesca Rossi',12),('Esche del Porto',8),('Il Surfcaster',3)))]
+EBAY=[{'title':t,'price':pr,'currency':'EUR','url':'https://www.ebay.it/itm/'+str(k),'source':'ebay','image':None,'category':cat} for k,(t,pr,cat) in enumerate((('Canna da spinning 2,70 m',52,'canne'),('Mulinello 4000 Shimano',70,'mulinelli'),('Set di 10 finte da spigola',9,'esche')))]
 CV=[{'_id':'v1','type':'direct','user':L,'otherUser':L,'participants':[me,L],'lastMessage':{'body':'Domani alle 7 al porto?','createdAt':T+'T11:04:00.000Z','sender':L},'unreadCount':2,'updatedAt':T+'T11:04:00.000Z'},{'_id':'v2','type':'direct','user':G,'otherUser':G,'participants':[me,G],'lastMessage':{'body':'Ti ho mandato la foto','createdAt':T+'T10:20:00.000Z','sender':G},'unreadCount':0,'updatedAt':T+'T10:20:00.000Z'}]
 NO=[{'_id':'n1','type':'friend_request','actor':G,'read':False,'createdAt':T+'T11:00:00.000Z'},{'_id':'n2','type':'message','actor':L,'read':True,'createdAt':T+'T09:00:00.000Z'}]
 pg={'page':1,'limit':20,'total':3,'pages':1}
@@ -39,15 +55,17 @@ def burrasca():  # scena di mare agitato: vento 55, raffiche 75, onde 3 metri
     BATCH['results'][:]=[carta(k,3,55) for k in ('here','f1','f2','f3')]
 def reply(m,p,ong):
     import re
-    if p=='/sessions/ongoing': return {'data':ONG if ong else None}
-    R={'/auth/me':me,'/auth/features':{},'/legal':{},'/sessions':{'data':SS,'pagination':pg},'/sessions/stats':{'totalSessions':12,'totalCatches':48,'avgRating':4.1,'catchesByMonth':[{'month':f'2026-{k+1:02d}','catches':n} for k,n in enumerate([2,1,3,4,6,5,3,2,7,8,4,3])],'topSpecies':[{'species':'Spigola','count':14},{'species':'Orata','count':11}]},'/sessions/leaderboard':{'data':[{'userId':x['_id'],'displayName':x['displayName'],'username':x['username'],'score':a,'sessions':b,'catches':c} for x,a,b,c in ((G,96,4,18),(L,74,4,9),(me,24,1,3))]},
-     '/posts':{'data':P,'pagination':pg},'/posts/unread-count':{'feed':1,'board':0},'/stories':{'data':[{'user':L,'stories':[{'_id':'st1'}],'hasUnseen':True},{'user':G,'stories':[{'_id':'st2'}],'hasUnseen':True}]},'/listings':{'data':LI,'pagination':pg},'/listings/categories':{'data':['canne','mulinelli','esche']},'/listings/mine':{'data':LI[:1],'pagination':pg},'/listings/shops':{'data':[],'pagination':pg},'/chat/conversations':{'data':CV},'/chat/unread-count':{'count':2},'/notifications':{'data':NO,'pagination':pg},'/notifications/unread-count':{'count':2},'/friends':{'data':[G,L,S]},'/friends/requests':{'received':[{'_id':'r1','from':u('u5','Nino'),'requester':u('u5','Nino'),'user':u('u5','Nino')}],'sent':[]},'/groups':[{'_id':'g1','name':'Pescatori del molo','description':'Mattine presto','members':[me,G,L],'owner':me}],'/me/favorite-places':{'places':FAV},
+    if p=='/sessions/ongoing': return {'data':ONG if ong==1 else None}
+    R={'/auth/me':me_for(ong),'/auth/features':{},'/legal':{},'/sessions':{'data':SS,'pagination':pg},'/sessions/stats':{'totalSessions':12,'totalCatches':48,'avgRating':4.1,'catchesByMonth':[{'month':f'2026-{k+1:02d}','catches':n} for k,n in enumerate([2,1,3,4,6,5,3,2,7,8,4,3])],'topSpecies':[{'species':'Spigola','count':14},{'species':'Orata','count':11}]},'/sessions/leaderboard':{'data':[{'userId':x['_id'],'displayName':x['displayName'],'username':x['username'],'score':a,'sessions':b,'catches':c} for x,a,b,c in ((G,96,4,18),(L,74,4,9),(me,24,1,3))]},
+     '/posts':{'data':P,'pagination':pg},'/posts/unread-count':{'feed':1,'board':0},'/stories':{'data':[{'user':L,'stories':[{'_id':'st1'}],'hasUnseen':True},{'user':G,'stories':[{'_id':'st2'}],'hasUnseen':True}]},'/listings':{'data':LI,'pagination':pg},'/listings/categories':{'data':['canne','mulinelli','esche','ami_terminali','abbigliamento','accessori','imbarcazioni','altro']},'/listings/mine':{'data':MINE,'pagination':pg},'/listings/shops':{'data':SHOPS,'pagination':pg},'/chat/conversations':{'data':CV},'/chat/unread-count':{'count':2},'/notifications':{'data':NO,'pagination':pg},'/notifications/unread-count':{'count':2},'/friends':{'data':[G,L,S]},'/friends/requests':{'received':[{'_id':'r1','from':u('u5','Nino'),'requester':u('u5','Nino'),'user':u('u5','Nino')}],'sent':[]},'/groups':[{'_id':'g1','name':'Pescatori del molo','description':'Mattine presto','members':[me,G,L],'owner':me}],'/me/favorite-places':{'places':FAV},
      '/weather':W,'/weather/fishing':FISH,'/fipsas':[],'/species/all':[{'name':n} for n in('Spigola','Orata','Sarago')],'/species/seasonal':{'month':12,'species':[{'name':n,'minSizeCm':k} for n,k in(('Spigola',25),('Orata',20),('Sarago',23))]},'/species/suggestions':[{'name':n,'count':k} for n,k in(('Spigola',14),('Orata',11))],'/regulations':[],'/users':{'data':[],'pagination':pg},'/admin/users':{'data':[G,L],'pagination':pg},'/admin/sessions':{'data':SS},'/admin/shops/pending':{'data':[]},'/admin/config':[],'/regulations/admin':{'data':[]},'/admin/weather-usage':{'count':1200,'quota':10000,'percent':12,'warn':80,'block':95}}
     if p=='/weather/batch': return BATCH
     if p=='/weather/activity': return ACT
     if p in R: return R[p]
-    if p=='/listings/external': return {'data':[],'pagination':pg,'configured':True}
-    if re.match(r'^/listings/l\d$',p): return next((x for x in LI if x['_id']==p[-2:]),LI[0])
+    if p=='/listings/external': return {'data':EBAY,'pagination':pg,'configured':True,'total':3}
+    if p.startswith('/listings/shop/'): return {'shop':{'_id':'u10','displayName':'Marco Rossi','name':'Pesca Rossi','description':'Canne, mulinelli ed esche dal 1985.','logo':None,'city':'Senigallia','address':'Via del Porto 12','website':'www.pescarossi.it','delivery':['ritiro','spedizione'],'showPhone':True,'phone':'071 123456'},'listings':LI[:4]+LI[:1]*2}
+    if p=='/listings/l1': return {**LI[0],'media':ph(3)}
+    if re.match(r'^/listings/l\d$',p): return next((x for x in LI+[L5] if x['_id']==p[-2:]),LI[0])
     if re.match(r'^/posts/p\d$',p): return next((x for x in P if x['_id']==p[-2:]),P[0])
     if re.match(r'^/sessions/s\d$',p): return next((x for x in SS+[ONG] if x['_id']==p[-2:]),SS[0])
     if re.match(r'^/users/(u\d|me)/catches',p):

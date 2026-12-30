@@ -8,21 +8,21 @@ Stampa ciò che c'era e non si trova più con lo stesso nome, e ciò che è nuov
 ha cambiato nome, è stata spostata in un'altra pagina (dire quale) oppure è una perdita da correggere.
 Le voci in RINOMI sono cambi di nome già approvati.
 """
-import argparse, json, re, sys
+import argparse, json, os, re, sys
 sys.dont_write_bytecode = True
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 from dati_finti import reply, me, ADESSO
 RINOMI = {'home': 'casa', 'uscite': 'giornate', 'social': 'amici', 'market': 'mercatino', '← indietro': 'indietro', 'condividi uscita': 'condividi', 'chiaro': 'sole', 'scuro': 'sera', 'più grande': 'grandi', 'submit': 'crea nuovo', 'crea nuovo': 'pesca', 'fishlog': 'casa'}
-PAGINE = ['/', '/meteo', '/meteo/giorno/2026-12-30', '/new', '/sessions', '/session/s1', '/session/s9/edit', '/session/s9/catch/0', '/session/s9/catch/new', '/session/s9/close', '/session/s1/edit', '/stats', '/species', '/species/Spigola', '/classifica', '/feed', '/post/p1', '/post/new', '/story/new', '/chat', '/chat/u2', '/friends', '/groups', '/market', '/market/l1', '/market/new', '/profile', '/board', '/profile/edit', '/notifications', '/gare', '/admin', '/users/u2', '/utenti/u1/catture', '/seller']
+PAGINE = ['/', '/meteo', '/meteo/giorno/2026-12-30', '/new', '/sessions', '/session/s1', '/session/s9/edit', '/session/s9/catch/0', '/session/s9/catch/new', '/session/s9/close', '/session/s1/edit', '/stats', '/species', '/species/Spigola', '/classifica', '/feed', '/post/p1', '/post/new', '/story/new', '/chat', '/chat/u2', '/friends', '/groups', '/market', '/market/l1', '/market/l5', '/market/mine', '/market/sell', '/market/shop/u10', '/market/new', '/profile', '/board', '/profile/edit', '/notifications', '/gare', '/admin', '/users/u2', '/utenti/u1/catture', '/seller']
 # pagine che nella versione semplice si dividono in più pagine: si confronta la vecchia con la somma delle nuove
-GRUPPI = {'/': ['/', '/meteo', '/meteo/posto', '/posti', '/posti/ordine', '/dove-ho-pescato'], '/meteo': ['/meteo', '/meteo/mare', '/meteo/vento', '/meteo/numeri', '/meteo/ore', '/meteo/giorni', '/meteo/pesci', '/meteo/posto', '/meteo/storia', '/posti/ordine']}
+GRUPPI = {'/market': ['/market', '/market?v=scelte', '/market?v=negozi', '/market?v=vicini', '/market?v=ebay'], '/market/new': ['/market/new', '/market/new?passo=prezzo', '/market/new?passo=riepilogo'], '/': ['/', '/meteo', '/meteo/posto', '/posti', '/posti/ordine', '/dove-ho-pescato'], '/meteo': ['/meteo', '/meteo/mare', '/meteo/vento', '/meteo/numeri', '/meteo/ore', '/meteo/giorni', '/meteo/pesci', '/meteo/posto', '/meteo/storia', '/posti/ordine']}
 JS = r"""()=>{const o=new Set();for(const e of document.querySelectorAll('a,button,input,select,textarea,[role=button],[role=tab],[role=switch],summary')){const r=e.getBoundingClientRect(),s=getComputedStyle(e);if(r.width<2||r.height<2||s.visibility==='hidden'||s.display==='none'||r.right<=0)continue;const n=(e.getAttribute('aria-label')||e.innerText||e.placeholder||e.name||e.type||e.tagName).trim().replace(/\s+/g,' ').replace(/\d+([.,:]\d+)*/g,'#').slice(0,60);o.add(n)}return [...o]}"""
 CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
 a = argparse.ArgumentParser(); a.add_argument('--prima', default='4602'); a.add_argument('--dopo', default='4601'); a.add_argument('--pagine', default=''); A = a.parse_args()
 pagine = A.pagine.split(',') if A.pagine else PAGINE; R = {}
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ['CHROMIUM'], args=['--no-sandbox']) if os.environ.get('CHROMIUM') else p.chromium.launch()
     for porta in (A.prima, A.dopo):
         for w, h, tel in ((390, 844, True), (1280, 860, False)):
             for pa in (pagine if porta == A.prima else list(dict.fromkeys(y for x in pagine for y in GRUPPI.get(x, [x])))):

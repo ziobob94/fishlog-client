@@ -110,8 +110,7 @@ let map = null, markers = new Map()
 const emit = defineEmits(['label'])
 const originLabel = computed(() => origin.value?.name ? t('nearby.near', { place: origin.value.name }) : t('nearby.nearMe'))
 // Sotto il titolo della pagina: «Vicino a Senigallia» (o «Vicino alla tua posizione»).
-watch(originLabel, l => emit('label', origin.value ? l : ''), { immediate: true })
-watch(origin, o => { if (!o) emit('label', '') })
+watch([originLabel, origin], () => emit('label', origin.value ? originLabel.value : ''), { immediate: true })
 // «4,6 stelle, a 800 m»
 const subLine = s => [s.rating ? t(s.ratings ? 'nearby.starsVotes' : 'nearby.stars', { n: String(s.rating).replace('.', ','), c: s.ratings }) : '', t('nearby.away', { d: formatDistance(s.km) })].filter(Boolean).join(', ')
 

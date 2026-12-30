@@ -29,7 +29,11 @@ PAGINE = {
  'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
  'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
- 'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),
+ 'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 6, 'G2-Un-annuncio'), 'mercatino-scelte': ('/market?v=scelte', 0, 'G10-Trova-quello-giusto'), 'mercatino-negozi': ('/market?v=negozi', 0, 'G12-Negozi-su-FishLog'),
+ 'mercatino-vicini': ('/market?v=vicini', 7, 'G3-Negozi-vicini'), 'mercatino-ebay': ('/market?v=ebay', 0, 'G13-Su-eBay'), 'vetrina-negozio': ('/market/shop/u10', 0, 'G4-La-vetrina-di-un-negozio'),
+ 'vendi-1': ('/market/new', 0, 'G5-Vendi-che-cosa'), 'vendi-2': ('/market/new?passo=prezzo', 0, 'G6-Vendi-quanto-costa'), 'vendi-3': ('/market/new?passo=riepilogo', 0, 'G7-Vendi-va-bene-cosi'),
+ 'vendo': ('/market/mine', 0, 'G8-Quello-che-vendo'), 'negozio-dati': ('/market/sell?passo=negozio', 2, 'G9-Registra-il-negozio'), 'annuncio-mio': ('/market/l5', 0, 'G11-Il-mio-annuncio'),
+ 'vendere-come': ('/market/sell', 0, 'G14-Come-vuoi-vendere'), 'richiesta': ('/market/sell', 3, 'G15-La-tua-richiesta'), 'richiesta-no': ('/market/sell', 4, 'G15-La-tua-richiesta'), 'vetrina': ('/market/sell', 5, 'G16-La-mia-vetrina'), 'gare': ('/gare', 0, 'H1-Gare'),
  'impostazioni': ('/profile', 0, 'I2-Scritte-e-colori'), 'profilo': ('/board', 0, 'I8-Il-mio-profilo'), 'dati': ('/profile/edit', 0, 'I5-Foto-nome-e-luogo'), 'avvisi': ('/notifications', 0, 'I3-Avvisi'), 'gestione': ('/admin', 0, 'N1-Menu'),
 }
 a = argparse.ArgumentParser(); a.add_argument('--porta', default='4601'); a.add_argument('--uscita', default='controllo-uscita'); a.add_argument('--modi', default='light,dark'); a.add_argument('--pagine', default=''); a.add_argument('--larghezza', type=int, default=390)
@@ -47,16 +51,30 @@ def coppia(foto, disegno, out):
     d, f = Image.open(disegno).convert('RGB'), Image.open(foto).convert('RGB')
     h = max(d.height, f.height); c = Image.new('RGB', (d.width + f.width + 24, h), (90, 90, 90)); c.paste(d, (0, 0)); c.paste(f, (d.width + 24, 0)); c.save(out)
 
+# Scena 7 (Negozi vicini, G3): posizione e Google Maps finti. Serve costruire l'app con VITE_GOOGLE_MAPS_KEY=finta.
+GOOGLE_FINTO = """
+(() => {
+  const P = (id, name, dlat, rating, n, open, phone) => ({ id, displayName: name, location: { lat: () => 43.72 + dlat, lng: () => 13.22 }, formattedAddress: 'Via del Porto 12, Senigallia', nationalPhoneNumber: phone, regularOpeningHours: { weekdayDescriptions: ['lunedì: 08:30–12:30, 15:30–19:30','martedì: 08:30–12:30, 15:30–19:30','mercoledì: 08:30–12:30, 15:30–19:30','giovedì: 08:30–12:30, 15:30–19:30','venerdì: 08:30–12:30, 15:30–19:30','sabato: 08:30–12:30','domenica: Chiuso'] }, rating, userRatingCount: n, googleMapsURI: 'https://maps.google.com/?q=' + id, businessStatus: 'OPERATIONAL', primaryType: 'sporting_goods_store', types: [], isOpen: async () => open });
+  const places = [P('a', 'Pesca Rossi', 0.0072, 4.6, 23, true, '071 123456'), P('b', 'Esche del Porto', 0.027, 4.2, 11, true, '071 654321'), P('c', 'Il Surfcaster Pesca', 0.081, 4.8, 40, false, '')];
+  window.google = { maps: {
+    importLibrary: async (n) => n === 'places' ? { Place: { searchByText: async ({ textQuery }) => ({ places: textQuery.startsWith('negozio') ? places : [] }) } }
+      : n === 'maps' ? { Map: class { constructor(e) { e.style.background = 'linear-gradient(#9fd8d6 38%, #ecd9a8 38% 55%, #cfe3b0 55%)' } panTo() {} fitBounds() {} } } : {},
+    Marker: class { setMap() {} addListener() {} }, LatLngBounds: class { extend() {} }, SymbolPath: { CIRCLE: 0 } } };
+})();
+"""
+
 rap = {}
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ['CHROMIUM'], args=['--no-sandbox']) if os.environ.get('CHROMIUM') else p.chromium.launch()
     for modo in A.modi.split(','):
         tema, _, testo = modo.partition('+')
-        for corso in (0, 1):
+        for corso in (0, 1, 2, 3, 4, 5, 6, 7):
             lista = [n for n in nomi if PAGINE[n][1] == corso]
             if not lista: continue
-            c = b.new_context(viewport={'width': A.larghezza, 'height': 844}, is_mobile=A.larghezza < 700, has_touch=A.larghezza < 700, locale='it-IT', timezone_id='Europe/Rome', reduced_motion='reduce', service_workers='block')
-            ls = {'fl_token': 'x', 'fl_user': json.dumps(me), 'fishlog_theme': tema, 'fishlog_storage_notice_dismissed': '1', 'fishlog_weather_place': json.dumps({'name': 'Senigallia', 'lat': 43.72, 'lng': 13.22, 'mode': 'search'})}
+            posto = dict(permissions=['geolocation'], geolocation={'latitude': 43.72, 'longitude': 13.22}) if corso == 7 else {}
+            c = b.new_context(viewport={'width': A.larghezza, 'height': 844}, is_mobile=A.larghezza < 700, has_touch=A.larghezza < 700, locale='it-IT', timezone_id='Europe/Rome', reduced_motion='reduce', service_workers='block', **posto)
+            if corso == 7: c.add_init_script(GOOGLE_FINTO)
+            ls = {'fl_token': 'x', 'fl_user': json.dumps(dati_finti.me_for(corso)), 'fl-listing-draft': json.dumps({'at': 9999999999999, 'form': {'title': 'Mulinello 4000', 'description': '', 'category': 'mulinelli', 'condition': 'usato', 'price': 60, 'location': {'name': 'Senigallia', 'coords': {'lat': 43.72, 'lng': 13.22}}, 'visibility': 'all', 'allowedGroups': []}}), 'fishlog_theme': tema, 'fishlog_storage_notice_dismissed': '1', 'fishlog_weather_place': json.dumps({'name': 'Senigallia', 'lat': 43.72, 'lng': 13.22, 'mode': 'search'})}
             if testo: ls['fishlog_text_size'] = testo
             c.add_init_script(f'for(const [k,v] of Object.entries({json.dumps(ls)}))localStorage.setItem(k,v)')
             def rete(r):

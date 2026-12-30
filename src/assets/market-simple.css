@@ -4,6 +4,7 @@
 .mk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .mk-two > * { min-width: 0; }
 :root[data-text='xlarge'] .mk-two { grid-template-columns: 1fr; }
+.mk-two > .sx-btn { padding: 8px 8px; gap: 8px; font-size: 1rem; }
 @media (max-width: 340px) { :root[data-text='large'] .mk-two { grid-template-columns: 1fr; } }
 .mk-btn-main { background: var(--pb) !important; border-color: var(--pb) !important; color: var(--onp) !important; }
 .mk-btn-danger { border-color: var(--dg) !important; color: var(--dg) !important; }
@@ -144,7 +145,7 @@
 .mk-warn p { margin: 0; line-height: 1.4; }
 .mk-logo { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .mk-logo .sx-btn { flex: 1 1 10rem; }
-.mk-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.mk-file { display: none; }
 .mk-info { color: var(--ac); }
 .mk-yn { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); font-weight: 800; flex-wrap: wrap; }
 .mk-yn > span:first-child { flex: 1 1 9rem; min-width: min(9rem, 100%); overflow-wrap: break-word; }
