@@ -16,7 +16,8 @@
  const dopo=e=>{const c=getComputedStyle(e,'::after').content;return c&&c!=='none'&&c!=='normal'&&c.length>3};
  // coperti: al centro del bottone c'è un altro elemento fisso, e scorrendo non si libera · tagliati: escono dallo schermo
  const cop=[],tag=[],doppi=[],st=e=>{while(e&&e!==document.body){const p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky')return e;e=e.parentElement}return null};
- for(const e of document.querySelectorAll('a,button,input,select')){if(!vis(e)||e.closest('[inert]'))continue;const r=e.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)continue;
+ const modale=document.querySelector('[role=dialog][aria-modal=true]');
+ for(const e of document.querySelectorAll('a,button,input,select')){if(!vis(e)||e.closest('[inert]')||(modale&&!modale.contains(e)))continue;const r=e.getBoundingClientRect();if(r.bottom<=0||r.top>=innerHeight)continue;
   const x=r.left+r.width/2,y=r.top+r.height/2;if(x>0&&x<innerWidth&&y>0&&y<innerHeight*.5){const t=document.elementFromPoint(x,y);if(t&&!e.contains(t)&&!t.contains(e)&&st(t)&&st(t)!==st(e))cop.push(nome(e)+' sotto '+nome(t.closest('a,button')||t))}
   if(r.top<-1)tag.push(nome(e)+' in alto '+Math.round(r.top));
   let q=e.parentElement,sc=false;while(q&&q!==document.body){if(/auto|scroll/.test(getComputedStyle(q).overflowX)&&q.scrollWidth>q.clientWidth+1){sc=true;break}q=q.parentElement}

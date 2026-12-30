@@ -52,6 +52,9 @@ def assistente():
     return {'results':ris.get(SCENA_FISHY,[])}
 def reply(m,p,ong):
     import re
+    import dati_amici
+    _a = dati_amici.reply_amici(m,p)
+    if _a is not None: return _a
     if p=='/assistant': return assistente()
     if p=='/sessions/ongoing': return {'data':(ONG0 if ong==2 else ONG) if ong else None}
     R={'/auth/me':me,'/auth/features':{},'/legal':{},'/sessions':{'data':SS,'pagination':pg},'/sessions/stats':{'totalSessions':12,'totalCatches':48,'avgRating':4.1,'catchesByMonth':[{'month':f'2026-{k+1:02d}','catches':n} for k,n in enumerate([2,1,3,4,6,5,3,2,7,8,4,3])],'topSpecies':[{'species':'Spigola','count':14},{'species':'Orata','count':11}]},'/sessions/leaderboard':{'data':[{'userId':x['_id'],'displayName':x['displayName'],'username':x['username'],'score':a,'sessions':b,'catches':c} for x,a,b,c in ((G,96,4,18),(L,74,4,9),(me,24,1,3))]},

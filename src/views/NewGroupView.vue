@@ -1,40 +1,47 @@
 <template>
-  <div class="new-group">
-    <PageHeader :title="t('chat.group.newTitle')" back="/chat" />
+  <div class="am am-bar-sm">
+    <PageHeader :title="t('amici.newChat.title')" back="/chat" tone="amici" />
 
-    <form class="ng-form" @submit.prevent="submit">
-    <label for="group-name" class="field-label">{{ t('chat.group.nameLabel') }}</label>
-    <input id="group-name" v-model="name" type="text" required class="name-input" :placeholder="t('chat.group.namePlaceholder')" maxlength="60" />
+    <form id="new-chat-form" class="am" @submit.prevent="submit">
+      <div>
+        <label for="group-name" class="fs-lab">{{ t('amici.newChat.nameLabel') }}</label>
+        <input id="group-name" v-model="name" type="text" class="fs-inp" :placeholder="t('chat.group.namePlaceholder')" maxlength="60" autocomplete="off" />
+      </div>
 
-    <div class="members-head">
-      <span class="field-label">{{ t('chat.group.membersLabel') }}</span>
-      <span v-if="selectedIds.length" class="selected-count">{{ t('chat.group.selected', { n: selectedIds.length }) }}</span>
-    </div>
-    <p v-if="!friendStore.friends.length" class="text-muted text-sm">{{ t('chat.group.noFriends') }}</p>
-    <div v-else class="friends-list">
-      <label v-for="f in friendStore.friends" :key="f._id" class="friend-check" :class="{ on: selectedIds.includes(f._id) }">
-        <img v-if="f.avatar" :src="f.avatar" class="mini-avatar" alt="" />
-        <span v-else class="mini-placeholder">{{ initials(f) }}</span>
-        <span class="member-name">{{ f.displayName || f.email }}</span>
-        <input type="checkbox" :value="f._id" v-model="selectedIds" class="check" />
-      </label>
-    </div>
+      <div class="members-head">
+        <span class="fs-lab">{{ t('amici.newChat.whoLabel') }}</span>
+      </div>
+      <p v-if="!friendStore.friends.length" class="sx-card sx-p">{{ t('chat.group.noFriends') }}</p>
+      <ul v-else class="am-people" role="group" :aria-label="t('amici.newChat.whoLabel')">
+        <li v-for="f in friendStore.friends" :key="f._id">
+          <button type="button" class="am-pick" :aria-pressed="selectedIds.includes(f._id)" @click="toggle(f._id)">
+            <UserAvatar :user="f" :size="56" plain />
+            <span class="am-pt"><b>{{ f.displayName || f.email }}</b><small v-if="f.location?.name">{{ f.location.name }}</small></span>
+            <span class="am-circle" aria-hidden="true"><Check v-if="selectedIds.includes(f._id)" :size="22" /></span>
+            <span class="sr-only">{{ selectedIds.includes(f._id) ? t('amici.newChat.chosen') : t('amici.newChat.notChosen') }}</span>
+          </button>
+        </li>
+      </ul>
+      <p class="sx-note" role="status">{{ t('amici.newChat.chosenCount', { n: selectedIds.length }, selectedIds.length) }}</p>
 
-    <p v-if="membersError" class="fl-error" role="alert">{{ membersError }}</p>
-    <p v-if="error" class="fl-error" role="alert">{{ error }}</p>
-
-    <div class="cta-bar">
-      <button type="submit" class="btn btn-primary cta" :disabled="creating">
-        {{ creating ? t('chat.group.creating') : t('chat.group.create') }}
-      </button>
-    </div>
+      <p v-if="membersError" class="fs-err" role="alert">{{ membersError }}</p>
+      <p v-if="error" class="fs-err" role="alert">{{ error }}</p>
     </form>
+
+    <div class="fs-bar"><div class="fs-bar-in">
+      <button type="submit" form="new-chat-form" class="sx-btn sx-btn-main" :disabled="creating"><Check :size="24" aria-hidden="true" /> {{ creating ? t('chat.group.creating') : t('amici.newChat.create') }}</button>
+    </div></div>
   </div>
 </template>
 
 <script setup>
 import { toInitials } from '../utils/initials.js'
 import PageHeader from '../components/PageHeader.vue'
+  import UserAvatar from '../components/UserAvatar.vue'
+  import { Check } from 'lucide-vue-next'
+  import '../assets/weather-simple.css'
+  import '../assets/fishing-simple.css'
+  import '../assets/amici-simple.css'
   import { ref, onMounted, nextTick } from 'vue'
   import { showError, focusFirstInvalid } from '../utils/formValidation.js'
   import { useRouter } from 'vue-router'
@@ -56,6 +63,10 @@ import PageHeader from '../components/PageHeader.vue'
   function initials(u) {
     const n = u?.displayName || u?.email || '?'
 return toInitials(n)
+  }
+
+  function toggle(id) {
+    selectedIds.value = selectedIds.value.includes(id) ? selectedIds.value.filter(x => x !== id) : [...selectedIds.value, id]
   }
 
   async function submit() {
@@ -81,40 +92,6 @@ return toInitials(n)
     friendStore.fetchFriends()
   })
 </script>
-
 <style scoped>
-  .new-group { @apply pb-24; }
-  .field-label { @apply block text-xs font-bold uppercase text-muted mb-2 mt-1; letter-spacing: 0.14em; }
-  .name-input { @apply w-full min-h-[48px] text-base mb-5; }
-  .members-head { @apply flex items-baseline justify-between; }
-  .selected-count { @apply text-xs font-bold text-ocean-text; }
-  .friends-list { @apply flex flex-col gap-2; }
-  .friend-check {
-    @apply flex items-center gap-3 px-3 min-h-[64px] rounded-xl border border-border bg-surface cursor-pointer transition-colors text-foam;
-  }
-  .friend-check.on { @apply border-ocean; background: var(--ocean-glow); }
-  .friend-check .check {
-    appearance: none; -webkit-appearance: none; @apply shrink-0 cursor-pointer rounded-md border-2 border-border bg-transparent grid place-items-center;
-    width: 1.625rem; height: 1.625rem;
-  }
-  .friend-check .check:checked { @apply bg-ocean border-ocean; }
-  .friend-check .check:checked::after {
-    content: ''; width: 0.4rem; height: 0.75rem; margin-top: -0.1rem;
-    border: solid rgb(var(--color-on-primary, 11 22 35)); border-width: 0 3px 3px 0; transform: rotate(45deg);
-  }
-  .member-name { @apply truncate flex-1 min-w-0 font-bold normal-case; letter-spacing: normal; }
-  .mini-avatar { @apply w-10 h-10 rounded-full object-cover shrink-0; }
-  .mini-placeholder {
-    @apply w-10 h-10 rounded-full border border-ocean text-ocean-text flex items-center justify-center text-xs font-bold shrink-0;
-    background: var(--ocean-glow);
-  }
-  .cta-bar {
-    @apply fixed left-0 right-0 z-20 px-4 py-3 bg-surface border-t border-border;
-    bottom: 0;
-  }
-  @media (min-width: 768px) {
-    .cta-bar { position: static; @apply border-none bg-transparent px-0 pt-6; }
-    .cta { @apply max-w-xs mx-0; }
-  }
-  .cta { @apply w-full min-h-[48px] max-w-[1100px] mx-auto; display: flex; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

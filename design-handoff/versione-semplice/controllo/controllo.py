@@ -36,6 +36,13 @@ PAGINE = {
  'fishy-annuncio': ('/meteo', 1, 'C9-Annuncio-pronto', None, 'annuncio'), 'fishy-stanco': ('/meteo', 1, 'C10-Sono-stanco', None, 'stanco'), 'fishy-annullato': ('/meteo', 1, 'C11-Annullato', None, 'annullato'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
  'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
+ 'amici-cerca': ('/feed', 0, 'F13-Cerca-i-racconti', None, '', [('tocca', 'Cerca tra i racconti')]),
+ 'amici-altro': ('/feed', 0, 'F14-Altro-su-un-racconto', None, '', [('tocca', 'Altro')]),
+ 'racconta': ('/post/new', 0, 'F2-Cosa-vuoi-raccontare'), 'racconto-nuovo': ('/post/new?type=post', 0, 'F3-Il-tuo-racconto'), 'uscita-insieme': ('/post/new?type=event', 0, 'F11-A-pesca-insieme'),
+ 'evento': ('/post/p2', 0, 'F15-Chi-viene'), 'storia-altra': ('/stories/u2', 0, 'F5-La-storia-di-Giulia'), 'storia-nuova': ('/story/new', 0, 'F6-La-tua-storia'), 'storia-mia': ('/stories/u1', 0, 'F16-La-tua-storia-dopo'),
+ 'chat-luca': ('/chat/u3', 0, 'F8-Parlo-con-Luca'), 'chat-messaggio': ('/chat/u3', 0, 'F17-Il-tuo-messaggio', None, '', [('tocca', 'Una spigola di 58')]),
+ 'persona': ('/users/u2', 0, 'F12-Il-profilo-di-Giulia'), 'gruppo': ('/groups', 0, 'F18-Un-gruppo-di-pesca', None, '', [('link', 'Pescatori del molo')]), 'gruppo-nuovo': ('/groups', 0, 'F19-Nuovo-gruppo-di-pesca', None, '', [('link', 'Crea un gruppo di pesca')]),
+ 'chat-gruppo-nuova': ('/chat/group/new', 0, 'F20-Nuova-chat-di-gruppo'), 'chat-gruppo': ('/chat/group/v5', 0, 'F21-Gestisci-la-chat', None, '', [('tocca', 'Gestisci la chat')]),
  'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),
  'impostazioni': ('/profile', 0, 'I2-Scritte-e-colori'), 'profilo': ('/board', 0, 'I8-Il-mio-profilo'), 'dati': ('/profile/edit', 0, 'I5-Foto-nome-e-luogo'), 'avvisi': ('/notifications', 0, 'I3-Avvisi'), 'gestione': ('/admin', 0, 'N1-Menu'),
 }
@@ -60,6 +67,16 @@ def scena_fishy(g, sc):
     if sc == 'scrivo': return
     g.get_by_role('button', name='Manda a Fishy').click(); g.wait_for_timeout(900)
     if sc == 'annullato': g.get_by_role('button', name='Annulla').first.click(); g.wait_for_timeout(500)
+
+ALTEZZA = "Math.max(document.documentElement.scrollHeight, ...[...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 20 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY) && e.getBoundingClientRect().height > 200).map(e => Math.round(e.getBoundingClientRect().top + window.scrollY + e.scrollHeight + 90)))"
+
+def azioni(g, lista):
+    # Piccole scene con tocchi veri prima della foto: ('tocca', 'testo del bottone'), ('scrivi', 'selettore', 'testo'), ('attendi', ms)
+    for a in lista:
+        if a[0] == 'tocca': g.get_by_role('button', name=a[1]).first.click()
+        elif a[0] == 'link': g.get_by_role('link', name=a[1]).first.click()
+        elif a[0] == 'scrivi': g.fill(a[1], a[2])
+        g.wait_for_timeout(a[1] if a[0] == 'attendi' else 450)
 
 def coppia(foto, disegno, out):
     if not os.path.exists(disegno): return
@@ -95,14 +112,17 @@ with sync_playwright() as p:
                 g = c.new_page(); SC = PAGINE[n][4] if len(PAGINE[n]) > 4 else ''; dati_finti.SCENA_FISHY = SC
                 if SC: g.add_init_script(FALSO_SR)
                 if len(PAGINE[n]) > 3 and PAGINE[n][3]: g.add_init_script('for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify({at:Date.now(),draft:v}))' % json.dumps(PAGINE[n][3]))
-                g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
+                g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200])); g.on('console', lambda m: err.append('console: ' + m.text[:200]) if m.type == 'error' and 'Failed to load resource' not in m.text and 'Google' not in m.text and 'WebSocket' not in m.text else (print('  vue:', m.text[:260]) if os.environ.get('VER') and m.type == 'warning' else None))
                 g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
+                if len(PAGINE[n]) > 5:
+                    try: azioni(g, PAGINE[n][5])
+                    except Exception as e: g.screenshot(path=f'{A.uscita}/errore-{n}.png'); print('AZIONI', n, str(e)[:160])
                 if SC:
                     try: scena_fishy(g, SC)
                     except Exception as e: g.screenshot(path=f'{A.uscita}/errore-{n}.png'); print('SCENA', n, str(e)[:160], err[:2])
                 x = g.evaluate(open(os.path.join(QUI, 'verifiche.js')).read()); x['errori'] = err; rap[f'{modo}/{n}'] = x
                 foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto)
-                g.set_viewport_size({'width': A.larghezza, 'height': max(844, g.evaluate('document.documentElement.scrollHeight'))}); g.wait_for_timeout(250); g.screenshot(path=foto.replace('.png', '-intera.png'))
+                g.set_viewport_size({'width': A.larghezza, 'height': max(844, g.evaluate(ALTEZZA))}); g.wait_for_timeout(250); g.screenshot(path=foto.replace('.png', '-intera.png'))
                 if SC: g.evaluate("localStorage.clear(); indexedDB.databases().then(ds => ds.forEach(d => indexedDB.deleteDatabase(d.name)))"); g.wait_for_timeout(200)   # la frase in coda di una scena non passa alla successiva
                 g.close()
                 coppia(foto.replace('.png', '-intera.png'), f'{DIS}/{PAGINE[n][2]}.png', f'{A.uscita}/coppia-{modo}-{n}.png')

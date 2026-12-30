@@ -1,80 +1,87 @@
 <template>
-  <div>
-    <PageHeader :title="user?.displayName || t('nav.profile')" back />
+  <div class="am am-bar-sm">
+    <PageHeader :title="user?.displayName || t('nav.profile')" :subtitle="user ? subtitle : ''" back tone="amici" />
 
     <div v-if="loading" class="state-center"><div class="m-spinner"></div></div>
+    <p v-else-if="!user" class="sx-card sx-p">{{ t('friends.profile.notFound') }}</p>
 
-    <div v-else-if="!user" class="state-center">
-      <p class="text-muted">{{ t('friends.profile.notFound') }}</p>
-    </div>
-
-    <div v-else>
-    <div class="card profile-card">
-      <div class="profile-head">
-        <img alt="" v-if="user.avatar" :src="user.avatar" class="avatar" />
-        <span v-else class="avatar-placeholder">{{ initials }}</span>
-        <div>
-          <h2>{{ user.displayName || t('session.untitled') }}</h2>
-          <p class="text-muted" style="font-size:0.9rem">{{ t('friends.profile.memberSince', { date: memberSince }) }}</p>
-        </div>
+    <template v-else>
+      <div class="am-who">
+        <UserAvatar :user="user" :size="116" plain />
+        <ul v-if="user.stats" class="am-nums">
+          <li><b>{{ user.stats.sessionsCount }}</b> {{ t('amici.profile.days', { n: user.stats.sessionsCount }, user.stats.sessionsCount) }}</li>
+          <li><b>{{ user.stats.catchesCount }}</b> {{ t('amici.profile.fish', { n: user.stats.catchesCount }, user.stats.catchesCount) }}</li>
+        </ul>
       </div>
 
-      <div v-if="user.stats" class="profile-stats">
-        <RouterLink :to="{ path: '/sessions', query: { user: String(route.params.id) } }" class="pstat m-press" :aria-label="t('profileStats.sessionsAria', { n: user.stats.sessionsCount })"><span class="pstat-n font-mono">{{ user.stats.sessionsCount }}</span><span class="pstat-l">{{ t('friends.profile.sessions') }}</span></RouterLink>
-        <RouterLink :to="`/utenti/${route.params.id}/catture`" class="pstat m-press" :aria-label="t('profileStats.catchesAria', { n: user.stats.catchesCount })"><span class="pstat-n font-mono">{{ user.stats.catchesCount }}</span><span class="pstat-l">{{ t('friends.profile.catches') }}</span></RouterLink>
-        <div class="pstat"><span class="pstat-n font-mono">{{ posts.feed.length }}</span><span class="pstat-l">{{ t('friends.profile.posts') }}</span></div>
-      </div>
-
-      <div class="friend-action">
-        <button v-if="status === 'none'" class="btn btn-primary btn-sm" :disabled="acting" @click="onSend">{{ t('friends.actions.add') }}</button>
-        <button v-else-if="status === 'sent'" class="btn btn-ghost btn-sm" :disabled="acting" @click="onCancel">{{ t('friends.actions.cancel') }}</button>
-        <div v-else-if="status === 'received'" class="row-actions">
-          <button class="btn btn-primary btn-sm" :disabled="acting" @click="onAccept">{{ t('friends.actions.accept') }}</button>
-          <button class="btn btn-ghost btn-sm" :disabled="acting" @click="onCancel">{{ t('friends.actions.decline') }}</button>
+      <RouterLink v-if="status === 'friends'" :to="`/chat/${route.params.id}`" class="sx-btn sx-btn-main"><MessageSquare :size="24" aria-hidden="true" /> {{ t('amici.profile.writeTo', { name: firstName }) }}</RouterLink>
+      <button v-else-if="status === 'none'" type="button" class="sx-btn sx-btn-main" :disabled="acting" @click="onSend"><UserPlus :size="24" aria-hidden="true" /> {{ t('amici.profile.letsBeFriends') }}</button>
+      <template v-else-if="status === 'sent'">
+        <p class="sx-card sx-p"><b>{{ t('amici.profile.askSent') }}</b> {{ t('amici.friends.waiting') }}</p>
+        <button type="button" class="sx-btn" :disabled="acting" @click="onCancel">{{ t('amici.profile.cancelAsk') }}</button>
+      </template>
+      <template v-else-if="status === 'received'">
+        <p class="sx-card sx-p"><b>{{ user.displayName }}</b> {{ t('amici.friends.wantsToBe') }}</p>
+        <div class="fs-bar-two">
+          <button type="button" class="sx-btn sx-btn-main" :disabled="acting" @click="onAccept"><Check :size="22" aria-hidden="true" /> {{ t('amici.profile.accept') }}</button>
+          <button type="button" class="sx-btn" :disabled="acting" @click="onCancel">{{ t('amici.friends.noThanks') }}</button>
         </div>
-        <div v-else-if="status === 'friends'" class="row-actions">
-          <span class="badge badge-success">{{ t('friends.status.friends') }}</span>
-          <button class="icon-btn" :disabled="acting" :title="t('friends.actions.remove')" @click="onRemove">
-            <UserX :size="16" />
-          </button>
-        </div>
-      </div>
+      </template>
 
-      <TideDivider>{{ t('friends.profile.commonGroups') }}</TideDivider>
-      <p v-if="!commonGroups.length" class="text-muted text-sm">{{ t('friends.profile.noCommonGroups') }}</p>
-      <ul v-else class="common-groups">
-        <li v-for="g in commonGroups" :key="g._id" class="badge badge-ocean">{{ g.name }}</li>
+      <ul class="sx-list">
+        <li>
+          <RouterLink :to="{ path: '/sessions', query: { user: String(route.params.id) } }" class="sx-row">
+            <span class="sx-o sx-o-sea" aria-hidden="true"><CalendarDays :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('amici.profile.hisDays', { name: '' }).trim() }}</b><span>{{ t('amici.profile.daysSub') }}</span></span>
+            <ChevronRight class="sx-chev" :size="24" aria-hidden="true" />
+          </RouterLink>
+        </li>
+        <li>
+          <RouterLink :to="`/utenti/${route.params.id}/catture`" class="sx-row">
+            <span class="sx-o sx-o-sun" aria-hidden="true"><Trophy :size="24" /></span>
+            <span class="sx-rt"><b>{{ t('amici.profile.hisFish') }}</b><span>{{ user.stats?.topSpecies?.[0]?.species || t('amici.profile.fishSub') }}</span></span>
+            <ChevronRight class="sx-chev" :size="24" aria-hidden="true" />
+          </RouterLink>
+        </li>
+        <li v-if="commonGroups.length">
+          <RouterLink :to="`/groups?gruppo=${commonGroups[0]._id}`" class="sx-row">
+            <span class="sx-o" aria-hidden="true"><Users :size="24" /></span>
+            <span class="sx-rt"><b>{{ commonGroups.length > 1 ? t('amici.profile.groupsTogether', { n: commonGroups.length }) : t('amici.profile.groupTogether') }}</b><span>{{ commonGroups.map(g => g.name).join(', ') }}</span></span>
+            <ChevronRight class="sx-chev" :size="24" aria-hidden="true" />
+          </RouterLink>
+        </li>
       </ul>
-    </div>
 
-    <TideDivider class="mt-6">{{ t('friends.profile.postsTitle') }}</TideDivider>
-    <p v-if="!posts.feed.length" class="text-muted text-sm">{{ t('friends.profile.noPosts') }}</p>
-    <div v-else class="profile-posts -mx-4 sm:mx-0">
-      <PostCard
-        v-for="p in posts.feed" :key="p._id" :post="p"
-        @delete="po => posts.deletePost(po._id)"
-        @like="po => posts.toggleLike(po._id, auth.user?._id)"
-        @save="po => posts.toggleSave(po._id)"
-        @comment="(po, m, parent) => posts.addComment(po._id, m, parent)"
-        @delete-comment="(po, c) => posts.deleteComment(po._id, c._id)"
-        @respond="(po, m) => posts.respond(po._id, m)"
-        @attend="(po, st, g) => posts.setAttendance(po._id, st, g)"
-        @close-event="po => posts.setEventStatus(po._id, 'closed')"
-      />
-    </div>
-    </div>
+      <p v-if="status !== 'friends'" class="sx-tip"><Info :size="22" aria-hidden="true" /> {{ t('amici.profile.hint') }}</p>
+
+      <h2 class="am-h">{{ t('amici.profile.hisPosts') }}</h2>
+      <p v-if="!posts.feed.length" class="sx-card sx-p">{{ t('friends.profile.noPosts') }}</p>
+      <div v-else class="am">
+        <PostCard
+          v-for="p in posts.feed" :key="p._id" :post="p"
+          @delete="po => posts.deletePost(po._id)"
+          @like="po => posts.toggleLike(po._id, auth.user?._id)"
+          @save="po => posts.toggleSave(po._id)"
+          @close-event="po => posts.setEventStatus(po._id, 'closed')"
+        />
+      </div>
+
+      <button v-if="status === 'friends'" type="button" class="fs-link" :disabled="acting" @click="onRemove"><UserX :size="20" aria-hidden="true" /> {{ t('amici.profile.removeFriend') }}</button>
+    </template>
   </div>
 </template>
 
 <script setup>
 import { confirmDialog } from '../composables/useConfirm.js'
-import { toInitials } from '../utils/initials.js'
+import UserAvatar from '../components/UserAvatar.vue'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/amici-simple.css'
 import PageHeader from '../components/PageHeader.vue'
-import TideDivider from '../components/TideDivider.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { UserX } from 'lucide-vue-next'
+import { CalendarDays, Trophy, Users, MessageSquare, UserPlus, Check, UserX, ChevronRight, Info } from 'lucide-vue-next'
 import { useUserStore } from '../stores/users.js'
 import { useFriendStore } from '../stores/friends.js'
 import { usePostStore } from '../stores/posts.js'
@@ -96,12 +103,9 @@ const requestId    = ref(null)
 const commonGroups = ref([])
 const acting       = ref(false)
 
-const initials = computed(() => {
-  const name = user.value?.displayName || '?'
-return toInitials(name)
-})
-
-const memberSince = computed(() => user.value?.createdAt ? new Date(user.value.createdAt).toLocaleDateString() : '')
+const memberSince = computed(() => user.value?.createdAt ? new Date(user.value.createdAt).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }) : '')
+const subtitle = computed(() => [user.value?.location?.name, memberSince.value && t('amici.profile.since', { date: memberSince.value })].filter(Boolean).join(', '))
+const firstName = computed(() => (user.value?.displayName || user.value?.email || '').split(' ')[0])
 
 async function load() {
   const id = route.params.id
@@ -157,30 +161,7 @@ async function onRemove() {
 </script>
 
 <style scoped>
-.profile-card { @apply max-w-lg; }
-.profile-head { @apply flex items-center gap-3 mb-4; }
-
-.avatar { @apply w-16 h-16 rounded-full object-cover; }
-.avatar-placeholder {
-  @apply w-16 h-16 rounded-full border border-ocean text-ocean-text flex items-center
-         justify-center text-lg font-bold;
-  background: var(--ocean-glow);
-}
-
-.friend-action { @apply mb-2; }
-.row-actions { @apply flex items-center gap-2; }
-
-.icon-btn {
-  @apply flex items-center justify-center w-12 h-12 rounded-lg text-muted bg-transparent border-none
-         cursor-pointer hover:bg-surface-2 hover:text-danger-text transition-colors shrink-0;
-}
-
-.common-groups { @apply flex flex-wrap gap-2; }
-.profile-stats { @apply grid grid-cols-3 gap-2 mb-4; }
-.pstat { @apply flex flex-col items-center justify-center gap-0.5 py-2.5 rounded-xl bg-surface-2/60 border border-border/60 no-underline; min-height: 56px; min-width: 52px; }
-a.pstat:active { background: var(--ocean-glow); }
-a.pstat:focus-visible { outline: 2px solid rgb(var(--color-ocean-text)); outline-offset: 2px; }
-.pstat-n { @apply text-lg font-bold text-foam; }
-.pstat-l { @apply text-xs uppercase text-muted; letter-spacing: 0.14em; }
-.profile-posts { @apply flex flex-col gap-5 mt-3; }
+.am-who { display: flex; align-items: center; gap: 20px; }
+.am-nums { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 1.2rem; }
+.am-nums b { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; }
 </style>

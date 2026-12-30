@@ -1,35 +1,26 @@
 <template>
-  <div class="board">
-    <PageHeader :title="auth.user?.username || auth.user?.displayName || t('nav.board')" back>
-      <button type="button" class="ph-btn" :aria-label="t('profile.menu.title')" @click="menuOpen = true"><Menu :size="20" /></button>
-    </PageHeader>
+  <div class="am am-bar-sm">
+    <PageHeader :title="t('amici.me.title')" :subtitle="t('amici.me.sub')" back tone="io" />
 
     <ProfileHeader :user="auth.user" :own="ownStory" :stats="stats" />
 
-    <div class="tabs" role="tablist" :aria-label="t('nav.board')">
-      <button v-for="tb in TABS" :key="tb.id" type="button" role="tab" :aria-selected="tab === tb.id" class="tab" :class="{ on: tab === tb.id }" @click="setTab(tb.id)">
-        <component :is="tb.icon" :size="18" /> {{ t(tb.label) }}
-      </button>
+    <div class="am-tabs" role="group" :aria-label="t('amici.me.tabsLabel')">
+      <button v-for="tb in TABS" :key="tb.id" type="button" :aria-pressed="tab === tb.id" @click="setTab(tb.id)">{{ t(tb.label) }}</button>
     </div>
 
-    <!-- Caricamento: skeleton -->
-    <div v-if="infiniteLoading" class="skeleton-grid" role="status" :aria-label="t('common.loading')">
-      <span v-for="n in 9" :key="n" class="skeleton m-skeleton"></span>
+    <div v-if="infiniteLoading" class="am-grid" role="status" :aria-label="t('common.loading')">
+      <span v-for="n in 6" :key="n" class="skeleton m-skeleton am-sk"></span>
     </div>
 
-    <!-- Errore -->
-    <div v-else-if="loadError" class="state-center mt-4" role="alert">
-      <h3>{{ t('posts.board.errorTitle') }}</h3>
-      <p class="text-muted mt-1">{{ t('posts.board.errorText') }}</p>
-      <button type="button" class="btn btn-secondary btn-sm mt-3" @click="load">{{ t('common.retry') }}</button>
+    <div v-else-if="loadError" class="sx-card" role="alert">
+      <b class="sx-t">{{ t('posts.board.errorTitle') }}</b>
+      <p class="sx-p">{{ t('posts.board.errorText') }}</p>
+      <button type="button" class="sx-btn" @click="load">{{ t('common.retry') }}</button>
     </div>
 
-    <!-- Vuota -->
-    <div v-else-if="!items.length" class="state-center mt-4">
-      <div style="font-size:3rem; display:flex; justify-content:center"><component :is="emptyIcon" :size="48" /></div>
-      <h3>{{ t(`profile.board.empty.${tab}.title`) }}</h3>
-      <p class="text-muted mt-1">{{ t(`profile.board.empty.${tab}.text`) }}</p>
-      <RouterLink v-if="tab === 'posts'" to="/post/new?from=board" class="btn btn-primary btn-sm mt-3">{{ t('profile.board.createFirst') }}</RouterLink>
+    <div v-else-if="!items.length" class="sx-card">
+      <p class="sx-p">{{ t(EMPTY[tab]) }}</p>
+      <RouterLink v-if="tab === 'posts' || tab === 'events'" :to="`/post/new?type=${tab === 'events' ? 'event' : 'post'}&from=board`" class="sx-btn sx-btn-main">{{ t('amici.me.tellFirst') }}</RouterLink>
     </div>
 
     <template v-else>
@@ -37,6 +28,9 @@
       <InfiniteSentinel :active="hasMore" :loading="loadingMore" @trigger="loadMore" />
     </template>
 
+    <p v-if="tab === 'saved'" class="sx-note">{{ t('amici.me.keptHint') }}</p>
+
+    <button type="button" class="sx-btn" @click="menuOpen = true"><Settings :size="20" aria-hidden="true" /> {{ t('amici.me.more') }}</button>
     <ProfileMenu :open="menuOpen" @close="menuOpen = false" />
   </div>
 </template>
@@ -45,7 +39,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, LayoutGrid, Fish, Bookmark } from 'lucide-vue-next'
+import { Settings } from 'lucide-vue-next'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/amici-simple.css'
 import PageHeader from '../components/PageHeader.vue'
 import ProfileHeader from '../components/profile/ProfileHeader.vue'
 import PostGrid from '../components/profile/PostGrid.vue'
@@ -65,16 +62,17 @@ const auth = useAuthStore()
 const stories = useStoryStore()
 
 const TABS = [
-  { id: 'posts', label: 'profile.board.tabPosts', icon: LayoutGrid },
-  { id: 'sessions', label: 'profile.board.tabSessions', icon: Fish },
-  { id: 'saved', label: 'profile.board.tabSaved', icon: Bookmark }
+  { id: 'posts', label: 'amici.me.tabPosts' },
+  { id: 'events', label: 'amici.me.tabEvents' },
+  { id: 'sessions', label: 'amici.me.tabDays' },
+  { id: 'saved', label: 'amici.me.tabKept' }
 ]
+const EMPTY = { posts: 'amici.me.emptyPosts', events: 'amici.me.emptyEvents', sessions: 'amici.me.emptyDays', saved: 'amici.me.emptyKept' }
 const tab = ref('posts')
 const menuOpen = ref(false)
 const loadError = ref(false)
 const stats = ref({ sessionsCount: 0, catchesCount: 0, friendsCount: 0 })
 const ownStory = computed(() => stories.groups.find(g => g.own) || null)
-const emptyIcon = computed(() => TABS.find(x => x.id === tab.value).icon)
 
 const pagesRef = computed(() => (tab.value === 'sessions' ? sessions.pagination?.pages : posts.pagination?.pages))
 const { loading: infiniteLoading, loadingMore, hasMore, reset, loadMore } = useInfiniteScroll((page, { append }) => {
@@ -91,7 +89,8 @@ const items = computed(() => {
       session: true, date: s.date, place: s.title || s.location?.name || t('session.untitled'), text: s.title || s.location?.name || t('session.untitled'), label: s.title || s.location?.name || t('session.untitled')
     }))
   }
-  return posts.feed.map(p => ({
+  const list = tab.value === 'events' ? posts.feed.filter(p => p.type === 'event') : tab.value === 'posts' ? posts.feed.filter(p => p.type !== 'event') : posts.feed
+  return list.map(p => ({
     id: p._id, to: `/post/${p._id}`, url: p.media?.[0]?.url, isVideo: isVideo(p.media?.[0]), multi: (p.media?.length || 0) > 1,
     text: p.title || p.body, label: p.title || p.body
   }))
@@ -114,11 +113,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 0 -1rem 2px; }
-.tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); font-weight: 700; font-size: 0.882rem; cursor: pointer; }
-.tab.on { color: var(--foam); border-bottom-color: var(--ocean); }
-.board :deep(.grid), .skeleton-grid { margin: 0 -1rem; }
-.skeleton-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
-.skeleton { aspect-ratio: 1; border-radius: 0; }
-@media (min-width: 640px) { .tabs, .board :deep(.grid), .skeleton-grid { margin-left: -1.5rem; margin-right: -1.5rem; } }
+.am-sk { aspect-ratio: 1; border-radius: 22px; }
 </style>

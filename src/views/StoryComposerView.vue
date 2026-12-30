@@ -1,75 +1,71 @@
 <template>
-  <div class="composer">
-    <div class="bg" :style="previewUrl ? { backgroundImage: `url(${previewUrl})` } : null">
-      <video v-if="isVideo" :src="previewUrl" class="bg-video" autoplay muted loop playsinline></video>
-      <video v-show="liveOn && !previewUrl" ref="liveEl" class="bg-video" autoplay muted playsinline :aria-label="t('stories.cameraLive')"></video>
-      <svg v-if="!previewUrl && !liveOn" class="iso" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <g fill="none" stroke="#7dd3fc" stroke-width="1.5">
-          <path opacity=".18" d="M-40 120C120 40 300 80 420 220" /><path opacity=".14" d="M-60 560C80 380 300 420 440 640" /><path opacity=".1" d="M-20 700C150 560 280 640 430 780" />
-        </g>
-      </svg>
-    </div>
+  <div class="am am-bar-sm">
+    <PageHeader :title="t('amici.story.title')" :subtitle="t('amici.story.sub')" back="/feed" tone="amici" />
 
-    <button type="button" class="round close" :aria-label="t('stories.close')" @click="router.back()"><X :size="22" /></button>
-
-    <div class="tools">
-      <button v-if="liveOn && !previewUrl" type="button" class="round" :aria-label="t('stories.switchCamera')" :title="t('stories.switchCamera')" @click="switchCamera"><SwitchCamera :size="22" /></button>
-      <label class="round" :aria-label="t('stories.chooseMedia')" :title="t('stories.chooseMedia')">
-        <Camera :size="22" />
-        <input type="file" accept="image/*,video/*" class="sr-only" @change="pickFile" />
-      </label>
-      <button type="button" class="round" :class="{ on: catchOn }" :aria-pressed="catchOn" :aria-label="t('stories.stickerCatch')" :disabled="!hasCatches" @click="toggleCatch"><Fish :size="22" /></button>
-      <button type="button" class="round" :class="{ on: placeOn }" :aria-pressed="placeOn" :aria-label="t('stories.stickerPlace')" :disabled="!session" @click="placeOn = !placeOn"><MapPin :size="22" /></button>
-      <button type="button" class="round" :class="{ on: waterOn }" :aria-pressed="waterOn" :aria-label="t('stories.stickerWater')" :disabled="!hasWater" @click="waterOn = !waterOn"><Waves :size="22" /></button>
-    </div>
-
-    <div v-if="camUnavailable && !previewUrl" class="cam-off" role="status">
-      <Camera :size="32" aria-hidden="true" />
-      <strong>{{ t('stories.cameraUnavailable') }}</strong>
-      <p>{{ t('stories.cameraUnavailableHint') }}</p>
-      <label class="fl-btn1 gal">
-        {{ t('stories.pickFromGallery') }}
-        <input type="file" accept="image/*,video/*" class="sr-only" @change="pickFile" />
-      </label>
-    </div>
-
-    <button v-if="liveOn && !previewUrl" type="button" class="shutter" :aria-label="t('stories.takePhoto')" @click="snap"></button>
-
-    <div class="stickers">
-      <StorySticker v-for="s in previewStickers" :key="s.kind" :sticker="s" />
-      <p v-if="!previewUrl && !previewStickers.length" class="hint-empty">{{ session ? t('stories.empty') : t('stories.noSession') }}</p>
-    </div>
-
-    <div v-if="catchPicker" class="picker" role="dialog" :aria-label="t('stories.pickCatch')">
-      <strong>{{ t('stories.pickCatch') }}</strong>
-      <button v-for="c in session.catches" :key="c._id" type="button" class="pick" @click="chooseCatch(c._id)">{{ c.species }}<span v-if="c.lengthCm" class="fl-mono"> · {{ c.lengthCm }} cm</span></button>
-    </div>
-
-    <div class="panel">
-      <span class="fl-lab">{{ t('stories.whoSees') }}</span>
-      <div class="seg">
-        <button type="button" :class="{ on: audience === 'all' }" @click="audience = 'all'">{{ t('stories.everyone') }}</button>
-        <button type="button" :class="{ on: audience === 'friends' }" @click="audience = 'friends'">{{ t('stories.friendsOnly') }}</button>
+    <div class="am-spre" :style="previewUrl && !isVideo ? { backgroundImage: `url(${previewUrl})` } : null">
+      <video v-if="isVideo" :src="previewUrl" class="am-spre-v" autoplay muted loop playsinline></video>
+      <video v-show="liveOn && !previewUrl" ref="liveEl" class="am-spre-v" autoplay muted playsinline :aria-label="t('stories.cameraLive')"></video>
+      <div v-if="camUnavailable && !previewUrl" class="am-spre-off" role="status">
+        <b>{{ t('stories.cameraUnavailable') }}</b>
+        <span>{{ t('stories.cameraUnavailableHint') }}</span>
       </div>
-      <p class="fl-hint">{{ t('stories.ttlHint') }}</p>
-      <div v-if="failed" class="fail" role="alert">
-        <strong>{{ t('stories.failedTitle') }}</strong>
-        <p>{{ store.error || t('stories.failedHint') }}</p>
-        <button type="button" class="fl-btn1" :disabled="publishing" @click="publish">{{ t('stories.retry') }}</button>
-        <button type="button" class="redo danger" :disabled="publishing" @click="discard">{{ t('stories.discard') }}</button>
+      <p v-else-if="!previewUrl && !liveOn && !previewStickers.length" class="am-spre-off">{{ session ? t('stories.empty') : t('stories.noSession') }}</p>
+      <div class="am-spre-st">
+        <StorySticker v-for="s in previewStickers" :key="s.kind" :sticker="s" />
       </div>
-      <template v-else>
-        <div v-if="publishing && file" class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
-          <div class="bar"><i :style="{ width: progress + '%' }"></i></div>
+    </div>
+
+    <div>
+      <span class="fs-lab" id="lab-adh">{{ t('amici.story.addSticker') }}<small>{{ t('amici.story.stickerHint') }}</small></span>
+      <div class="fs-chips" role="group" aria-labelledby="lab-adh">
+        <button type="button" :aria-pressed="catchOn" :disabled="!hasCatches" @click="toggleCatch">{{ t('amici.story.theFish') }}</button>
+        <button type="button" :aria-pressed="placeOn" :disabled="!session" @click="placeOn = !placeOn">{{ t('amici.story.thePlace') }}</button>
+        <button type="button" :aria-pressed="waterOn" :disabled="!hasWater" @click="waterOn = !waterOn">{{ t('amici.story.theSea') }}</button>
+      </div>
+    </div>
+
+    <div class="am-three">
+      <button v-if="!previewUrl" type="button" class="sx-btn" :disabled="!liveOn" @click="snap"><Camera :size="20" aria-hidden="true" /> {{ t('stories.takePhoto') }}</button>
+      <button v-else type="button" class="sx-btn" @click="reset"><RotateCw :size="20" aria-hidden="true" /> {{ t('stories.redo') }}</button>
+      <button type="button" class="sx-btn" :disabled="!liveOn || !!previewUrl" @click="switchCamera"><SwitchCamera :size="20" aria-hidden="true" /> {{ t('amici.story.flip') }}</button>
+      <button type="button" class="sx-btn" @click="galleryInput.click()"><ImageIcon :size="20" aria-hidden="true" /> {{ t('amici.story.fromPhotos') }}</button>
+      <input ref="galleryInput" type="file" accept="image/*,video/*" class="sr-only" tabindex="-1" aria-hidden="true" @change="pickFile" />
+    </div>
+
+    <div>
+      <span class="fs-lab" id="lab-aud">{{ t('amici.story.whoSees') }}</span>
+      <div class="fs-chips" role="group" aria-labelledby="lab-aud">
+        <button type="button" :aria-pressed="audience === 'all'" @click="audience = 'all'">{{ t('stories.everyone') }}</button>
+        <button type="button" :aria-pressed="audience === 'friends'" @click="audience = 'friends'">{{ t('stories.friendsOnly') }}</button>
+      </div>
+      <p class="fs-hint">{{ t('stories.ttlHint') }}</p>
+    </div>
+
+    <div v-if="failed" class="fs-banner fs-banner-dg" role="alert" style="flex-wrap:wrap">
+      <span><b>{{ t('stories.failedTitle') }}</b><br />{{ store.error || t('stories.failedHint') }}</span>
+    </div>
+
+    <BottomSheet v-model="catchPicker" :label="t('stories.pickCatch')">
+      <div class="am-sheet">
+        <h2>{{ t('stories.pickCatch') }}</h2>
+        <button v-for="c in session?.catches || []" :key="c._id" type="button" class="sx-btn" @click="chooseCatch(c._id)">{{ c.species }}<template v-if="c.lengthCm">, {{ c.lengthCm }} cm</template></button>
+        <button type="button" class="fs-link" @click="catchPicker = false">{{ t('amici.compose.backBtn') }}</button>
+      </div>
+    </BottomSheet>
+
+    <div class="fs-bar"><div class="fs-bar-in">
+      <div v-if="publishing && file" class="am-upl" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress"><i><b :style="{ width: progress + '%' }"></b></i></div>
+      <template v-if="failed">
+        <div class="fs-bar-two">
+          <button type="button" class="sx-btn sx-btn-main" :disabled="publishing" @click="publish"><RotateCw :size="22" aria-hidden="true" /> {{ t('stories.retry') }}</button>
+          <button type="button" class="sx-btn am-btn-dg" :disabled="publishing" @click="discard"><Trash2 :size="20" aria-hidden="true" /> {{ t('stories.discard') }}</button>
         </div>
-        <button type="button" class="fl-btn1" :disabled="publishing || !canPublish" @click="publish">
-          <span v-if="publishing" class="m-spinner" style="width:15px;height:15px"></span>
-          <span v-if="publishing && file" class="fl-mono">{{ t('stories.sending', { n: progress }) }}</span>
-          <template v-else>{{ publishing ? t('stories.publishing') : t('stories.publish') }}</template>
-        </button>
       </template>
-      <button v-if="!failed" type="button" class="redo" @click="reset">{{ t('stories.redo') }}</button>
-    </div>
+      <button v-else type="button" class="sx-btn sx-btn-main" :disabled="publishing || !canPublish" @click="publish">
+        <SendHorizontal :size="24" aria-hidden="true" />
+        {{ publishing ? (file ? t('stories.sending', { n: progress }) : t('stories.publishing')) : t('stories.publish') }}
+      </button>
+    </div></div>
   </div>
 </template>
 
@@ -77,7 +73,12 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { X, Camera, Fish, MapPin, Waves, SwitchCamera } from 'lucide-vue-next'
+import { Camera, SwitchCamera, Image as ImageIcon, SendHorizontal, RotateCw, Trash2 } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import BottomSheet from '../components/motion/BottomSheet.vue'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/amici-simple.css'
 import api from '../utils/api.js'
 import StorySticker from '../components/StorySticker.vue'
 import { useStoryStore } from '../stores/stories.js'
@@ -96,6 +97,7 @@ const isVideo = computed(() => file.value?.type?.startsWith('video/'))
 const audience = ref('friends')
 const publishing = ref(false)
 const catchOn = ref(false), catchId = ref(null), catchPicker = ref(false)
+const galleryInput = ref(null)
 const placeOn = ref(false), waterOn = ref(false)
 
 const failed = ref(false)
@@ -216,34 +218,9 @@ async function discard() {
   failed.value = false
 }
 </script>
-
 <style scoped>
-.composer { position: fixed; inset: 0; z-index: 250; background: #0b1623; color: #fff; overflow: hidden; }
-.bg { position: absolute; inset: 0; background: radial-gradient(120% 80% at 70% 0%, #1b3a5c, #0b1623); background-size: cover; background-position: center; }
-.bg-video { width: 100%; height: 100%; object-fit: cover; }
-.iso { position: absolute; inset: 0; width: 100%; height: 100%; }
-.round { width: 48px; height: 48px; border-radius: 50%; background: rgba(11,22,35,.7); border: 1px solid rgba(255,255,255,.25); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; position: relative; backdrop-filter: blur(6px); }
-.round.on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
-.round:disabled { opacity: .4; }
-.close { position: absolute; left: 16px; top: calc(16px + env(safe-area-inset-top)); }
-.tools { position: absolute; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: flex; flex-direction: column; gap: 12px; }
-.stickers { position: absolute; left: 16px; right: 72px; top: 28%; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-.hint-empty { color: var(--text-muted); font-size: 0.882rem; max-width: 24ch; }
-.picker { position: absolute; left: 16px; right: 16px; top: 22%; z-index: 5; background: var(--surface); border: 1px solid var(--border-light); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.pick { min-height: 48px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--foam); font-weight: 700; text-align: left; padding: 0 14px; cursor: pointer; }
-.panel { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.seg button { min-height: 48px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--foam); font-weight: 700; cursor: pointer; }
-.seg button.on { background: var(--ocean); border-color: var(--ocean); color: rgb(var(--color-on-primary)); }
-.cam-off { position: absolute; left: 24px; right: 24px; top: 30%; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.cam-off p { color: var(--text-muted); font-size: 0.882rem; margin: 0 0 8px; max-width: 28ch; }
-.gal { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0 20px; }
-.shutter { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(300px + env(safe-area-inset-bottom)); width: 72px; height: 72px; border-radius: 50%; background: transparent; border: 4px solid #fff; cursor: pointer; box-shadow: inset 0 0 0 4px rgba(255,255,255,.9); }
-.prog .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
-.prog .bar i { display: block; height: 100%; background: var(--ocean); transition: width .2s; }
-.fail { display: flex; flex-direction: column; gap: 8px; }
-.fail p { margin: 0; color: var(--text-muted); font-size: 0.882rem; }
-.redo.danger { color: rgb(var(--color-danger-text)); }
-.err { color: rgb(var(--color-danger-text)); font-size: 0.882rem; margin: 0; }
-.redo { background: none; border: 0; color: rgb(var(--color-ocean-text)); font-weight: 700; font-size: 0.882rem; min-height: 48px; cursor: pointer; }
+.am-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.am-three .sx-btn { min-height: 56px; padding: 6px; font-size: 1rem; gap: 6px; flex-wrap: wrap; }
+:root[data-text='large'] .am-three, :root[data-text='xlarge'] .am-three { grid-template-columns: 1fr; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>

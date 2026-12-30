@@ -1,177 +1,144 @@
 <template>
-  <div class="feed-page">
-    <PageHeader :title="currentTabLabel" bell>
-      <template #title>
-        <div ref="tabMenuWrap" class="tab-title-wrap">
-          <button type="button" class="tab-title" :aria-expanded="tabMenuOpen" aria-haspopup="menu" @click="tabMenuOpen = !tabMenuOpen">
-            {{ currentTabLabel }} <ChevronDown :size="20" :class="{ flip: tabMenuOpen }" />
-          </button>
-          <div v-if="tabMenuOpen" class="tab-menu" role="menu">
-            <button v-for="tb in TABS" :key="tb.id" type="button" role="menuitemradio" :aria-checked="tab === tb.id" class="tab-menu-item" :class="{ on: tab === tb.id }" @click="pickTab(tb.id)">
-              {{ t(tb.label) }}<Check v-if="tab === tb.id" :size="18" />
-            </button>
+  <!-- Cerca tra i racconti (F13) -->
+  <div v-if="showFilters" class="am am-bar am-over">
+    <PageHeader :title="t('amici.search.title')" back tone="amici" />
+    <div class="am">
+      <div>
+        <label for="f-author" class="fs-lab">{{ t('amici.search.who') }}</label>
+        <span v-if="!selectedAuthor" class="fs-inp-ic">
+          <Search :size="22" aria-hidden="true" />
+          <input id="f-author" v-model="authorQuery" type="text" class="fs-inp" :placeholder="t('amici.search.whoPlaceholder')" autocomplete="off" @input="onAuthorSearch" />
+        </span>
+        <p v-else class="am-chip-x">{{ selectedAuthor.displayName || selectedAuthor.email }} <button type="button" @click="clearAuthor"><X :size="18" aria-hidden="true" /> {{ t('amici.search.remove') }}</button></p>
+        <ul v-if="userResults.length" class="am-people" style="margin-top:10px">
+          <li v-for="u in userResults" :key="u._id"><button type="button" class="am-pick" @click="pickAuthor(u)"><UserAvatar :user="u" :size="48" plain /><span class="am-pt"><b>{{ u.displayName || u.email }}</b></span></button></li>
+        </ul>
+      </div>
+
+      <div>
+        <label for="f-tag" class="fs-lab">{{ t('amici.search.word') }}</label>
+        <span class="fs-inp-ic">
+          <Tag :size="22" aria-hidden="true" />
+          <input id="f-tag" v-model="tagText" type="text" class="fs-inp" :placeholder="t('amici.search.wordPlaceholder')" autocomplete="off" autocapitalize="none" @change="applyTag" @keydown.enter.prevent="applyTag" />
+        </span>
+        <p class="fs-hint">{{ t('amici.search.wordHint') }}</p>
+      </div>
+
+      <div>
+        <span class="fs-lab" id="f-vis">{{ t('amici.search.visibility') }}</span>
+        <div class="fs-chips" role="group" aria-labelledby="f-vis">
+          <button v-for="v in VIS" :key="v.id" type="button" :aria-pressed="filters.visibility === v.id" @click="setVisibility(v.id)">{{ t(v.label) }}</button>
+        </div>
+      </div>
+
+      <div class="am-datepair">
+        <div>
+          <label for="f-from" class="fs-lab">{{ t('amici.search.from') }}</label>
+          <input id="f-from" v-model="filters.dateFrom" type="date" class="fs-inp" :title="t('posts.filters.dateFrom')" @change="reload" />
+        </div>
+        <div>
+          <label for="f-to" class="fs-lab">{{ t('amici.search.to') }}</label>
+          <input id="f-to" v-model="filters.dateTo" type="date" class="fs-inp" :title="t('posts.filters.dateTo')" @change="reload" />
+        </div>
+      </div>
+
+      <template v-if="tab === 'event'">
+        <h2 class="am-h">{{ t('amici.search.together') }}</h2>
+        <div class="am-two">
+          <button type="button" class="sx-btn" :disabled="locating" :aria-pressed="!!filters.near" @click="useMyLocation"><MapPin :size="20" aria-hidden="true" /> {{ t('amici.search.nearMe') }}</button>
+          <button type="button" class="sx-btn" :aria-expanded="showLocationPicker" @click="showLocationPicker = !showLocationPicker"><Globe :size="20" aria-hidden="true" /> {{ t('amici.search.onMap') }}</button>
+        </div>
+        <div v-if="showLocationPicker" class="location-picker-wrap">
+          <p class="fs-hint">{{ t('posts.filters.pickOnMapHint') }}</p>
+          <LocationPicker :lat="pickerLat" :lng="pickerLng" :name="pickerName" :name-placeholder="t('posts.filters.searchLocationPlaceholder')" @update:lat="onPickLat" @update:lng="onPickLng" @update:name="v => pickerName = v" />
+        </div>
+        <p v-if="filters.near" class="am-chip-x">{{ t('posts.filters.locationSet') }} <button type="button" @click="clearLocation"><X :size="18" aria-hidden="true" /> {{ t('amici.search.remove') }}</button></p>
+        <div v-if="filters.near" class="am-stepper" role="group" :aria-label="t('amici.search.upTo')">
+          <b>{{ t('amici.search.upTo') }}</b>
+          <div class="fs-mrow">
+            <button type="button" class="fs-pm" :aria-label="t('amici.search.less')" :disabled="radiusIdx <= 0" @click="stepRadius(-1)"><Minus :size="30" aria-hidden="true" /></button>
+            <span class="fs-val"><b class="num-big" style="font-size:46px;line-height:1">{{ filters.radiusKm }}</b><span>km</span></span>
+            <button type="button" class="fs-pm" :aria-label="t('amici.search.more')" :disabled="radiusIdx >= RADII.length - 1" @click="stepRadius(1)"><Plus :size="30" aria-hidden="true" /></button>
+          </div>
+        </div>
+        <div>
+          <span class="fs-lab" id="f-sort">{{ t('amici.search.first') }}</span>
+          <div class="fs-chips" role="group" aria-labelledby="f-sort">
+            <button type="button" :aria-pressed="filters.sort === 'date'" @click="setSort('date')">{{ t('amici.search.soonest') }}</button>
+            <button type="button" :aria-pressed="filters.sort === 'proximity'" :disabled="!filters.near" @click="setSort('proximity')">{{ t('amici.search.closest') }}</button>
           </div>
         </div>
       </template>
-      <RouterLink to="/chat" class="ph-icon" :title="t('nav.chat')" :aria-label="t('nav.chat')">
-        <MessageCircle :size="16" />
-        <span v-if="chat.unreadCount" class="ph-count">{{ chat.unreadCount }}</span>
-      </RouterLink>
-      <button
-        type="button" class="ph-icon" :class="{ active: showFilters }"
-        :title="t('posts.filters.title')" :aria-pressed="showFilters"
-        @click="showFilters = !showFilters"
-      ><Filter :size="16" /></button>
-    </PageHeader>
 
-    <!-- Un solo scroll verticale: quello del feed (le storie ne fanno parte) -->
-    <div class="feed-scroll" data-scroll>
+      <button type="button" class="sx-btn" @click="resetFilters"><X :size="20" aria-hidden="true" /> {{ t('amici.search.clearAll') }}</button>
+    </div>
+    <div class="fs-bar"><div class="fs-bar-in">
+      <button type="button" class="sx-btn sx-btn-main" @click="router.back()"><Check :size="24" aria-hidden="true" /> {{ t('amici.search.show') }}</button>
+    </div></div>
+  </div>
+
+  <!-- Amici (F1) -->
+  <div v-else class="feed-page">
+    <PageHeader :title="t('amici.feed.title')" :subtitle="t('amici.feed.sub')" tone="amici" />
+
+    <div class="feed-scroll-am" data-scroll>
     <PullToRefresh :refreshing="refreshing" @refresh="doRefresh">
-    <StoriesRail />
+    <div class="am">
+      <StoriesRail />
 
+      <RouterLink :to="composeTo" class="sx-btn sx-btn-main"><Pencil :size="24" aria-hidden="true" /> {{ t('amici.feed.tell') }}</RouterLink>
 
-    <div v-if="activeTag" class="tag-filter">
-      <span class="tag-filter-chip">#{{ activeTag }}
-        <button type="button" class="tag-filter-x" :aria-label="t('posts.filters.clearHashtag')" @click="clearTag"><X :size="14" /></button>
-      </span>
-    </div>
-
-    <div v-if="showFilters" class="filters-panel">
-      <p class="filters-desc">{{ t('posts.filters.description') }}</p>
-
-      <div class="filters-grid">
-        <div class="filter-field">
-          <label>{{ t('posts.filters.visibilityLabel') }}</label>
-          <select v-model="filters.visibility" @change="reload">
-            <option value="">{{ t('posts.filters.allVisibility') }}</option>
-            <option value="public">{{ t('posts.visibility.public') }}</option>
-            <option value="group">{{ t('posts.visibility.group') }}</option>
-            <option value="private">{{ t('posts.visibility.private') }}</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label>{{ t('posts.filters.dateRangeLabel') }}</label>
-          <div class="date-range">
-            <input type="date" v-ph="'Dal  gg/mm/aaaa'" v-model="filters.dateFrom" :title="t('posts.filters.dateFrom')" @change="reload" />
-            <span class="date-range-sep">{{ t('posts.filters.dateRangeSep') }}</span>
-            <input type="date" v-ph="'Al  gg/mm/aaaa'" v-model="filters.dateTo" :title="t('posts.filters.dateTo')" @change="reload" />
-          </div>
-        </div>
-
-        <div class="filter-field author-filter">
-          <label>{{ t('posts.filters.authorLabel') }}</label>
-          <input
-            v-if="!selectedAuthor"
-            v-model="authorQuery"
-            type="text"
-            :placeholder="t('posts.filters.authorPlaceholder')"
-            @input="onAuthorSearch"
-          />
-          <span v-else class="chip">
-            {{ selectedAuthor.displayName || selectedAuthor.email }}
-            <button type="button" @click="clearAuthor"><X :size="12" /></button>
-          </span>
-          <div v-if="userResults.length" class="author-results">
-            <button v-for="u in userResults" :key="u._id" type="button" class="author-result-row" @click="pickAuthor(u)">
-              {{ u.displayName || u.email }}
-            </button>
-          </div>
-        </div>
-
-        <template v-if="tab === 'event'">
-          <div class="filter-field">
-            <label>{{ t('posts.filters.locationLabel') }}</label>
-            <div class="location-buttons">
-              <button type="button" class="btn btn-ghost btn-sm" :disabled="locating" @click="useMyLocation">
-                <MapPin :size="14" /> {{ t('posts.filters.useMyLocation') }}
-              </button>
-              <button type="button" class="btn btn-ghost btn-sm" @click="showLocationPicker = !showLocationPicker">
-                <MapIcon :size="14" /> {{ t('posts.filters.pickOnMap') }}
-              </button>
-              <span v-if="filters.near" class="chip">
-                {{ t('posts.filters.locationSet') }}
-                <button type="button" @click="clearLocation"><X :size="12" /></button>
-              </span>
-            </div>
-          </div>
-
-          <div v-if="filters.near" class="filter-field radius-field">
-            <label>{{ t('posts.filters.radiusLabel') }}: <strong>{{ filters.radiusKm }} km</strong></label>
-            <input
-              type="range"
-              min="1"
-              max="200"
-              step="1"
-              v-model.number="filters.radiusKm"
-              @change="reload"
-            />
-          </div>
-        </template>
+      <div class="am-tiles3">
+        <RouterLink to="/chat" class="am-tile3"><span class="sx-o sx-o-sea" aria-hidden="true"><MessageSquare :size="24" /></span><span class="am-lbl">{{ t('amici.feed.messages') }}</span><span v-if="chat.unreadCount" class="am-count" :aria-label="t('amici.chat.unread', { n: chat.unreadCount }, chat.unreadCount)">{{ chat.unreadCount }}</span></RouterLink>
+        <RouterLink to="/friends" class="am-tile3"><span class="sx-o" aria-hidden="true" style="background:var(--b-amici)"><Users :size="24" /></span><span class="am-lbl">{{ t('amici.feed.friends') }}</span></RouterLink>
+        <RouterLink to="/groups" class="am-tile3"><span class="sx-o" aria-hidden="true" style="background:var(--b-gare)"><Flag :size="24" /></span><span class="am-lbl">{{ t('amici.feed.groups') }}</span></RouterLink>
       </div>
 
-      <div v-if="tab === 'event' && showLocationPicker" class="location-picker-wrap">
-        <p class="filters-desc">{{ t('posts.filters.pickOnMapHint') }}</p>
-        <LocationPicker
-          :lat="pickerLat"
-          :lng="pickerLng"
-          :name="pickerName"
-          :name-placeholder="t('posts.filters.searchLocationPlaceholder')"
-          @update:lat="onPickLat"
-          @update:lng="onPickLng"
-          @update:name="v => pickerName = v"
+      <div class="am-tabs" role="group" :aria-label="t('amici.feed.title')">
+        <button v-for="tb in TABS" :key="tb.id" type="button" :aria-pressed="tab === tb.id" @click="setTab(tb.id)">{{ t(tb.label) }}</button>
+      </div>
+
+      <button type="button" class="sx-btn" @click="openFilters"><SlidersHorizontal :size="20" aria-hidden="true" /> {{ t('amici.feed.search') }}</button>
+
+      <p v-if="activeTag" class="am-chip-x">#{{ activeTag }} <button type="button" :aria-label="t('posts.filters.clearHashtag')" @click="clearTag"><X :size="18" aria-hidden="true" /> {{ t('amici.search.remove') }}</button></p>
+
+      <div v-if="infiniteLoading" class="state-center"><div class="m-spinner"></div></div>
+
+      <div v-else-if="!store.feed.length" class="am-empty">
+        <Newspaper :size="44" aria-hidden="true" />
+        <h3>{{ t('posts.feed.empty.title') }}</h3>
+        <p>{{ t('posts.feed.empty.text') }}</p>
+      </div>
+
+      <template v-else>
+        <PostCard
+          v-for="p in store.feed"
+          :key="p._id"
+          :post="p"
+          @delete="onDelete"
+          @close-event="onCloseEvent"
+          @like="onLike"
+          @save="po => store.toggleSave(po._id)"
         />
-      </div>
-
-      <div v-if="tab === 'event'" class="filter-field sort-field">
-        <label>{{ t('posts.filters.sortLabel') }}</label>
-        <select v-model="filters.sort" @change="reload">
-          <option value="date">{{ t('posts.filters.sortDate') }}</option>
-          <option value="proximity" :disabled="!filters.near">{{ t('posts.filters.sortProximity') }}</option>
-        </select>
-      </div>
-
-      <button type="button" class="btn btn-ghost btn-sm mt-2" @click="resetFilters">{{ t('posts.filters.reset') }}</button>
+        <InfiniteSentinel :active="hasMore" :loading="loadingMore" @trigger="loadMore" />
+      </template>
     </div>
-
-    <div class="section-separator"></div>
-
-    <div v-if="infiniteLoading" class="state-center mt-4"><div class="m-spinner"></div></div>
-
-    <div v-else-if="!store.feed.length" class="state-center mt-4">
-      <div style="font-size:3rem; display:flex; justify-content:center"><Newspaper :size="48" /></div>
-      <h3>{{ t('posts.feed.empty.title') }}</h3>
-      <p class="text-muted mt-1">{{ t('posts.feed.empty.text') }}</p>
-    </div>
-
-    <StaggerList v-else class="posts-list mt-4 -mx-4 sm:mx-0">
-      <PostCard
-        v-for="(p, i) in store.feed"
-        :key="p._id"
-        :post="p"
-        :style="{ '--i': i }"
-        @delete="onDelete"
-        @close-event="onCloseEvent"
-        @respond="onRespond"
-        @like="onLike"
-        @save="po => store.toggleSave(po._id)"
-        @comment="onComment"
-        @delete-comment="onDeleteComment"
-        @attend="onAttend"
-      />
-      <InfiniteSentinel :active="hasMore" :loading="loadingMore" @trigger="loadMore" />
-    </StaggerList>
     </PullToRefresh>
     </div>
   </div>
 </template>
 
 <script setup>
-import PageHeader from '../components/PageHeader.vue'
   import { computed, onMounted, onBeforeUnmount, reactive, ref, watch } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { useRoute, useRouter } from 'vue-router'
-  import { MessageCircle, Newspaper, MapPin, Map as MapIcon, X, Filter, ChevronDown, Check } from 'lucide-vue-next'
+  import { Newspaper, MapPin, Globe, X, Check, Search, Tag, Plus, Minus, Pencil, MessageSquare, Users, Flag, SlidersHorizontal } from 'lucide-vue-next'
+  import { RouterLink } from 'vue-router'
+  import PageHeader from '../components/PageHeader.vue'
+  import UserAvatar from '../components/UserAvatar.vue'
+  import '../assets/weather-simple.css'
+  import '../assets/fishing-simple.css'
+  import '../assets/amici-simple.css'
   import { toInitials } from '../utils/initials.js'
   import { normalizeTag } from '../utils/hashtags.js'
   import { usePostStore } from '../stores/posts.js'
@@ -180,9 +147,7 @@ import PageHeader from '../components/PageHeader.vue'
   import { useAuthStore } from '../stores/auth.js'
   import { useUserStore } from '../stores/users.js'
   import { useInfiniteScroll } from '../composables/useInfiniteScroll.js'
-  import { useDismissable } from '../composables/useDismissable.js'
   import PullToRefresh from '../components/motion/PullToRefresh.vue'
-  import StaggerList from '../components/motion/StaggerList.vue'
   import StoriesRail from '../components/StoriesRail.vue'
   import PostCard from '../components/post/PostCard.vue'
   import LocationPicker from '../components/form/LocationPicker.vue'
@@ -197,16 +162,33 @@ import PageHeader from '../components/PageHeader.vue'
   const userStore = useUserStore()
 
   const TABS = [
-    { id: 'post', label: 'posts.tabs.forYou' },
-    { id: 'friends', label: 'posts.tabs.friends' },
-    { id: 'groups', label: 'posts.tabs.groups' },
-    { id: 'event', label: 'posts.tabs.events' },
-    { id: 'saved', label: 'posts.tabs.saved' }
+    { id: 'post', label: 'amici.feed.tabs.forYou' },
+    { id: 'friends', label: 'amici.feed.tabs.friends' },
+    { id: 'groups', label: 'amici.feed.tabs.groups' },
+    { id: 'event', label: 'amici.feed.tabs.event' },
+    { id: 'saved', label: 'amici.feed.tabs.saved' }
   ]
   const tab = ref('post')
-  const tabMenuOpen = ref(false)
-  const tabMenuWrap = ref(null)
-  const showFilters = ref(false)
+  // Cerca tra i racconti è una schermata sua: sta nell'indirizzo (/feed?cerca=1), così «Indietro» la chiude.
+  const showFilters = computed(() => route.query.cerca === '1')
+  const VIS = [
+    { id: '', label: 'amici.search.visAll' },
+    { id: 'public', label: 'amici.search.visPublic' },
+    { id: 'group', label: 'amici.search.visGroup' },
+    { id: 'private', label: 'amici.search.visPrivate' }
+  ]
+  const RADII = [1, 5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200]
+  const radiusIdx = computed(() => { const i = RADII.findIndex(r => r >= filters.radiusKm); return i < 0 ? RADII.length - 1 : i })
+  function stepRadius(d) { filters.radiusKm = RADII[Math.min(RADII.length - 1, Math.max(0, radiusIdx.value + d))]; reload() }
+  function setVisibility(v) { filters.visibility = v; reload() }
+  function setSort(v) { filters.sort = v; reload() }
+  function openFilters() { router.push({ path: '/feed', query: { ...route.query, cerca: '1' } }) }
+  const tagText = ref('')
+  function applyTag() {
+    const n = normalizeTag(tagText.value)
+    router.replace({ path: '/feed', query: { ...route.query, tag: n || undefined } })
+  }
+  const composeTo = computed(() => ({ path: '/post/new', query: tab.value === 'event' ? { type: 'event' } : {} }))
   const filters = reactive({
     visibility: '',
     dateFrom: '',
@@ -220,8 +202,9 @@ import PageHeader from '../components/PageHeader.vue'
   // Filtro per hashtag: vive nell'URL (/feed?tag=spigola), così il link dal testo
   // di un post/commento, il tasto indietro e la condivisione funzionano da soli.
   const activeTag = computed(() => normalizeTag(Array.isArray(route.query.tag) ? route.query.tag[0] : route.query.tag))
-  function clearTag() { router.replace({ path: '/feed' }) }
-  watch(activeTag, (next, prev) => { if (next !== prev) reload() })
+  function clearTag() { tagText.value = ''; const q = { ...route.query }; delete q.tag; router.replace({ path: '/feed', query: q }) }
+  watch(activeTag, (next, prev) => { tagText.value = next ? `#${next}` : ''; if (next !== prev) reload() })
+  tagText.value = activeTag.value ? `#${activeTag.value}` : ''
 
   const authorQuery = ref('')
   const selectedAuthor = ref(null)
@@ -288,10 +271,7 @@ import PageHeader from '../components/PageHeader.vue'
   const refreshing = ref(false)
   async function doRefresh() { refreshing.value = true; try { await Promise.all([reload(), stories.fetchRail()]) } finally { refreshing.value = false } }
 
-  const currentTabLabel = computed(() => t(TABS.find(x => x.id === tab.value)?.label || 'nav.community'))
   const initials = computed(() => toInitials(auth.user?.displayName || auth.user?.email || '?'))
-  function pickTab(id) { tabMenuOpen.value = false; setTab(id) }
-  useDismissable(tabMenuOpen, tabMenuWrap)
 
   function setTab(value) {
     tab.value = value
@@ -370,140 +350,13 @@ import PageHeader from '../components/PageHeader.vue'
 
   // La creazione del post sta in una pagina dedicata.
   function openCompose(replace = false) {
-    const to = { path: '/post/new', query: tab.value === 'event' ? { type: 'event' } : {} }
+    const to = composeTo.value
     return replace === true ? router.replace(to) : router.push(to)
   }
   async function onDelete(post) { await store.deletePost(post._id) }
   async function onCloseEvent(post) { await store.setEventStatus(post._id, 'closed') }
-  async function onRespond(post, message) { await store.respond(post._id, message) }
   async function onLike(post) { await store.toggleLike(post._id, auth.user?._id) }
-  async function onComment(post, message, parentId) { await store.addComment(post._id, message, parentId) }
-  async function onDeleteComment(post, comment) { await store.deleteComment(post._id, comment._id) }
-  async function onAttend(post, status, guests) { await store.setAttendance(post._id, status, guests) }
 </script>
-
 <style scoped>
-  .tag-filter { @apply flex px-4 pt-2; }
-  .tag-filter-chip { @apply inline-flex items-center gap-1 rounded-full border border-ocean text-ocean-text text-sm font-bold pl-3 pr-1; background: var(--ocean-glow); }
-  .tag-filter-x { @apply inline-flex items-center justify-center min-w-[48px] min-h-[48px] -my-2 bg-transparent border-none text-ocean-text cursor-pointer; }
-  /* Il <main> è overflow-hidden (pagina a scroll interno): senza margine in alto
-     il badge della chat (-top-1.5) e il puntino della campanella vengono tagliati. */
-  .feed-page { display: flex; flex-direction: column; min-height: 0; padding-top: 0; }
-  .feed-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; margin: 0 -1rem; padding: 0 1rem; }
-  /* La lista scorre fino al bordo (dietro la barra fissa); il padding finale tiene raggiungibile l'ultimo post. */
-  @media (max-width: 767px) { .feed-scroll { padding-bottom: calc(var(--bottom-nav-h) + 1rem + env(safe-area-inset-bottom) * 0.3); } }
-  @media (min-width: 640px) { .feed-scroll { margin: 0 -1.5rem; padding: 0 1.5rem; } }
-  .posts-list {
-    @apply flex flex-col gap-5;
-  }
-
-  .tab-title-wrap { position: relative; display: inline-block; }
-  .tab-title { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; padding: 0; min-height: 48px; }
-  .tab-title svg { color: rgb(var(--color-ocean-text)); transition: transform var(--motion-fast); }
-  .tab-title svg.flip { transform: rotate(180deg); }
-  .tab-menu { position: absolute; left: 0; top: calc(100% + 4px); z-index: 120; min-width: 200px; padding: 6px; background: var(--surface); border: 1px solid var(--border-light); border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
-  .tab-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; background: none; border: 0; border-radius: 12px; color: var(--foam); font-family: var(--font-sans); font-size: 0.882rem; font-weight: 600; cursor: pointer; text-align: left; }
-  .tab-menu-item:hover { background: var(--surface-2); }
-  .tab-menu-item.on { color: rgb(var(--color-ocean-text)); font-weight: 800; }
-  .chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    @apply inline-flex items-center shrink-0 min-h-[48px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
-  }
-  .chip.active { @apply bg-ocean border-ocean text-on-primary; }
-
-  .ph-icon {
-    @apply relative flex items-center justify-center w-12 h-12 rounded-xl text-foam bg-surface border border-border cursor-pointer no-underline;
-  }
-  .ph-icon.active { @apply text-ocean-text border-ocean; }
-  .ph-count {
-    @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-xs font-bold inline-flex items-center justify-center;
-  }
-
-  .section-separator {
-    @apply border-t border-border my-3;
-  }
-
-  .filters-panel {
-    @apply flex flex-col gap-3 pt-3 pb-1;
-  }
-
-  .filters-desc {
-    @apply text-sm text-muted;
-  }
-
-  .filters-grid {
-    @apply flex flex-wrap items-end gap-4;
-  }
-
-  .filter-field {
-    @apply flex flex-col gap-1.5;
-  }
-
-  .filter-field label {
-    @apply text-xs font-medium text-muted;
-  }
-
-  .filter-field select,
-  .filter-field input[type="date"],
-  .filter-field input[type="number"],
-  .filter-field input[type="text"] {
-    @apply text-sm w-auto;
-  }
-
-  .author-filter {
-    @apply relative;
-  }
-
-  .author-filter input {
-    @apply text-sm;
-  }
-
-  .chip {
-    @apply inline-flex items-center gap-1.5 text-xs bg-surface-2 border border-border rounded-full px-3 py-1.5;
-  }
-
-  .chip button {
-    @apply bg-transparent border-none cursor-pointer text-muted flex items-center;
-  }
-
-  .author-results {
-    @apply absolute top-full left-0 mt-1 flex flex-col bg-surface-2 border border-border rounded-sm shadow-lg z-10 min-w-[180px] max-h-48 overflow-y-auto;
-  }
-
-  .author-result-row {
-    @apply text-sm text-left bg-transparent border-none cursor-pointer px-3 py-2 hover:bg-surface;
-  }
-
-  .date-range {
-    @apply flex items-center gap-2;
-  }
-
-  .date-range-sep {
-    @apply text-xs text-muted;
-  }
-
-  .location-buttons {
-    @apply flex items-center flex-wrap gap-2;
-  }
-
-  .radius-field {
-    @apply min-w-[180px];
-  }
-
-  .radius-field input[type="range"] {
-    @apply w-full;
-  }
-
-  .sort-field {
-    @apply w-full;
-  }
-
-  .sort-field select {
-    @apply w-auto;
-  }
-
-  .location-picker-wrap {
-    @apply flex flex-col gap-2 mt-1;
-  }
+  .feed-page { display: flex; flex-direction: column; min-height: 0; padding-top: 0; flex: 1; }
 </style>

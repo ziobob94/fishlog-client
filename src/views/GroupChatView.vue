@@ -1,67 +1,44 @@
 <template>
-  <div class="chat-fullheight">
-    <div class="page-header chat-thread-header pt-4">
-      <RouterLink to="/chat" class="icon-btn" :aria-label="t('common.back')"><ArrowLeft :size="18" /></RouterLink>
-      <button v-if="group" type="button" class="chat-header-info" @click="manageOpen = !manageOpen">
-        <span class="conversation-avatar-placeholder group-avatar"><UsersRound :size="20" /></span>
-        <span class="chat-header-text">
-          <span class="chat-header-name">{{ group.name }}</span>
-          <span class="chat-header-email">{{ t('chat.group.membersCount', { n: group.members?.length || 0 }) }}</span>
-        </span>
-      </button>
-      <h2 v-else>...</h2>
-      <button v-if="group" type="button" class="icon-btn ml-auto" :title="t('chat.group.manageMembers')" @click="manageOpen = !manageOpen">
-        <Settings :size="18" />
-      </button>
+  <!-- Gestisci la chat (F21) -->
+  <div v-if="manageOpen && group" class="chat-page">
+    <PageHeader :title="group.name" :subtitle="t('amici.chatManage.sub', { n: group.members?.length || 0 }, group.members?.length || 0)" back tone="amici" />
+    <div class="am am-bar-sm am-manage">
+    <button type="button" class="sx-btn sx-btn-main" @click="manageOpen = false"><MessageSquare :size="24" aria-hidden="true" /> {{ t('amici.chatManage.open') }}</button>
+
+    <div v-if="group.isOwner">
+      <label for="group-rename" class="fs-lab">{{ t('amici.chatManage.name') }}</label>
+      <input id="group-rename" v-model="renameValue" type="text" class="fs-inp" :placeholder="t('chat.group.renamePlaceholder')" maxlength="60" autocomplete="off" />
+      <button type="button" class="sx-btn" style="margin-top:12px" :disabled="!renameValue.trim() || renaming" @click="rename"><Check :size="20" aria-hidden="true" /> {{ t('amici.chatManage.saveName') }}</button>
     </div>
 
-    <div v-if="loadError" class="error-banner"><AlertTriangle :size="16" /> {{ loadError }}</div>
+    <h2 class="am-h">{{ t('amici.chatManage.who') }}</h2>
+    <ul class="am-people">
+      <AmPerson v-for="m in group.members" :key="m._id" :user="m" :sub="m._id === auth.user?._id ? (group.isOwner ? t('amici.chatManage.youManage') : t('amici.chatManage.you')) : (m._id === group.owner ? t('amici.chatManage.manages') : (m.location?.name || ''))" :to="m._id === auth.user?._id ? null : `/users/${m._id}`">
+        <button v-if="group.isOwner && m._id !== auth.user?._id" type="button" class="am-pill am-pill-dg" :aria-label="`${t('amici.chatManage.remove')}: ${m.displayName || m.email}`" @click="removeMember(m)">{{ t('amici.chatManage.remove') }}</button>
+      </AmPerson>
+    </ul>
 
-    <template v-else-if="group">
-      <div v-if="manageOpen" class="manage-panel card">
-        <div v-if="group.isOwner" class="rename-row">
-          <input v-model="renameValue" type="text" :placeholder="t('chat.group.renamePlaceholder')" maxlength="60" />
-          <button type="button" class="btn btn-secondary btn-sm" :disabled="!renameValue.trim() || renaming" @click="rename">
-            {{ t('chat.group.save') }}
-          </button>
-        </div>
-
-        <div class="members-list">
-          <div v-for="m in group.members" :key="m._id" class="member-row">
-            <div class="member-info">
-              <img alt="" v-if="m.avatar" :src="m.avatar" class="mini-avatar" />
-              <span v-else class="mini-placeholder">{{ initials(m) }}</span>
-              <span class="member-name">{{ m.displayName || m.email }}</span>
-              <span v-if="m._id === group.owner" class="badge badge-sand shrink-0" style="font-size:0.9rem">{{ t('chat.group.owner') }}</span>
-            </div>
-            <button
-              v-if="group.isOwner && m._id !== auth.user?._id"
-              class="btn btn-ghost btn-sm shrink-0" :title="t('chat.group.removeMember')"
-              @click="removeMember(m)"
-            ><X :size="14" /></button>
-          </div>
-        </div>
-
-        <template v-if="group.isOwner && addableFriends.length">
-          <label class="members-label">{{ t('chat.group.addMembers') }}</label>
-          <div class="friends-list">
-            <div v-for="f in addableFriends" :key="f._id" class="member-row">
-              <div class="member-info">
-                <img alt="" v-if="f.avatar" :src="f.avatar" class="mini-avatar" />
-                <span v-else class="mini-placeholder">{{ initials(f) }}</span>
-                <span class="member-name">{{ f.displayName || f.email }}</span>
-              </div>
-              <button class="btn btn-secondary btn-sm shrink-0" @click="addMember(f)">{{ t('chat.group.add') }}</button>
-            </div>
-          </div>
-        </template>
-
-        <button type="button" class="btn btn-ghost mt-2" @click="leave">{{ t('chat.group.leave') }}</button>
-      </div>
-
-      <ChatThread :conversation-id="conversationId" show-sender-names />
+    <template v-if="group.isOwner && addableFriends.length">
+      <button type="button" class="sx-btn" :aria-expanded="addOpen" @click="addOpen = !addOpen"><Plus :size="20" aria-hidden="true" /> {{ t('amici.chatManage.addFriend') }}</button>
+      <ul v-if="addOpen" class="am-people" :aria-label="t('chat.group.addMembers')">
+        <AmPerson v-for="f in addableFriends" :key="f._id" :user="f" :sub="f.location?.name || ''">
+          <button type="button" class="am-pill" @click="addMember(f)">{{ t('chat.group.add') }}</button>
+        </AmPerson>
+      </ul>
     </template>
 
+    <button type="button" class="sx-btn am-btn-dg" @click="leave"><LogOut :size="20" aria-hidden="true" /> {{ t('amici.chatManage.leave') }}</button>
+    </div>
+  </div>
+
+  <!-- La chat di gruppo -->
+  <div v-else class="chat-page">
+    <PageHeader :title="group?.name || '…'" :subtitle="group ? t('amici.chatManage.sub', { n: group.members?.length || 0 }, group.members?.length || 0) : ''" back="/chat" tone="amici" />
+    <div v-if="loadError" class="error-banner"><AlertTriangle :size="16" /> {{ loadError }}</div>
+    <div v-else-if="group" class="chat-body">
+      <button type="button" class="sx-btn" @click="manageOpen = true"><Settings :size="20" aria-hidden="true" /> {{ t('amici.chatManage.manage') }}</button>
+      <ChatThread :conversation-id="conversationId" show-sender-names :partner="group.name" />
+    </div>
     <div v-else class="state-center"><div class="m-spinner"></div></div>
   </div>
 </template>
@@ -70,9 +47,14 @@
 import { confirmDialog } from '../composables/useConfirm.js'
 import { toInitials } from '../utils/initials.js'
   import { ref, computed, onMounted } from 'vue'
-  import { useRoute, useRouter, RouterLink } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
   import { useI18n } from 'vue-i18n'
-  import { AlertTriangle, ArrowLeft, UsersRound, Settings, X } from 'lucide-vue-next'
+  import { AlertTriangle, Settings, Check, Plus, LogOut, MessageSquare } from 'lucide-vue-next'
+  import PageHeader from '../components/PageHeader.vue'
+  import AmPerson from '../components/amici/AmPerson.vue'
+  import '../assets/weather-simple.css'
+  import '../assets/fishing-simple.css'
+  import '../assets/amici-simple.css'
   import { useChatStore } from '../stores/chat.js'
   import { useFriendStore } from '../stores/friends.js'
   import { useAuthStore } from '../stores/auth.js'
@@ -91,6 +73,7 @@ import { toInitials } from '../utils/initials.js'
   const group = ref(null)
   const loadError = ref('')
   const manageOpen = ref(false)
+  const addOpen = ref(false)
   const renameValue = ref('')
   const renaming = ref(false)
 
@@ -164,91 +147,9 @@ return toInitials(n)
     friendStore.fetchFriends()
   })
 </script>
-
 <style scoped>
-  div.page-header {
-    @apply flex items-center gap-4 mb-4;
-  }
-
-  .chat-thread-header {
-    @apply border-b border-border pb-4 justify-start shrink-0;
-  }
-
-  .chat-header-info {
-    @apply flex items-center gap-2.5 no-underline text-inherit min-w-0 bg-transparent border-none cursor-pointer text-left p-0;
-  }
-
-  .chat-header-text {
-    @apply flex flex-col min-w-0;
-  }
-
-  .chat-header-name {
-    @apply font-semibold text-foam truncate;
-  }
-
-  .chat-header-email {
-    @apply text-xs text-muted truncate;
-  }
-
-  .error-banner {
-    @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4 inline-flex items-center gap-2 shrink-0;
-  }
-
-  .icon-btn {
-    @apply flex items-center justify-center w-12 h-12 rounded-xl text-foam bg-surface border border-border cursor-pointer hover:border-ocean transition-colors shrink-0;
-  }
-
-  .conversation-avatar-placeholder {
-    @apply w-10 h-10 rounded-full border border-ocean text-ocean-text flex items-center justify-center text-sm font-bold shrink-0;
-    background: var(--ocean-glow);
-  }
-
-  .group-avatar {
-    @apply text-sand border-sand;
-    background: rgb(var(--color-sand) / 0.15);
-  }
-
-  .chat-fullheight {
-    @apply flex flex-col flex-1 min-h-0;
-  }
-
-  .manage-panel {
-    @apply flex flex-col gap-1.5 mb-3 shrink-0 max-h-64 overflow-y-auto;
-  }
-
-  .rename-row {
-    @apply flex gap-2 mb-2;
-  }
-  .rename-row input {
-    @apply flex-1 text-sm;
-  }
-
-  .members-label {
-    @apply mt-2 text-sm font-medium text-foam;
-  }
-
-  .members-list, .friends-list {
-    @apply flex flex-col gap-0.5;
-  }
-
-  .member-row {
-    @apply flex items-center justify-between gap-2 py-1.5;
-  }
-
-  .member-info {
-    @apply flex items-center gap-2 text-sm text-foam min-w-0 flex-1;
-  }
-
-  .member-name {
-    @apply truncate flex-1 min-w-0;
-  }
-
-  .mini-avatar {
-    @apply w-9 h-9 rounded-full object-cover shrink-0;
-  }
-
-  .mini-placeholder {
-    @apply w-9 h-9 rounded-full border border-ocean text-ocean-text flex items-center justify-center text-xs font-bold shrink-0;
-    background: var(--ocean-glow);
-  }
+  .am-manage { flex: 1; min-height: 0; overflow-y: auto; width: 100%; }
+  .chat-page { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .chat-body { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; max-width: 640px; margin-top: 4px; }
+  .error-banner { @apply bg-danger/10 border border-danger rounded-sm text-danger-text px-4 py-3 mb-4 inline-flex items-center gap-2; }
 </style>
