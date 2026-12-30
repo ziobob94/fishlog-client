@@ -179,5 +179,5 @@
 .mk-full-wave { display: block; margin: 0 -16px; width: calc(100% + 32px); height: 20px; }
 
 /* Barra fissa sopra la barra in basso dell'app (le pagine del mercatino con la barra dell'app sempre visibile) */
-.fs-bar.mk-bar-up { bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); z-index: 30; }
-@media (min-width: 768px) { .fs-bar.mk-bar-up { bottom: 0; } }
+/* La barra comune si nasconde da sola quando c'è una barra fissa (main.css): `.mk-bar-up` resta per i riferimenti ma non sposta più niente. */
+.fs-bar.mk-bar-up { bottom: 0; z-index: 30; }

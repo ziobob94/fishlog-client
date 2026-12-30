@@ -114,6 +114,7 @@ import '../assets/weather-simple.css'
 import '../assets/fishing-simple.css'
 import '../assets/giornate-simple.css'
 import PageHeader from '../components/PageHeader.vue'
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import Fishy from '../components/Fishy.vue'
 import SpeciesTile from '../components/giornate/SpeciesTile.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
@@ -232,6 +233,5 @@ async function loadAll() {
 }
 watch(tab, (v) => { if (v === 'all' && !allItems.value.length) loadAll() })
 onMounted(loadSeason)
-watch(pickingMonth, v => document.documentElement.classList.toggle('no-bottom-nav', v), { immediate: true })
-onBeforeUnmount(() => document.documentElement.classList.remove('no-bottom-nav'))
+useNoBottomNav(() => pickingMonth.value)
 </script>

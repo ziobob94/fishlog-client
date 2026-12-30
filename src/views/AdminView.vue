@@ -226,6 +226,7 @@
 <script setup>
 import PlaceInput from '../components/form/PlaceInput.vue'
 import PageHeader from '../components/PageHeader.vue'
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import IoYesNo from '../components/io/IoYesNo.vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
@@ -250,11 +251,8 @@ const router = useRouter()
 // Le parti della gestione stanno tutte su /admin e si distinguono dal «?parte=» (la rotta non cambia)
 const parte = computed(() => String(route.query.parte || ''))
 const to = p => ({ path: '/admin', query: { parte: p } })
-// La rotta di gestione non ha l'intestazione propria: sul telefono nascondo quella di prima per non averne due
-onMounted(() => document.documentElement.classList.add('io-own-header'))
-onBeforeUnmount(() => { document.documentElement.classList.remove('io-own-header'); document.documentElement.classList.remove('no-bottom-nav') })
 // Con il bottone «Salva» fisso in basso la barra di navigazione si nasconde
-watch(parte, p => document.documentElement.classList.toggle('no-bottom-nav', p === 'server' || p === 'legge'), { immediate: true })
+useNoBottomNav(() => parte.value === 'server' || parte.value === 'legge')
 const initialsOf = u => firstLetter(u.displayName || u.email)
 const TONES = ['#c8431b', '#0f6b72', '#7a4a2a', '#2a7135', '#8a5a00', '#6b3f8a']
 const toneFor = u => TONES[[...(u._id || u.email || '?')].reduce((h, c) => h + c.charCodeAt(0), 0) % TONES.length]

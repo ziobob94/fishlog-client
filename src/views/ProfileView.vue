@@ -307,6 +307,7 @@ import {
   BarChart3, MessageSquare, Heart, UserRound
 } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import PasswordInput from '../components/PasswordInput.vue'
 import IoYesNo from '../components/io/IoYesNo.vue'
 import FishyAsk from '../components/FishyAsk.vue'
@@ -345,8 +346,7 @@ const unread = computed(() => notifStore.unreadCount)
 
 // Le pagine con il bottone «Salva» fisso in basso nascondono la barra di navigazione
 const SAVE_BAR = ['notifications', 'negozio', 'gusti']
-watch(section, s => document.documentElement.classList.toggle('no-bottom-nav', SAVE_BAR.includes(s)), { immediate: true })
-onBeforeUnmount(() => document.documentElement.classList.remove('no-bottom-nav'))
+useNoBottomNav(() => SAVE_BAR.includes(section.value))
 
 // ── I1: numeri accanto alla foto ──
 const counts = ref(null)

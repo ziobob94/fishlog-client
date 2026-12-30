@@ -303,7 +303,8 @@ function onUp(e) {
 function onCancel() { endGesture(); pauseHold(false) }
 
 async function like() {
-  current.value.liked = await store.toggleLike(current.value._id)
+  const liked = await store.toggleLike(current.value._id)
+  if (liked !== null) current.value.liked = liked
 }
 
 async function sendReply() {

@@ -365,7 +365,15 @@ textarea.fl-inp { min-height: 96px; resize: none; line-height: 1.45; padding: 14
 .section-label { font-family: var(--font-sans); }
 
 /* Pagine con un bottone fisso in basso: la barra di navigazione si nasconde (SessionView) */
-html.no-bottom-nav .bottom-nav { display: none; }
+/* UNA SOLA REGOLA per nascondere la barra in basso (vedi composables/useNoBottomNav.js): con una barra fissa con un'azione
+   («Salva», «Pubblica», «Manda»…) o con la classe messa da useNoBottomNav la barra comune sparisce, e la pagina non lascia lo spazio vuoto. */
+html.no-bottom-nav .bottom-nav, html:has(.fs-bar) .bottom-nav { display: none; }
+@media (max-width: 767px) {
+  .app-foot.has-nav { padding-bottom: calc(var(--bottom-nav-h) + 0.5rem + env(safe-area-inset-bottom) * 0.3); }
+  html.no-bottom-nav .app-foot.has-nav { padding-bottom: 0.5rem; }
+  /* con «Salva» o simili fissi in basso */
+  html:has(.fs-bar) .app-foot, html:has(.fs-bar) .app-foot.has-nav { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
 
 /* Ogni icona ha la sua parola: i bottoni con la sola icona mostrano sotto la propria etichetta (aria-label).
    Altezza almeno 48 px; la parola sta in 15 px (0.88rem). */

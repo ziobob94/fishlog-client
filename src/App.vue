@@ -30,12 +30,13 @@
     >
       <AppTopbar :class="{ 'max-md:hidden': route.meta.ownHeader }" @toggle-sidebar="toggleSidebar" />
       <main
-        class="flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 min-w-0"
-        :class="[isFullHeight ? ['flex flex-col min-h-0 overflow-hidden', route.meta.ownHeader ? 'max-md:pt-4' : ''] : (route.meta.ownHeader ? 'pt-4 pb-8 md:py-8' : 'pt-3 pb-8 md:py-8'), showBottomNav && !isFullHeight ? 'pb-[calc(var(--bottom-nav-h)+1.5rem+env(safe-area-inset-bottom)*0.3)] md:pb-8' : '']"
+        class="app-main flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 min-w-0"
+        :class="[isFullHeight ? ['flex flex-col min-h-0 overflow-hidden', route.meta.ownHeader ? 'max-md:pt-4' : ''] : (route.meta.ownHeader ? 'pt-4 pb-8 md:py-8' : 'pt-3 pb-8 md:py-8')]"
       >
         <PageTransition />
       </main>
-      <LegalFooter v-if="!isFullHeight" />
+      <!-- Il piè di pagina legale sta SOPRA le barre fisse: lascia lo spazio della barra in basso o di «Salva» (main.css, .app-foot) -->
+      <div v-if="!isFullHeight" class="app-foot" :class="{ 'has-nav': showBottomNav }"><LegalFooter /></div>
     </div>
 
     <AppBottomNav v-if="showBottomNav" />

@@ -43,7 +43,7 @@ const route = useRoute()
 // Casa resta accesa anche in «Che tempo fa», «I miei posti» e «Dove ho pescato», che si aprono da lì
 const isHome = computed(() => route.path === '/' || /^\/(meteo|posti|dove-ho-pescato)(\/|$)/.test(route.path))
 // Amici raggruppa feed, bacheca, chat, gruppi e amici
-const isCommunity = computed(() => /^\/(feed|board|chat|groups|friends|users)/.test(route.path))
+const isCommunity = computed(() => /^\/(feed|chat|groups|friends|users)/.test(route.path))
 
 const newSessionTarget = computed(() =>
   sessions.ongoing

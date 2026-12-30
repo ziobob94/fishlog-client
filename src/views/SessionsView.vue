@@ -62,6 +62,7 @@
 
 <script setup>
 import PageHeader from '../components/PageHeader.vue'
+import { useNoBottomNav } from '../composables/useNoBottomNav.js'
 import Fishy from '../components/Fishy.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -108,8 +109,7 @@ const nowSub = computed(() => {
 
 // D10 si apre sulla stessa pagina (?scegli=1): «Indietro» del telefono torna all'elenco
 const filtersOpen = computed(() => route.query.scegli === '1')
-watch(filtersOpen, v => document.documentElement.classList.toggle('no-bottom-nav', v), { immediate: true })
-onBeforeUnmount(() => document.documentElement.classList.remove('no-bottom-nav'))
+useNoBottomNav(() => filtersOpen.value)
 function openFilters() { router.push({ path: route.path, query: { ...route.query, scegli: '1' } }) }
 function closeFilters() {
   if (window.history.state?.back) router.back()

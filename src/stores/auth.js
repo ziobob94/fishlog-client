@@ -23,6 +23,8 @@ export const useAuthStore = defineStore('auth', () => {
     user.value  = null
     localStorage.removeItem('fl_token')
     localStorage.removeItem('fl_user')
+    // Le copie locali delle gare contengono i nomi dei concorrenti: chi esce non le lascia sul telefono
+    for (const k of Object.keys(localStorage)) if (k.startsWith('fl_fipsas_')) localStorage.removeItem(k)
     delete api.defaults.headers.common['Authorization']
     useOfflineStore().outbox = [] // la coda dell'utente uscito non deve restare visibile
   }

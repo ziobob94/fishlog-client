@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import api from '../utils/api.js'
+import { senzaErrori } from '../utils/offlineAction.js'
 
 export const usePostStore = defineStore('posts', () => {
   const feed       = ref([])
@@ -58,7 +59,8 @@ export const usePostStore = defineStore('posts', () => {
   const keepSaved = (id, data) => ({ ...data, saved: feed.value.find(p => p._id === id)?.saved ?? current.value?.saved ?? false })
 
   async function toggleSave(id) {
-    const { data } = await api.post(`/posts/${id}/save`)
+    const data = await senzaErrori(() => api.post(`/posts/${id}/save`).then(r => r.data))
+    if (!data) return null
     const post = feed.value.find(p => p._id === id)
     if (post) post.saved = data.saved
     if (current.value?._id === id) current.value.saved = data.saved
@@ -110,7 +112,8 @@ export const usePostStore = defineStore('posts', () => {
   // aggiungendo/togliendo l'id dell'utente corrente, così la UI resta
   // coerente sia appena caricata la bacheca sia dopo un toggle.
   async function toggleLike(id, myUserId) {
-    const { data } = await api.post(`/posts/${id}/like`)
+    const data = await senzaErrori(() => api.post(`/posts/${id}/like`).then(r => r.data))
+    if (!data) return null
     const apply = (post) => {
       if (!post) return
       post.likes = data.liked

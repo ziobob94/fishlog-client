@@ -23,7 +23,9 @@
 		"uploadTimeout": "Caricamento troppo lento. Controlla la connessione e riprova.",
 		"retry": "Riprova",
 		"confirm": "Conferma",
-		"loadError": "Non riesco a caricare questa pagina. Riprova tra un attimo."
+		"loadError": "Non riesco a caricare questa pagina. Riprova tra un attimo.",
+		"noNetNotSent": "Senza internet: non è partito. Riprova quando torna.",
+		"notDone": "Non ci sono riuscito. Riprova tra un attimo."
 	},
 	"nav": {
 		"mainNavigation": "Navigazione principale",
