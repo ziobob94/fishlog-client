@@ -1,6 +1,6 @@
 <template>
   <div class="notifs">
-    <PageHeader :title="t('notifications.title')" :subtitle="store.unreadCount ? t('notifications.io.unread', store.unreadCount) : ''" back />
+    <PageHeader :title="t('notifications.io.title')" :subtitle="store.unreadCount ? t('notifications.io.unread', store.unreadCount) : ''" back />
 
     <div class="io io-notifs">
       <div v-if="store.loading && !store.items.length" class="io-state"><div class="m-spinner"></div></div>

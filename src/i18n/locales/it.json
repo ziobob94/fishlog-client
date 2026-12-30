@@ -437,6 +437,7 @@
 		"unread": "Da leggere",
 		"openProfile": "Apri il profilo di {name}",
 		"io": {
+			"title": "Avvisi",
 			"new": "Nuovi",
 			"earlier": "Già visti",
 			"unread": "{count} da leggere",
