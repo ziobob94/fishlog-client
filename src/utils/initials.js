@@ -6,3 +6,8 @@ export function toInitials(name) {
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
   return (parts[0] || '?').slice(0, 2).toUpperCase()
 }
+
+// Una sola lettera, come nei disegni di Io e degli avvisi («Mauro» → M)
+export function firstLetter(name) {
+  return (String(name || '?').trim()[0] || '?').toUpperCase()
+}

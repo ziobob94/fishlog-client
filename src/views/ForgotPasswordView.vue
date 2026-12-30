@@ -1,34 +1,30 @@
 <template>
-  <div class="auth-page">
-    <div class="auth-card card">
-      <div class="auth-logo" style="display:inline-flex;align-items:center;gap:.4rem"><Fish :size="22" /> FishLog</div>
-      <h2>{{ t('forgotPassword.title') }}</h2>
-
+  <div class="io-pub">
+    <PageHeader :title="t('forgotPassword.io.title')" :subtitle="t('forgotPassword.io.subtitle')" back="/login" :fishy="false" />
+    <form class="io io-bar-pad" @submit.prevent="handleSubmit">
       <template v-if="!features.passwordAuthEnabled">
-        <p class="coming-soon">
-          <span class="badge badge-sand">{{ t('home.hub.comingSoon') }}</span>
-          {{ t('forgotPassword.disabled') }}
-        </p>
+        <p class="io-tip"><Lock :size="22" aria-hidden="true" />{{ t('forgotPassword.disabled') }}</p>
       </template>
       <template v-else-if="sent">
-        <p class="success-msg">{{ t('forgotPassword.sent') }}</p>
+        <p class="io-fishy"><Fishy expression="happy" :size="72" />{{ t('forgotPassword.io.sentFishy') }}</p>
+        <p class="io-tip ok" role="status"><Check :size="22" aria-hidden="true" />{{ t('forgotPassword.sent') }} {{ t('forgotPassword.io.spam') }}</p>
       </template>
-      <form v-else @submit.prevent="handleSubmit">
-        <p class="text-muted text-sm mb-3">{{ t('forgotPassword.text') }}</p>
-        <div class="form-group mb-2">
-          <label>{{ t('login.emailLabel') }}</label>
-          <input v-model="email" type="email" :placeholder="t('login.emailPlaceholder')" required />
+      <template v-else>
+        <p class="io-fishy"><Fishy expression="rest" :size="72" />{{ t('forgotPassword.io.fishy') }}</p>
+        <div class="io-field">
+          <label class="io-lab" for="fp-email">{{ t('forgotPassword.io.email') }}</label>
+          <input id="fp-email" v-model="email" class="io-inp" type="email" :placeholder="t('login.io.emailPlaceholder')" required autocomplete="email" />
         </div>
-        <div v-if="error" class="error-msg">{{ error }}</div>
-        <button type="submit" class="btn btn-primary w-full" :disabled="loading">
-          {{ loading ? t('forgotPassword.sending') : t('forgotPassword.submit') }}
+        <p class="io-tip ok"><Check :size="22" aria-hidden="true" />{{ t('forgotPassword.io.spamHint') }}</p>
+        <p v-if="error" class="io-err" role="alert">{{ error }}</p>
+      </template>
+      <div class="io-bar"><div class="io-bar-in">
+        <button v-if="features.passwordAuthEnabled && !sent" type="submit" class="io-main" :disabled="loading">
+          <Send :size="26" aria-hidden="true" /> {{ loading ? t('forgotPassword.sending') : t('forgotPassword.io.submit') }}
         </button>
-      </form>
-
-      <p class="auth-switch">
-        <RouterLink to="/login">{{ t('common.back') }}</RouterLink>
-      </p>
-    </div>
+        <RouterLink v-else to="/login" class="io-btn"><ArrowLeft :size="22" aria-hidden="true" /> {{ t('forgotPassword.io.backToLogin') }}</RouterLink>
+      </div></div>
+    </form>
   </div>
 </template>
 
@@ -36,9 +32,12 @@
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Fish } from 'lucide-vue-next'
+import { Send, Check, Lock, ArrowLeft } from 'lucide-vue-next'
+import PageHeader from '../components/PageHeader.vue'
+import Fishy from '../components/Fishy.vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useFeaturesStore } from '../stores/features.js'
+import '../assets/io-simple.css'
 
 const { t } = useI18n()
 const auth  = useAuthStore()
@@ -60,13 +59,3 @@ async function handleSubmit() {
   } finally { loading.value = false }
 }
 </script>
-
-<style scoped>
-.auth-page  { @apply flex items-center justify-center min-h-[80vh]; }
-.auth-card  { @apply max-w-sm w-full p-8; }
-.auth-logo  { @apply text-2xl font-extrabold mb-1; }
-.error-msg  { @apply bg-danger/10 border border-danger rounded-sm text-danger-text text-sm px-3 py-2 mb-3; }
-.success-msg { @apply bg-success/10 border border-success rounded-sm text-success text-sm px-3 py-2; }
-.auth-switch { @apply text-muted text-sm text-center mt-5; }
-.coming-soon { @apply flex items-center gap-2 text-muted text-sm; }
-</style>

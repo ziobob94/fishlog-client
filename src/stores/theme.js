@@ -8,6 +8,8 @@ function systemPreference() {
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+// «Da solo»: nessuna scelta salvata, segue il telefono anche quando cambia.
+const hasSavedMode = () => !!localStorage.getItem(STORAGE_KEY)
 const THEME_COLOR = { light: '#fff8ef', dark: '#1d1612' }
 function applyTheme(mode) {
   document.documentElement.setAttribute('data-theme', mode)
@@ -30,18 +32,31 @@ function savedTextSize() {
 export const useThemeStore = defineStore('theme', {
   state: () => ({
     mode: localStorage.getItem(STORAGE_KEY) || systemPreference(),
+    auto: !hasSavedMode(),
     textSize: savedTextSize()
   }),
   actions: {
     init() {
       applyTheme(this.mode)
       applyTextSize(this.textSize)
+      window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+        if (!this.auto) return
+        this.mode = systemPreference()
+        applyTheme(this.mode)
+      })
     },
     setMode(mode) {
       if (mode !== 'light' && mode !== 'dark') return
       this.mode = mode
+      this.auto = false
       localStorage.setItem(STORAGE_KEY, mode)
       applyTheme(mode)
+    },
+    setAuto() {
+      localStorage.removeItem(STORAGE_KEY)
+      this.auto = true
+      this.mode = systemPreference()
+      applyTheme(this.mode)
     },
     setTextSize(size) {
       if (!TEXT_SIZES.includes(size)) return
