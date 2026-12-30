@@ -1,0 +1,108 @@
+/* Gare, versione semplice (H1–H15): passi, persone, classifica, scelte, spiaggia. Si appoggia a weather-simple.css (sx-*) e fishing-simple.css (fs-*). */
+.gs-page { padding-bottom: 28px; }
+.gs-page.fs-page { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.gs-page.gs-nobar { padding-bottom: 28px; }
+.gs-top { margin: 0; color: var(--fg); font-weight: 700; line-height: 1.4; }
+.gs-h { font-family: var(--font-display); font-weight: 800; font-size: 1.4rem; line-height: 1.15; margin: 8px 0 -4px; overflow-wrap: break-word; }
+
+/* Cerchi con una cosa dentro: numero, spunta, iniziale */
+.gs-o { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; background: var(--sf2); color: var(--fg); font-weight: 800; font-size: 1.15rem; }
+.gs-o-ok { background: var(--ok); color: var(--bg); }
+.gs-o-now { background: var(--pb); color: var(--onp); }
+.gs-o-sun { background: var(--sunb); color: var(--sunt); }
+.gs-o-sea { background: var(--b-casa); color: var(--ac); }
+.gs-o-gre { background: var(--b-gare); color: var(--ok); }
+.gs-o-red { background: var(--hi); color: var(--pb); }
+.gs-o-dg { background: var(--dgb); color: var(--dg); }
+.gs-av { width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; font-weight: 800; font-size: 1.15rem; line-height: 1; }
+.gs-av-lg { width: 64px; height: 64px; font-size: 1.6rem; }
+.gs-av-0 { background: #ffc93c; color: #2b1d14; } .gs-av-1 { background: #0f6b72; color: #fff; } .gs-av-2 { background: #c8431b; color: #fff; }
+.gs-av-3 { background: #8a4b2a; color: #fff; } .gs-av-4 { background: #2a7135; color: #fff; } .gs-av-5 { background: #f9a58a; color: #2b1d14; }
+
+/* Elenco dei passi e righe */
+.gs-hi { background: var(--hi); }
+.gs-st { flex: none; font-weight: 800; text-align: right; }
+.gs-st-ok { color: var(--ok); } .gs-st-dg { color: var(--dg); } .gs-st-sun { color: var(--sunt); } .gs-st-mu { color: var(--fg2); }
+.gs-num { flex: none; width: 2ch; min-width: 28px; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1; }
+.gs-search { position: relative; display: block; }
+.gs-search > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ac); pointer-events: none; }
+.gs-search > input { padding-left: 50px; }
+.gs-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gs-tiles > div { display: grid; justify-items: center; align-content: center; gap: 2px; padding: 14px 4px; border-radius: 22px; background: var(--sf); border: 2px solid var(--bd); min-width: 0; text-align: center; }
+.gs-tiles b { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; }
+.gs-tiles span { font-weight: 800; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .gs-tiles b { font-size: 28px; } }
+:root[data-text='xlarge'] .gs-tiles { grid-template-columns: 1fr; }
+
+/* Scelte a cerchio (stato di una persona, cosa stampare) */
+.gs-choices { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gs-choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 14px; border-radius: 22px; border: 3px solid var(--bd); background: var(--sf); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.gs-choice.on { border-color: var(--pb); background: var(--hi); }
+.gs-choice:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; }
+.gs-choice:disabled { opacity: .6; cursor: default; }
+.gs-choice .sx-rt { flex: 1 1 8rem; }
+.gs-radio { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--bd2); display: inline-flex; align-items: center; justify-content: center; color: var(--onp); }
+.gs-choice.on .gs-radio { background: var(--pb); border-color: var(--pb); }
+.gs-radio svg { opacity: 0; } .gs-choice.on .gs-radio svg { opacity: 1; }
+
+/* Interruttore Sì / No */
+.gs-switch { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); }
+.gs-switch .sx-rt { flex: 1 1 10rem; }
+
+/* Spiaggia del sorteggio */
+.gs-beach { border-radius: 24px; border: 2px solid var(--bd2); overflow: hidden; background: var(--b-pesca); }
+.gs-beach-sea { height: 30px; background: var(--w1); position: relative; }
+.gs-beach-sea svg { position: absolute; left: 0; bottom: -1px; width: 100%; height: 14px; display: block; }
+.gs-beach-spots { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 14px; justify-content: center; }
+.gs-spot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--fg); background: var(--sf); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; }
+.gs-spot.on { background: var(--fg); color: var(--bg); }
+
+/* Classifica */
+.gs-rank { list-style: none; margin: 0; padding: 0; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); overflow: hidden; }
+.gs-rank > li { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 14px; border-top: 2px solid var(--bd); min-width: 0; }
+.gs-rank > li:first-child { border-top: 0; }
+.gs-rank > li.top { background: var(--sunb); }
+.gs-rank > li.me { background: var(--hi); }
+.gs-rank .gs-num { font-size: 1.7rem; }
+.gs-rank .sx-rt { flex: 1 1 6rem; min-width: 0; }
+.gs-rank .sx-rt > span { font-size: .95rem; }
+.gs-rank > li { gap: 10px; }
+.gs-rank .gs-pen { flex: none; min-width: 2ch; text-align: right; font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1; }
+.gs-rank .gs-pen small { display: block; font-family: var(--font-body, inherit); font-size: .85rem; font-weight: 700; color: var(--fg2); margin-top: 2px; }
+.gs-tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; border: 2px dashed var(--sunt); color: var(--sunt); font-size: .9rem; font-weight: 800; line-height: 1.5; vertical-align: middle; }
+.gs-tag-dg { border-color: var(--dg); color: var(--dg); }
+.gs-cards { display: grid; gap: 12px; }
+.gs-cards .sx-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gs-cards .sx-card li { display: flex; gap: 10px; align-items: baseline; }
+.gs-cards .sx-card li > span:first-child { width: 2.2ch; text-align: right; color: var(--fg2); font-weight: 800; flex: none; }
+
+/* Tutte le colonne */
+.gs-scroll { overflow-x: auto; border-radius: 20px; border: 2px solid var(--bd); background: var(--sf); }
+.gs-tbl { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.gs-tbl th { text-align: left; font-size: .95rem; font-weight: 800; color: var(--fg2); padding: 10px 10px; border-bottom: 2px solid var(--bd); white-space: nowrap; }
+.gs-tbl td { padding: 10px; border-top: 2px solid var(--bd); vertical-align: top; }
+.gs-tbl tr:first-child td { border-top: 0; }
+.gs-tbl .n { text-align: right; font-variant-numeric: tabular-nums; }
+.gs-tbl tr.me td { background: var(--hi); }
+
+/* Stampa e link */
+.gs-sheet { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd); text-align: center; }
+.gs-paper { width: 138px; height: 176px; border-radius: 10px; border: 3px solid var(--bd2); background: var(--bg); padding: 12px 12px; display: grid; align-content: start; gap: 5px; }
+.gs-paper i { display: block; height: 7px; border-radius: 3px; background: var(--bd); }
+.gs-paper i:nth-child(even) { background: var(--bd2); opacity: .55; }
+.gs-paper i.h { height: 8px; background: var(--fg); margin: 0 14px 2px; opacity: 1; }
+.gs-qr { width: 200px; height: 200px; max-width: 100%; border-radius: 12px; overflow: hidden; background: #fff; padding: 6px; box-sizing: border-box; }
+.gs-qr svg { width: 100%; height: 100%; display: block; }
+.gs-linktxt { margin: 0; max-width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; background: var(--sf2); font-size: .95rem; font-weight: 700; white-space: nowrap; overflow-x: auto; user-select: all; }
+.gs-a4 { width: 100%; aspect-ratio: 210 / 297; border: 2px solid var(--bd2); border-radius: 12px; background: #fff; }
+
+/* Pagina per tutti (H15) */
+.gs-pub-head { position: relative; background: var(--b-gare); padding: 18px 16px 34px; text-align: center; margin: -24px -16px 0; }
+@media (min-width: 640px) { .gs-pub-head { margin: -32px -24px 0; } }
+.gs-pub-head svg.gs-wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 22px; }
+.gs-pub-title { font-family: var(--font-display); font-weight: 800; font-size: 2rem; line-height: 1.1; margin: 0; overflow-wrap: break-word; }
+
+.gs-actions { display: grid; gap: 10px; }
+.gs-del { color: var(--dg) !important; border-color: var(--dg) !important; }
+.gs-card-in { display: grid; gap: 12px; }
+.gs-field { display: block; min-width: 0; }

@@ -1,121 +1,124 @@
 <template>
-  <section>
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-      <div v-for="k in contatori" :key="k.l" class="card stat"><div class="fl-mono stat-n">{{ k.n }}</div><div class="text-xs text-muted">{{ k.l }}</div></div>
-    </div>
+  <!-- H3: chi partecipa, raggruppato per squadra. Con ?c=<id> si apre H11: c'è, assente, retrocesso, escluso. -->
+  <div v-if="persona">
+    <PageHeader :title="nomeDi(persona)" :subtitle="sottoPersona" :back="`/gare/${prova._id}/iscritti`" fishy="always" tone="gare" />
+    <main class="fs-page gs-page">
+      <p v-if="!org" class="sx-tip"><Lock :size="22" aria-hidden="true" /> <span>{{ t('gare.soloOrganizzatore') }}</span></p>
+      <ul class="gs-choices" role="radiogroup" :aria-label="t('gare.col.stato')">
+        <li v-for="s in stati" :key="s.id">
+          <button type="button" class="gs-choice m-press" :class="{ on: nuovoStato === s.id }" role="radio" :aria-checked="nuovoStato === s.id" :disabled="!org" @click="nuovoStato = s.id">
+            <span class="gs-o" :class="s.tono" aria-hidden="true"><component :is="s.icona" :size="24" /></span>
+            <span class="sx-rt"><b>{{ t(`gare.stato.${s.id}`) }}</b><span>{{ t(`gare.statoDesc.${s.id}`) }}</span></span>
+            <span class="gs-radio" aria-hidden="true"><Check :size="22" :stroke-width="3" /></span>
+          </button>
+        </li>
+      </ul>
+      <ul class="sx-kv"><li><span>{{ t('gare.col.societa') }}</span><b>{{ persona.societa || '–' }}</b></li></ul>
+      <button v-if="org && !bloccato" type="button" class="sx-btn gs-del m-press" :disabled="lavoro" @click="togli"><Trash2 :size="22" aria-hidden="true" /> {{ t('gare.chi.togli') }}</button>
+      <p v-else-if="org" class="sx-note">{{ t('gare.chi.toglierePrima') }}</p>
+    </main>
+    <div v-if="org" class="fs-bar"><div class="fs-bar-in">
+      <button type="button" class="sx-btn sx-btn-main m-press" :disabled="lavoro" @click="salvaStato"><Check :size="26" aria-hidden="true" /> {{ t('common.save') }}</button>
+    </div></div>
+  </div>
 
-    <div v-for="s in info.squadreIncomplete" :key="s.societa + s.squadra" class="avviso mb-2" role="alert">
-      {{ t('gare.iscritti.incompleta', { sq: s.squadra, societa: s.societa, n: s.componenti, tot: s.richiesti }) }}
-    </div>
+  <div v-else>
+    <PageHeader :title="t('gare.hub.chi')" :subtitle="sotto" :back="`/gare/${prova._id}`" fishy="always" tone="gare" />
+    <main class="fs-page gs-page gs-nobar">
+      <RouterLink v-if="org && !bloccato" :to="`/gare/${prova._id}/aggiungi`" class="sx-btn sx-btn-main m-press"><Plus :size="26" aria-hidden="true" /> {{ t('gare.hub.aggiungi') }}</RouterLink>
+      <p v-else-if="org" class="sx-tip"><Lock :size="22" aria-hidden="true" /> <span>{{ t('gare.iscritti.bloccato') }}</span></p>
 
-    <div class="flex flex-wrap gap-2 mb-3">
-      <input v-model="filtro" type="search" class="flex-1 min-w-[160px]" :placeholder="t('gare.iscritti.cerca')" :aria-label="t('gare.iscritti.cerca')" />
-      <template v-if="org">
-        <button class="btn btn-secondary" type="button" @click="mostraCsv = !mostraCsv">{{ t('gare.iscritti.importa') }}</button>
-        <button class="btn btn-primary" type="button" :disabled="bloccato" @click="mostraNuovo = !mostraNuovo">{{ t('gare.iscritti.aggiungi') }}</button>
-      </template>
-    </div>
-    <p v-if="bloccato && org" class="text-xs text-muted mb-2">{{ t('gare.iscritti.bloccato') }}</p>
-
-    <form v-if="mostraNuovo" class="card mb-3 grid gap-2 sm:grid-cols-5" @submit.prevent="aggiungi">
-      <input v-model="n.cognome" :placeholder="t('gare.col.cognome')" :aria-label="t('gare.col.cognome')" required />
-      <input v-model="n.nome" :placeholder="t('gare.col.nome')" :aria-label="t('gare.col.nome')" />
-      <input v-model="n.societa" :placeholder="t('gare.col.societa')" :aria-label="t('gare.col.societa')" />
-      <select v-model="n.squadra" :aria-label="t('gare.col.sq')"><option v-for="s in ['A','B','C','*']" :key="s" :value="s">{{ s }}</option></select>
-      <button class="btn btn-primary">{{ t('common.add') }}</button>
-    </form>
-
-    <div v-if="mostraCsv" class="card mb-3">
-      <p class="text-sm text-muted mb-2">{{ t('gare.iscritti.csvNota') }}</p>
-      <input type="file" accept=".csv,text/csv,text/plain" :aria-label="t('gare.iscritti.file')" @change="leggiFile" />
-      <textarea v-model="csv" rows="4" class="fl-mono mt-2 w-full" :aria-label="t('gare.iscritti.csvTesto')" @input="anteprima"></textarea>
-      <div v-if="prev" class="mt-2 text-sm">
-        <p><strong class="fl-mono">{{ prev.validi }}</strong> {{ t('gare.iscritti.righeValide') }} · <strong class="fl-mono">{{ prev.errori.length }}</strong> {{ t('gare.iscritti.righeErrore') }}</p>
-        <ul v-if="prev.errori.length" class="text-danger-text mt-1"><li v-for="e in prev.errori.slice(0, 10)" :key="e.riga">{{ t('gare.iscritti.riga', { n: e.riga }) }}: {{ e.errore }}</li></ul>
-        <button class="btn btn-primary mt-2" :disabled="!prev.validi || bloccato" @click="conferma">{{ t('gare.iscritti.importaN', { n: prev.validi }) }}</button>
+      <label class="gs-search"><Search :size="22" aria-hidden="true" /><input v-model="filtro" class="fs-inp" type="search" :placeholder="t('gare.chi.cerca')" :aria-label="t('gare.iscritti.cerca')" /></label>
+      <div class="gs-tiles">
+        <div><b>{{ info.concorrenti.length }}</b><span>{{ t('gare.chi.persone') }}</span></div>
+        <div><b>{{ info.squadreCompleteN }}</b><span>{{ t('gare.chi.squadreComplete') }}</span></div>
+        <div><b>{{ info.senzaSquadra }}</b><span>{{ t('gare.chi.daSoli') }}</span></div>
       </div>
-    </div>
+      <p class="sx-note">{{ t('gare.chi.nota') }}</p>
+      <p v-for="s in info.squadreIncomplete" :key="s.societa + s.squadra" class="sx-tip" role="alert"><AlertTriangle :size="22" aria-hidden="true" /> <span>{{ t('gare.iscritti.incompleta', { sq: s.squadra, societa: s.societa, n: s.componenti, tot: s.richiesti }) }}</span></p>
 
-    <p v-if="!lista.length" class="state-empty">{{ t('gare.iscritti.vuoto') }}</p>
-    <div v-else class="tbl-wrap">
-      <table class="tbl">
-        <caption class="sr-only">{{ t('gare.tab.iscritti') }}</caption>
-        <thead><tr><th scope="col" class="num">{{ t('gare.col.gara') }}</th><th scope="col">{{ t('gare.col.concorrente') }}</th><th scope="col">{{ t('gare.col.societa') }}</th><th scope="col">{{ t('gare.col.sq') }}</th><th scope="col">{{ t('gare.settore') }}</th><th v-if="org" scope="col">{{ t('gare.col.stato') }}</th><th v-if="org && !bloccato" scope="col"><span class="sr-only">{{ t('common.delete') }}</span></th></tr></thead>
-        <tbody>
-          <tr v-for="c in lista" :key="c._id">
-            <td class="num fl-mono">{{ c.numeroGara ?? '–' }}</td>
-            <td>{{ c.cognome }} {{ c.nome }}</td><td>{{ c.societa }}</td>
-            <td><span class="sqbadge">{{ c.squadra }}</span></td>
-            <td class="fl-mono">{{ c.settore ?? '–' }}</td>
-            <td v-if="org"><select :value="c.stato" :aria-label="t('gare.col.stato')" @change="stato(c, $event.target.value)"><option v-for="s in stati" :key="s" :value="s">{{ t(`gare.stato.${s}`) }}</option></select></td>
-            <td v-if="org && !bloccato"><button type="button" class="btn btn-ghost btn-sm" :aria-label="t('common.delete') + ' ' + c.cognome" @click="elimina(c)">✕</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
+      <div v-if="caricamento" class="state-center"><div class="m-spinner"></div></div>
+      <p v-else-if="fallito" class="fs-banner fs-banner-dg" role="alert"><AlertTriangle :size="22" aria-hidden="true" /><span>{{ t('common.error') }}</span><button type="button" @click="carica">{{ t('common.retry') }}</button></p>
+      <p v-else-if="!info.concorrenti.length" class="sx-tip"><HelpCircle :size="22" aria-hidden="true" /> <span>{{ t('gare.iscritti.vuoto') }}</span></p>
+      <p v-else-if="!visibili.length" class="sx-note" role="status">{{ t('gare.chi.nessunRisultato') }}</p>
+      <template v-for="g in visibili" :key="g.chiave">
+        <h2 class="sx-h">{{ g.titolo }}</h2>
+        <ul class="sx-list">
+          <li v-for="c in g.righe" :key="c._id">
+            <component :is="org ? RouterLink : 'div'" v-bind="org ? { to: { query: { c: c._id } } } : {}" class="sx-row" :class="{ 'm-press': org }">
+              <GaraAvatar :name="c.nome || c.cognome" />
+              <span class="sx-rt"><b>{{ nomeDi(c) }}</b><span>{{ sottoRiga(c) }}</span></span>
+              <span class="gs-st" :class="`gs-st-${c.stato === 'presente' ? 'ok' : c.stato === 'retrocesso' ? 'sun' : 'dg'}`">{{ c.stato === 'presente' ? t('gare.stato.presenteBreve') : t(`gare.stato.${c.stato}`) }}</span>
+            </component>
+          </li>
+        </ul>
+      </template>
+      <button v-if="altre > 0" type="button" class="sx-btn m-press" @click="tutte = true"><ChevronDown :size="22" aria-hidden="true" /> {{ t('gare.chi.altre', { n: altre }) }}</button>
+    </main>
+  </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, reactive } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { fipsasApi, leggiCsv } from '../../composables/useFipsas.js'
+import { Plus, Search, Lock, Check, X, ChevronDown, Trash2, AlertTriangle, HelpCircle } from 'lucide-vue-next'
+import PageHeader from '../PageHeader.vue'
+import GaraAvatar from './GaraAvatar.vue'
+import { fipsasApi } from '../../composables/useFipsas.js'
 import { useToast } from '../../composables/useToast.js'
+import { confirmDialog } from '../../composables/useConfirm.js'
+import { raggruppaPerSquadra } from '../../utils/gareFlusso.js'
 
 const props = defineProps({ prova: { type: Object, required: true } })
 const emit = defineEmits(['cambiato'])
 const { t } = useI18n()
+const route = useRoute(), router = useRouter()
 const { toast } = useToast()
 const org = computed(() => props.prova.ruolo === 'organizer')
 const bloccato = computed(() => !!props.prova.sorteggio?.confirmedAt)
-const stati = ['presente', 'assente', 'retrocesso', 'escluso']
 
 const info = ref({ concorrenti: [], squadreIncomplete: [], squadreCompleteN: 0, societa: 0, senzaSquadra: 0 })
-const filtro = ref('')
-const lista = computed(() => {
-  const q = filtro.value.trim().toLowerCase()
-  return q ? info.value.concorrenti.filter((c) => `${c.cognome} ${c.nome} ${c.societa}`.toLowerCase().includes(q)) : info.value.concorrenti
-})
-const contatori = computed(() => [
-  { n: info.value.concorrenti.length, l: t('gare.iscritti.concorrenti') }, { n: info.value.squadreCompleteN, l: t('gare.iscritti.squadreComplete') },
-  { n: info.value.senzaSquadra, l: t('gare.iscritti.senzaSquadra') }, { n: info.value.societa, l: t('gare.iscritti.societa') },
-])
-async function carica() { info.value = await fipsasApi.concorrenti(props.prova._id) }
+const caricamento = ref(true), fallito = ref(false)
+async function carica() {
+  caricamento.value = true; fallito.value = false
+  try { info.value = await fipsasApi.concorrenti(props.prova._id) } catch { fallito.value = true } finally { caricamento.value = false }
+}
 onMounted(carica)
 
-const mostraNuovo = ref(false), n = reactive({ cognome: '', nome: '', societa: '', squadra: '*' })
-async function aggiungi() {
-  try { await fipsasApi.addConcorrente(props.prova._id, n); Object.assign(n, { cognome: '', nome: '', squadra: '*' }); await carica(); emit('cambiato') }
-  catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) }
-}
-async function stato(c, v) {
-  try { await fipsasApi.patchConcorrente(props.prova._id, c._id, { stato: v }); c.stato = v; emit('cambiato') } catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) }
-}
-async function elimina(c) {
-  try { await fipsasApi.delConcorrente(props.prova._id, c._id); await carica(); emit('cambiato') } catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) }
-}
+const nomeDi = (c) => [c.nome, c.cognome].filter(Boolean).join(' ')
+const sotto = computed(() => t('gare.chi.sotto', { n: info.value.concorrenti.length, s: info.value.squadreCompleteN + info.value.squadreIncomplete.length, c: info.value.societa }))
+const sottoRiga = (c) => [c.numeroGara != null ? t('gare.chi.numero', { n: c.numeroGara }) : '', c.settore ? t('gare.settoreN', { l: c.settore }) : '', c.squadra === '*' ? c.societa : ''].filter(Boolean).join(' · ')
 
-const mostraCsv = ref(false), csv = ref(''), prev = ref(null)
-function leggiFile(e) { const file = e.target.files?.[0]; if (!file) return; file.text().then((tx) => { csv.value = tx; anteprima() }) }
-async function anteprima() {
-  const rows = leggiCsv(csv.value)
-  prev.value = rows.length ? await fipsasApi.importa(props.prova._id, rows, true).catch((e) => ({ validi: 0, errori: [{ riga: 0, errore: e.response?.data?.error || t('common.error') }] })) : null
-}
-async function conferma() {
+// ── elenco per squadra ──
+const filtro = ref(''), tutte = ref(false)
+const gruppi = computed(() => raggruppaPerSquadra(info.value.concorrenti, filtro.value, { daSoli: t('gare.chi.daSoliTitolo'), squadra: (societa, sq) => t('gare.chi.squadra', { societa, sq }) }))
+const mostraTutte = computed(() => tutte.value || !!filtro.value.trim())
+const visibili = computed(() => (mostraTutte.value ? gruppi.value : gruppi.value.slice(0, 2)))
+const altre = computed(() => (mostraTutte.value ? 0 : Math.max(0, gruppi.value.length - 2)))
+
+// ── H11: una persona ──
+const persona = computed(() => (route.query.c ? info.value.concorrenti.find((c) => c._id === route.query.c) : null))
+const stati = [
+  { id: 'presente', icona: Check, tono: 'gs-o-sun' }, { id: 'assente', icona: X, tono: 'gs-o-red' },
+  { id: 'retrocesso', icona: ChevronDown, tono: 'gs-o-sun' }, { id: 'escluso', icona: Lock, tono: 'gs-o-dg' },
+]
+const nuovoStato = ref('presente'), lavoro = ref(false)
+const sottoPersona = computed(() => (persona.value ? [persona.value.squadra && persona.value.squadra !== '*' ? t('gare.chi.squadraCorta', { s: persona.value.squadra }) : t('gare.chi.senzaSquadra'), persona.value.settore ? t('gare.chi.settore', { l: persona.value.settore }) : '', persona.value.numeroGara != null ? t('gare.chi.numero', { n: persona.value.numeroGara }).toLowerCase() : ''].filter(Boolean).join(', ') : ''))
+watch(persona, (p) => { if (p) nuovoStato.value = p.stato }, { immediate: true })
+const indietro = () => router.push(`/gare/${props.prova._id}/iscritti`)
+async function salvaStato() {
+  lavoro.value = true
   try {
-    const r = await fipsasApi.importa(props.prova._id, leggiCsv(csv.value), false)
-    toast(t('gare.iscritti.importati', { n: r.importati }), { type: 'success' })
-    csv.value = ''; prev.value = null; mostraCsv.value = false; await carica(); emit('cambiato')
-  } catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) }
+    await fipsasApi.patchConcorrente(props.prova._id, persona.value._id, { stato: nuovoStato.value })
+    persona.value.stato = nuovoStato.value
+    toast(t('gare.chi.salvato'), { type: 'success' }); emit('cambiato'); indietro()
+  } catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) } finally { lavoro.value = false }
+}
+async function togli() {
+  if (!(await confirmDialog(t('gare.chi.togliAvviso', { nome: nomeDi(persona.value) }), { title: t('gare.chi.togli'), confirmLabel: t('gare.chi.togli') }))) return
+  lavoro.value = true
+  try { await fipsasApi.delConcorrente(props.prova._id, persona.value._id); emit('cambiato'); await carica(); indietro() }
+  catch (e) { toast(e.response?.data?.error || t('common.error'), { type: 'danger' }) } finally { lavoro.value = false }
 }
 </script>
-
-<style scoped>
-.stat { padding: 12px; text-align: center; } .stat-n { font-size: 1.412rem; font-weight: 700; }
-.avviso { border: 1px solid rgb(var(--color-sand)); background: rgb(var(--color-sand) / .1); border-radius: 12px; padding: 10px 12px; font-size: 0.882rem; }
-.tbl-wrap { overflow-x: auto; } .tbl { width: 100%; border-collapse: collapse; font-size: 0.882rem; }
-.tbl th { text-align: left; font-size: 0.882rem; text-transform: uppercase; letter-spacing: .04em; color: rgb(var(--color-muted)); padding: 8px; border-bottom: 1px solid rgb(var(--color-border)); }
-.tbl td { padding: 8px; border-bottom: 1px solid rgb(var(--color-border) / .6); } .tbl .num { text-align: right; }
-.sqbadge { display: inline-block; min-width: 24px; text-align: center; border: 1px solid rgb(var(--color-border-light)); border-radius: 6px; font-weight: 700; font-size: 0.882rem; }
-.state-empty { padding: 24px; text-align: center; color: rgb(var(--color-muted)); border: 1px dashed rgb(var(--color-border)); border-radius: 16px; }
-</style>
