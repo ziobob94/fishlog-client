@@ -4938,5 +4938,57 @@
 			"here2": "Giornate in questo posto",
 			"empty": "Quando finisci una giornata con il posto, lo vedi qui sulla mappa."
 		}
+	},
+	"states": {
+		"errorTitle": "Non riesco a caricarlo",
+		"errorText": "Il servizio non risponde. Non è colpa tua.",
+		"errorNote": "Se ho dati vecchi te li mostro lo stesso, con scritto a che ora sono.",
+		"retry": "Riprova",
+		"emptyTitle": "Ancora niente",
+		"where": {
+			"title": "Non so dove sei",
+			"sub": "La posizione è spenta",
+			"pick": "Scelgo io il posto",
+			"how": "Come si riaccende"
+		}
+	},
+	"offbar": {
+		"offTitle": "Non c'è internet",
+		"offQueue": "Scrivi pure: partono appena torna. | Scrivi pure: 1 cosa parte appena torna. | Scrivi pure: {n} cose partono appena torna.",
+		"fixTitle": "Nessuna cosa da sistemare | 1 cosa da sistemare | {n} cose da sistemare",
+		"fixText": "Non sono riuscito a salvarla. | Non sono riuscito a salvare la prima.",
+		"sending": "Mando le cose che aspettavano…"
+	},
+	"toFix": {
+		"title": "Da sistemare",
+		"sub": "Cose che non sono partite",
+		"fix": "Correggi",
+		"retry": "Riprova",
+		"drop": "Lascia perdere",
+		"waiting": "In attesa di internet",
+		"waitingSub": "Partono da sole appena torna",
+		"onlyHere": "Solo su questo telefono",
+		"nothing": "Tutto a posto",
+		"nothingText": "Non c'è niente da sistemare e niente che aspetta.",
+		"kind": {
+			"session-create": "Giornata nuova",
+			"session-update": "Cambiamenti alla giornata",
+			"assistant": "Quello che hai detto a Fishy",
+			"voice-catch": "Pesce detto a voce",
+			"fipsas-pesata": "Pesata in gara",
+			"other": "Una cosa da mandare"
+		},
+		"photosN": "1 foto | {n} foto",
+		"photosSub": "Partono da sole"
+	},
+	"forgotten": {
+		"title": "Stai ancora pescando?",
+		"sub": "{place}, da {h} ore",
+		"headline": "Forse ti sei scordato",
+		"since": "La giornata è aperta da {when}.",
+		"whenYesterday": "ieri sera",
+		"whenHours": "{h} ore",
+		"finish": "Ho finito",
+		"still": "Sto ancora pescando"
 	}
 }

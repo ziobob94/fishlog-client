@@ -119,3 +119,11 @@
 .wx-title-link:hover { text-decoration: underline; }
 
 .wx-days-src td { font-size: 0.9rem; text-align: center; color: rgb(var(--color-muted)); background: rgb(var(--color-surface-2)); font-weight: 600 !important;  }
+
+/* M2: «Come si riaccende» dentro la pagina */
+.wx-how { display: grid; gap: 8px; width: 100%; margin-top: 8px; }
+.wx-how-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.wx-how-tab { min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--bd2); background: var(--sf); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; }
+.wx-how-tab.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.wx-how .wx-steps { list-style: decimal; padding: 0 0 0 1.6rem; margin: 4px 0 0; display: grid; gap: 8px; font-size: 1.0625rem; line-height: 1.4; color: var(--fg); }
+.wx-how .wx-sub { color: var(--fg); font-size: 1.0625rem; }

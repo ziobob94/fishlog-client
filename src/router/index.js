@@ -34,6 +34,8 @@ export default createRouter({
     { path: '/',               name: 'home',          component: () => import('../views/HomeView.vue'), meta: { tab: true, ownHeader: true } },
     { path: '/posti',          name: 'places',        component: () => import('../views/PlacesView.vue'), meta: { ownHeader: true } },
     { path: '/dove-ho-pescato', name: 'where-fished',  component: () => import('../views/WhereFishedView.vue'), meta: { ownHeader: true } },
+    { path: '/da-sistemare', name: 'to-fix', component: () => import('../views/ToFixView.vue'), meta: { ownHeader: true } },
+    { path: '/ancora-pescando', name: 'forgotten-session', component: () => import('../views/ForgottenSessionView.vue'), meta: { ownHeader: true, hideBottomNav: true } },
     { path: '/meteo',          name: 'weather',       component: () => import('../views/WeatherPage.vue'), meta: { ownHeader: true } },
     { path: '/meteo/:parte(mare|vento|numeri|ore|giorni|pesci|storia)', name: 'weather-part', component: () => import('../views/WeatherPartView.vue'), meta: { ownHeader: true, depth: 2 } },
     { path: '/meteo/posto',    name: 'weather-place', component: () => import('../views/WeatherPlaceView.vue'), meta: { ownHeader: true, depth: 2 } },

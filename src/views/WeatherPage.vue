@@ -8,26 +8,23 @@
     <!-- Stati senza dati -->
     <section v-if="!store.data && state === 'loading'" aria-live="polite"><WeatherSkeleton /></section>
 
-    <section v-else-if="!store.data && state === 'denied'" class="wx-block wx-state" role="alert">
-      <MapPinOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.denied.title') }}</h2><p>{{ t('weather.denied.text') }}</p>
-      <div class="wx-actions"><RouterLink to="/meteo/posto" class="fl-btn1 m-press">{{ t('weather.mode.search') }}</RouterLink>
-        <button type="button" class="wx-icon-btn m-press" @click="helpOpen = true">{{ t('weather.help.open') }}</button></div>
-    </section>
+    <StateScreen v-else-if="!store.data && (state === 'denied' || state === 'unavailable')" role="alert" expr="perplesso" :title="t('states.where.title')" :text="t('states.where.sub')">
+      <RouterLink to="/meteo/posto" class="fl-btn1 m-press">{{ t('states.where.pick') }}</RouterLink>
+      <button type="button" class="fl-btn2 m-press" @click="goHere">{{ t('states.retry') }}</button>
+      <div class="wx-how">
+        <h3 class="wx-sub" style="font-weight:800;margin:6px 0 0">{{ t('states.where.how') }}</h3>
+        <div role="tablist" class="wx-how-tabs">
+          <button v-for="g in ['ios','android','desktop']" :key="g" type="button" role="tab" :aria-selected="howTab === g" class="wx-how-tab" :class="{ on: howTab === g }" @click="howTab = g">{{ t(`weather.help.${g}.name`) }}</button>
+        </div>
+        <ol class="wx-steps" style="text-align:left"><li v-for="n in 3" :key="n">{{ t(`weather.help.${howTab}.s${n}`) }}</li></ol>
+      </div>
+    </StateScreen>
 
-    <section v-else-if="!store.data && state === 'unavailable'" class="wx-block wx-state" role="alert">
-      <MapPinOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.unavailable.title') }}</h2><p>{{ t('weather.unavailable.text') }}</p>
-      <div class="wx-actions"><button type="button" class="fl-btn1 m-press" @click="goHere">{{ t('weather.retry') }}</button>
-        <RouterLink to="/meteo/posto" class="wx-icon-btn m-press">{{ t('weather.mode.search') }}</RouterLink></div>
-    </section>
+    <StateScreen v-else-if="!store.data && state === 'offline'" role="status" expr="offline" :title="t('weather.offline.title')" :text="t('weather.offline.empty')" />
 
-    <section v-else-if="!store.data && state === 'offline'" class="wx-block wx-state" role="status">
-      <WifiOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.offline.title') }}</h2><p>{{ t('weather.offline.empty') }}</p>
-    </section>
-
-    <section v-else-if="!store.data && state === 'error'" class="wx-block wx-state" role="alert">
-      <CloudOff :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.error.title') }}</h2><p>{{ t('weather.error.text') }}</p>
-      <button type="button" class="fl-btn1 m-press" @click="refresh(true)">{{ t('weather.retry') }}</button>
-    </section>
+    <StateScreen v-else-if="!store.data && state === 'error'" role="alert" expr="perplesso" :title="t('states.errorTitle')" :text="t('states.errorText')" :note="t('states.errorNote')">
+      <button type="button" class="fl-btn1 m-press" @click="refresh(true)">{{ t('states.retry') }}</button>
+    </StateScreen>
 
     <section v-else-if="!store.data && !store.place && state === 'idle'" class="wx-block wx-state">
       <MapPin :size="32" aria-hidden="true" /><h2 class="wx-h">{{ t('weather.noPlace.title') }}</h2><p>{{ t('weather.noPlace.text') }}</p>
@@ -104,6 +101,7 @@ import PageHeader from '../components/PageHeader.vue'
 import FavoriteStar from '../components/favorites/FavoriteStar.vue'
 import WeatherPlaceBar from '../components/weather/WeatherPlaceBar.vue'
 import WeatherSkeleton from '../components/weather/WeatherSkeleton.vue'
+import StateScreen from '../components/StateScreen.vue'
 import LocationHelp from '../components/weather/LocationHelp.vue'
 import { useWeatherStore } from '../stores/weather.js'
 import { isPartial, usesIcon2i, fmt, rowWmo, rowLabel, homeHours, windInfo, pressureState } from '../utils/weather.js'
@@ -111,6 +109,7 @@ import { factorDetail } from '../utils/fishActivity.js'
 import { reverseLabel } from '../utils/places.js'
 import '../assets/weather.css'
 
+const howTab = ref('ios')
 const { t } = useI18n()
 const store = useWeatherStore()
 const route = useRoute()

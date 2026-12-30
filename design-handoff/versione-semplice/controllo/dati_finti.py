@@ -110,6 +110,7 @@ def fipsas(m,p):
     if re.match(r'^/fipsas/f\d/classifiche$',p): return FCL
     if re.match(r'^/fipsas/f\d',p): return {}
     return None
+SCENA_API = ''
 SCENA_FISHY=''   # cosa risponde Fishy: fatto, quale, dove, non_capito, annuncio (vedi controllo.py)
 def assistente():
     S='s9'

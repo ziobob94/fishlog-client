@@ -1,7 +1,6 @@
 <template>
   <div class="home">
     <!-- Senza rete (M1): lo diciamo in cima, con quante cose aspettano di partire -->
-    <p v-if="!online" class="off-bar" role="status"><WifiOff :size="26" aria-hidden="true" /> <span><b>{{ t('home.offline.title') }}</b> {{ t('home.offline.queue', { n: queued }, queued) }}</span></p>
     <HomeHero />
 
     <div class="home-grid">
@@ -77,10 +76,11 @@
 </template>
 
 <script setup>
-import { computed, ref, inject, onMounted, onBeforeUnmount, h } from 'vue'
+import { computed, ref, inject, onMounted, onBeforeUnmount, watch, h } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import FavoritePlaces from '../components/favorites/FavoritePlaces.vue'
-import { WifiOff, Fish, Globe, MapPin, BookOpen, Trophy, Flag, UserPlus, LayoutGrid } from 'lucide-vue-next'
+import { Fish, Globe, MapPin, BookOpen, Trophy, Flag, UserPlus, LayoutGrid } from 'lucide-vue-next'
 import { useSessionStore } from '../stores/sessions.js'
 import { elapsedLabel, totalKgLabel } from '../utils/sessionTime.js'
 import { useFriendStore } from '../stores/friends.js'
@@ -119,6 +119,13 @@ const elapsed = computed(() => {
 })
 // Più di 12 ore: probabilmente si è dimenticato di terminarla, lo diciamo con garbo
 const forgotten = computed(() => elapsed.value.h >= 12)
+// Una volta per ogni apertura dell'app: la pagina «Stai ancora pescando?» (M5)
+const router = useRouter()
+watch(forgotten, f => {
+  if (!f || !sessions.ongoing) return
+  try { if (sessionStorage.getItem('fl_forgotten_seen')) return; sessionStorage.setItem('fl_forgotten_seen', '1') } catch { return }
+  router.push('/ancora-pescando')
+}, { immediate: true })
 const spanText = computed(() => { const p = spanParts(elapsed.value.h, elapsed.value.m); return t(`home.${p.key}`, p.n) })
 const ongoingCatches = computed(() => sessions.ongoing?.catches?.length || 0)
 
@@ -149,12 +156,6 @@ const tiles = [
 
 <style scoped>
 @media (max-width: 767px) { .home { padding-bottom: calc(16px + var(--bottom-nav-h) + env(safe-area-inset-bottom)); } }
-.off-bar { display: flex; align-items: center; gap: 12px; margin: -16px -16px 0; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--sunb); color: var(--fg); font-weight: 600; line-height: 1.3; }
-.off-bar b { display: block; font-weight: 800; }
-.off-bar svg { flex: none; }
-@media (min-width: 640px) { .off-bar { margin: -16px -24px 0; } }
-@media (min-width: 768px) { .off-bar { margin: 0 0 16px; border-radius: 20px; } }
-.off-bar + .hh { margin-top: 0; }
 /* Solo computer con il menu a sinistra */
 .desk-only { display: none; }
 .desk-h { font-size: 1.6rem; margin: 0 0 10px; }

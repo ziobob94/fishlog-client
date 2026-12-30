@@ -129,8 +129,18 @@ export const useOfflineStore = defineStore('offline', () => {
     outbox.value = outbox.value.filter(i => i.localId !== localId)
   }
 
+  // «Riprova» dalla pagina «Da sistemare»: l'item torna in coda e parte subito
+  async function retry(localId) {
+    const item = outbox.value.find(i => i.localId === localId)
+    if (!item) return
+    item.status = 'pending'
+    item.errorMsg = ''
+    await putOutboxItem(item)
+    return sync()
+  }
+
   return {
     online, outbox, syncing, lastSync, pendingCount, hasErrors,
-    init, reloadForUser, enqueue, patchQueuedPayload, findQueuedCreate, sync, removeFromQueue, onSynced,
+    init, reloadForUser, enqueue, patchQueuedPayload, findQueuedCreate, sync, retry, removeFromQueue, onSynced,
   }
 })

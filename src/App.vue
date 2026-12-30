@@ -29,6 +29,7 @@
       :class="sidebarLocked ? 'ml-[16.25rem]' : 'ml-0'"
     >
       <AppTopbar v-if="!sidebarLocked" :class="{ 'max-md:hidden': route.meta.ownHeader }" @toggle-sidebar="toggleSidebar" />
+      <OfflineBar v-if="!isPublicRoute" />
       <main
         class="app-main flex-1 w-full max-w-[1100px] mx-auto px-4 sm:px-6 min-w-0"
         :class="[isFullHeight ? ['flex flex-col min-h-0 overflow-hidden', route.meta.ownHeader ? 'max-md:pt-4' : ''] : (route.meta.ownHeader ? 'pt-4 pb-8 md:py-8' : 'pt-3 pb-8 md:py-8')]"
@@ -56,6 +57,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, provide } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSidebar from './layout/AppSidebar.vue'
 import AppTopbar  from './layout/AppTopbar.vue'
+import OfflineBar from './components/OfflineBar.vue'
 import AppBottomNav from './layout/AppBottomNav.vue'
 import ConfirmHost from './components/ConfirmHost.vue'
 import ToastHost from './components/motion/ToastHost.vue'

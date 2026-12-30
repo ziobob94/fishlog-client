@@ -22,6 +22,7 @@ QUI = os.path.dirname(os.path.abspath(__file__)); DIS = os.path.join(QUI, '..', 
 # nome: (percorso, giornata in corso, disegno)
 PAGINE = {
  'casa': ('/', 0, 'A1-Casa'), 'casa-in-corso': ('/', 1, 'A2-Casa-mentre-peschi'), 'meteo': ('/meteo', 0, 'A3-Che-tempo-fa'),
+ 'meteo-errore': ('/meteo', 0, 'M3-Non-riesco-a-caricarlo'), 'meteo-spento': ('/meteo', 0, 'M2-Non-so-dove-sei'), 'da-sistemare': ('/da-sistemare', 0, 'M6-Da-sistemare'),
  'meteo-giorno': ('/meteo/giorno/2026-12-30', 0, 'A4-Un-altro-giorno'), 'posti': ('/posti', 0, 'A5-I-miei-posti'), 'meteo-cerca': ('/meteo/posto', 0, 'A6-Quale-posto'), 'meteo-mare': ('/meteo/mare', 0, 'A7-Il-mare'), 'meteo-vento': ('/meteo/vento', 0, 'A8-Il-vento'),
  'meteo-numeri': ('/meteo/numeri', 0, 'A9-Altri-numeri'), 'meteo-giorni': ('/meteo/giorni', 0, 'A10-Prossimi-giorni'), 'meteo-ore': ('/meteo/ore', 0, 'A11-Ora-per-ora'), 'meteo-pesci': ('/meteo/pesci', 0, 'A12-I-pesci-oggi'), 'dove': ('/dove-ho-pescato', 0, 'E6-Dove-ho-pescato'),
  'posti-ordine': ('/posti/ordine', 0, 'A13-Metti-in-ordine'), 'meteo-storia': ('/meteo/storia', 0, 'A14-La-storia-dei-venti'),
@@ -121,6 +122,7 @@ with sync_playwright() as p:
                 u = urlparse(r.request.url); h = u.hostname or ''
                 if u.path.startswith('/api'):
                     if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=CORS)
+                    if u.path.startswith('/api/weather') and dati_finti.SCENA_API == 'meteo-errore': return r.fulfill(status=500, content_type='application/json', headers=CORS, body='{}')
                     if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'senza_internet': return r.abort()
                     if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'stanco': return r.fulfill(status=429, content_type='application/json', headers=CORS, body=json.dumps({'code': 'ai_rate_limit', 'retryAfter': 60}))
                     if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'pensa': return
@@ -131,8 +133,9 @@ with sync_playwright() as p:
                 return r.continue_() if 'gstatic' in h else r.abort()
             c.route('**/*', rete)
             for n in lista:
-                g = c.new_page(); SC = PAGINE[n][4] if len(PAGINE[n]) > 4 else ''; dati_finti.SCENA_FISHY = SC
+                g = c.new_page(); SC = PAGINE[n][4] if len(PAGINE[n]) > 4 else ''; dati_finti.SCENA_FISHY = SC; dati_finti.SCENA_API = n
                 if SC: g.add_init_script(FALSO_SR)
+                if n == 'meteo-spento': g.add_init_script("localStorage.removeItem('fishlog_weather_place'); navigator.geolocation.getCurrentPosition = (ok, ko) => setTimeout(() => ko({ code: 1 }), 50)")
                 if len(PAGINE[n]) > 3 and PAGINE[n][3]: g.add_init_script('for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify({at:Date.now(),draft:v}))' % json.dumps(PAGINE[n][3]))
                 g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200])); g.on('console', lambda m: err.append('console: ' + m.text[:200]) if m.type == 'error' and 'Failed to load resource' not in m.text and 'Google' not in m.text and 'WebSocket' not in m.text else (print('  vue:', m.text[:260]) if os.environ.get('VER') and m.type == 'warning' else None))
                 g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
