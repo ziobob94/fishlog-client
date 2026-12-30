@@ -25,9 +25,9 @@
       <template v-else>
         <div v-if="chatStore.conversations.length" class="fs-chips" role="group" :aria-label="t('amici.chat.title')">
           <button type="button" :aria-pressed="filterMode === 'all'" @click="filterMode = 'all'">{{ t('amici.chat.filterAll') }}</button>
-          <button type="button" :aria-pressed="filterMode === 'unread'" @click="filterMode = 'unread'">{{ t('chat.filters.unread') }}<span v-if="unreadConversationsCount"> {{ unreadConversationsCount }}</span></button>
-          <button type="button" :aria-pressed="filterMode === 'favorites'" @click="filterMode = 'favorites'">{{ t('chat.filters.favorites') }}<span v-if="favoriteConversationsCount"> {{ favoriteConversationsCount }}</span></button>
-          <button type="button" :aria-pressed="filterMode === 'groups'" @click="filterMode = 'groups'">{{ t('chat.filters.groups') }}<span v-if="groupConversationsCount"> {{ groupConversationsCount }}</span></button>
+          <button type="button" :aria-pressed="filterMode === 'unread'" @click="filterMode = 'unread'">{{ t('chat.filters.unread') }}<span v-if="unreadConversationsCount">&nbsp;({{ unreadConversationsCount }})</span></button>
+          <button type="button" :aria-pressed="filterMode === 'favorites'" @click="filterMode = 'favorites'">{{ t('chat.filters.favorites') }}<span v-if="favoriteConversationsCount">&nbsp;({{ favoriteConversationsCount }})</span></button>
+          <button type="button" :aria-pressed="filterMode === 'groups'" @click="filterMode = 'groups'">{{ t('chat.filters.groups') }}<span v-if="groupConversationsCount">&nbsp;({{ groupConversationsCount }})</span></button>
         </div>
 
         <div v-if="chatStore.loading" class="state-center"><div class="m-spinner"></div></div>

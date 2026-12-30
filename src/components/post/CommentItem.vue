@@ -12,6 +12,8 @@
       </div>
       <div class="cm-meta">
         <span class="am-time">{{ formatDate(c.createdAt) }}</span>
+      </div>
+      <div class="cm-acts">
         <button type="button" class="cm-act" :aria-pressed="isLiked" @click="$emit('like', c)">{{ isLiked ? t('amici.comment.liked') : t('amici.comment.like') }}<template v-if="c.likes?.length"> · {{ c.likes.length }}</template></button>
         <button type="button" class="cm-act" :aria-expanded="pickerOpen" @click="pickerOpen = !pickerOpen">{{ t('amici.comment.react') }}</button>
         <button type="button" class="cm-act" @click="$emit('reply', c)">{{ t('posts.comments.reply') }}</button>
@@ -72,8 +74,10 @@ function pick(e) { pickerOpen.value = false; emit('react', props.c, e) }
 .cm-bubble { display: grid; gap: 2px; padding: 12px 16px; border-radius: 22px; background: var(--sf); border: 2px solid var(--bd); font-size: 1.06rem; line-height: 1.35; overflow-wrap: break-word; }
 .cm-name { font-weight: 800; color: var(--fg); text-decoration: none; }
 .comment-mention { font-weight: 800; color: var(--ac); text-decoration: none; margin-right: 4px; }
-.cm-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; padding-left: 6px; }
-.cm-act { min-height: 48px; padding: 0 10px; border: 0; background: none; color: var(--fg2); font: inherit; font-weight: 800; cursor: pointer; }
+.cm-meta { padding-left: 6px; }
+.cm-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+:root[data-text='xlarge'] .cm-acts { grid-template-columns: 1fr; }
+.cm-act { min-height: 48px; padding: 0 10px; text-align: left; border: 0; background: none; color: var(--fg2); font: inherit; font-weight: 800; cursor: pointer; }
 .cm-act[aria-pressed='true'] { color: var(--pb); }
 .cm-del { color: var(--dg); }
 .cm-act:focus-visible, .cm-chip:focus-visible, .cm-picker button:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 10px; }
