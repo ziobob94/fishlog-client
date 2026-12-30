@@ -7,14 +7,18 @@ import { watch, onBeforeUnmount } from 'vue'
 //  3. uno stato che cambia a pagina aperta (filtri aperti, scelta del mese…) usa useNoBottomNav(() => condizione).
 // Il conteggio evita che due pagine in uscita e in entrata si cancellino la classe a vicenda.
 let count = 0
-function apply() { document.documentElement.classList.toggle('no-bottom-nav', count > 0) }
+// +1 quando una pagina chiede di nascondere la barra, -1 quando smette (mai sotto zero)
+export function setNoBottomNav(on) {
+  count = Math.max(0, count + (on ? 1 : -1))
+  document.documentElement.classList.toggle('no-bottom-nav', count > 0)
+}
 
 export function useNoBottomNav(isOn) {
   let on = false
   watch(isOn, v => {
     v = !!v
     if (v === on) return
-    on = v; count += v ? 1 : -1; apply()
+    on = v; setNoBottomNav(v)
   }, { immediate: true })
-  onBeforeUnmount(() => { if (on) { on = false; count -= 1; apply() } })
+  onBeforeUnmount(() => { if (on) { on = false; setNoBottomNav(false) } })
 }
