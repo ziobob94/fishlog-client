@@ -1,164 +1,120 @@
 <template>
-  <div>
-    <PageHeader :title="t('market.title')" sticky bell>
-      <RouterLink to="/chat" class="mk-icon" :title="t('nav.chat')" :aria-label="t('nav.chat')">
-        <MessageCircle :size="18" />
-        <span v-if="chat.unreadCount" class="mk-count">{{ chat.unreadCount }}</span>
-      </RouterLink>
-      <RouterLink to="/market/new" class="mk-icon mk-icon-primary" :title="t('market.sell')" :aria-label="t('market.sell')">
-        <Plus :size="20" />
-      </RouterLink>
-    </PageHeader>
-
-    <div class="segmented" role="tablist">
-      <button
-        type="button" role="tab" :aria-selected="tab === 'listings'"
-        class="seg-opt" :class="{ active: tab === 'listings' }" @click="tab = 'listings'"
-      >{{ t('market.tabs.listings') }}</button>
-      <button
-        type="button" role="tab" :aria-selected="tab === 'shops'"
-        class="seg-opt" :class="{ active: tab === 'shops' }" @click="tab = 'shops'"
-      >{{ t('market.tabs.shops') }}</button>
-      <button
-        type="button" role="tab" :aria-selected="tab === 'nearby'"
-        class="seg-opt" :class="{ active: tab === 'nearby' }" @click="tab = 'nearby'"
-      >{{ t('market.tabs.nearby') }}</button>
-      <button
-        type="button" role="tab" :aria-selected="tab === 'ebay'"
-        class="seg-opt" :class="{ active: tab === 'ebay' }" @click="tab = 'ebay'"
-      >{{ t('market.tabs.ebay') }}</button>
-    </div>
-
-    <template v-if="tab !== 'shops' && tab !== 'nearby'">
-      <div class="search-row">
-        <div class="search-wrap">
-          <Search :size="16" class="search-icon" />
-          <input
-            :value="curFilters.search" type="search" class="search-input"
-            :placeholder="t('market.filters.searchPlaceholder')" :aria-label="t('market.filters.searchPlaceholder')"
-            @input="setFilter('search', $event.target.value)"
-          />
-        </div>
-        <button
-          type="button" class="filter-btn" :class="{ active: showFilters || activeFilterCount }"
-          :aria-pressed="showFilters" :aria-label="t('market.filters.title')" @click="showFilters = !showFilters"
-        >
-          <SlidersHorizontal :size="18" />
-          <span v-if="activeFilterCount" class="filter-count-badge">{{ activeFilterCount }}</span>
-        </button>
-        <div ref="viewWrap" class="view-wrap">
-          <button type="button" class="filter-btn" :data-w="t('market.view.short')" :aria-label="t('market.view.label')" :aria-expanded="viewMenu" @click="viewMenu = !viewMenu">
-            <component :is="VIEW_ICONS[view]" :size="18" />
-          </button>
-          <div v-if="viewMenu" class="view-menu" role="menu">
-            <button v-for="v in LIST_VIEWS" :key="v" type="button" role="menuitemradio" :aria-checked="view === v" :class="{ on: view === v }" @click="view = v; viewMenu = false">
-              <component :is="VIEW_ICONS[v]" :size="18" /> {{ t(`market.view.${v}`) }}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="chips" role="group" :aria-label="t('market.filters.allCategories')">
-        <button type="button" class="chip" :class="{ 'chip-on': !curFilters.category }" :aria-pressed="!curFilters.category" @click="setFilter('category', '')">{{ t('market.filters.all') }}</button>
-        <button
-          v-for="c in store.categories" :key="c" type="button" class="chip"
-          :class="{ 'chip-on': curFilters.category === c }" :aria-pressed="curFilters.category === c"
-          @click="setFilter('category', c)"
-        >{{ t(`market.categories.${c}`) }}</button>
-      </div>
-
-      <div v-if="activeFilterCount" class="active-filters">
-        <span class="text-muted text-xs">{{ t('market.filters.active') }}</span>
-        <button v-for="f in activeChips" :key="f.key" type="button" class="chip chip-on chip-remove" @click="setFilter(f.key, '')">
-          {{ f.label }} <X :size="14" />
-        </button>
-      </div>
+  <div class="mk" :class="{ 'mk-bar-pad': v === 'scelte' }">
+    <!-- G10: Trova quello giusto -->
+    <template v-if="v === 'scelte'">
+      <PageHeader :title="t('market.find.title')" back :fishy="false" />
+      <ListingFilters v-model="curFilters" v-model:view="view" :categories="store.categories" :show-location="fromEbay ? false : true" @reset="resetCur" />
+      <div class="fs-bar mk-bar-up"><div class="fs-bar-in">
+        <button type="button" class="sx-btn sx-btn-main m-press" @click="leaveFilters"><Check :size="26" :stroke-width="3" aria-hidden="true" /> {{ t('market.find.show') }}</button>
+      </div></div>
     </template>
 
-    <!-- Tab Annunci: solo venditori privati, le vetrine dei negozi hanno una
-         tab propria per non mescolare due modi diversi di sfogliare. -->
-    <Transition name="tab-swap" mode="out-in">
-    <div :key="tab">
-    <template v-if="tab === 'listings'">
-      <ListingFilters v-if="showFilters" v-model="filters" :categories="store.categories" :show-seller-type="false" @reset="resetFilters" />
+    <!-- G12: Negozi su FishLog -->
+    <template v-else-if="v === 'negozi'">
+      <PageHeader :title="t('market.shops.title')" :subtitle="t('market.shops.sub')" back />
+      <label class="fs-inp-ic">
+        <Search :size="26" aria-hidden="true" />
+        <input v-model="shopSearch" type="search" class="fs-inp" :placeholder="t('market.shops.searchPlaceholder')" :aria-label="t('market.shops.searchPlaceholder')" />
+      </label>
+      <div v-if="shopsInfiniteLoading" class="mk-state" role="status"><div class="m-spinner"></div></div>
+      <div v-else-if="loadError" class="mk-state"><p>{{ loadError }}</p><button type="button" class="sx-btn m-press" @click="shopsReload"><RefreshCw :size="22" aria-hidden="true" /> {{ t('common.retry') }}</button></div>
+      <div v-else-if="!store.shops.length" class="mk-state"><Store :size="40" aria-hidden="true" /><p>{{ t('market.shops.empty') }}</p></div>
+      <ul v-else class="sx-list" role="list">
+        <li v-for="s in store.shops" :key="s._id"><ShopCard :shop="s" /></li>
+      </ul>
+      <InfiniteSentinel :active="shopsHasMore" :loading="shopsLoadingMore" @trigger="shopsLoadMore" />
+      <RouterLink :to="{ path: '/market', query: { v: 'vicini' } }" class="sx-btn m-press"><MapPin :size="22" aria-hidden="true" /> {{ t('market.shops.findNearby') }}</RouterLink>
+    </template>
 
-      <div v-if="listingsInfiniteLoading" class="state-center">
-        <div class="m-spinner"></div>
+    <!-- G3: Negozi vicini -->
+    <template v-else-if="v === 'vicini'">
+      <PageHeader :title="t('market.nearby.title')" :subtitle="nearLabel" back />
+      <NearbyShops @label="l => nearLabel = l" />
+    </template>
+
+    <!-- G13: Su eBay -->
+    <template v-else-if="v === 'ebay'">
+      <PageHeader :title="t('market.external.title')" :subtitle="t('market.external.sub')" back />
+      <label class="fs-inp-ic">
+        <Search :size="26" aria-hidden="true" />
+        <input :value="ebayFilters.search" type="search" class="fs-inp" :placeholder="t('market.filters.searchPlaceholder')" :aria-label="t('market.filters.searchPlaceholder')" @input="ebayFilters = { ...ebayFilters, search: $event.target.value }" />
+      </label>
+      <RouterLink :to="{ path: '/market', query: { v: 'scelte', da: 'ebay' } }" class="sx-btn m-press"><SlidersHorizontal :size="24" aria-hidden="true" /> {{ moreLabel }}</RouterLink>
+      <div v-if="activeChips.length" class="mk-chips" role="group" :aria-label="t('market.filters.active')">
+        <button v-for="f in activeChips" :key="f.key" type="button" class="mk-chip-x" :aria-label="t('market.filters.remove', { what: f.label })" @click="setFilter(f.key, '')">{{ f.label }} <X :size="18" aria-hidden="true" /></button>
+      </div>
+      <div v-if="ebayInfiniteLoading" class="mk-state" role="status"><div class="m-spinner"></div></div>
+      <div v-else-if="loadError" class="mk-state"><p>{{ loadError }}</p><button type="button" class="sx-btn m-press" @click="ebayReload"><RefreshCw :size="22" aria-hidden="true" /> {{ t('common.retry') }}</button></div>
+      <div v-else-if="!store.external.length" class="mk-state"><Globe :size="40" aria-hidden="true" /><p>{{ store.externalConfigured ? t('market.external.empty') : t('market.external.notConfigured') }}</p></div>
+      <ul v-else class="sx-list" role="list">
+        <li v-for="(l, i) in store.external" :key="`e-${i}`"><ExternalListingCard :listing="l" /></li>
+      </ul>
+      <InfiniteSentinel :active="ebayHasMore" :loading="ebayLoadingMore" @trigger="ebayLoadMore" />
+      <!-- Diagnostica eBay, solo per admin. -->
+      <p v-if="auth.user?.role === 'admin' && store.externalError" class="sx-note">{{ t('market.external.adminError', { error: store.externalError }) }}</p>
+      <button type="button" class="sx-btn m-press" @click="survey.show()"><Star :size="24" aria-hidden="true" /> {{ t('market.external.prefs') }}</button>
+    </template>
+
+    <!-- G1: Mercatino -->
+    <template v-else>
+      <PageHeader :title="t('market.title')" :subtitle="t('market.sub')" />
+      <div class="mk-two">
+        <RouterLink to="/market/new" class="sx-btn mk-btn-main m-press"><Camera :size="24" aria-hidden="true" /> {{ t('market.sell') }}</RouterLink>
+        <RouterLink :to="{ path: '/market', query: { v: 'vicini' } }" class="sx-btn m-press"><Store :size="24" aria-hidden="true" /> {{ t('market.nearby.title') }}</RouterLink>
       </div>
 
-      <div v-else-if="!store.listings.length" class="market-empty">
-        <Package :size="20" />
+      <label class="fs-inp-ic">
+        <Search :size="26" aria-hidden="true" />
+        <input :value="filters.search" type="search" class="fs-inp" :placeholder="t('market.filters.searchPlaceholder')" :aria-label="t('market.filters.searchPlaceholder')" @input="setFilter('search', $event.target.value)" />
+      </label>
+
+      <div class="mk-chips" role="group" :aria-label="t('market.filters.allCategories')">
+        <button type="button" :aria-pressed="!filters.category" @click="setFilter('category', '')">{{ t('market.filters.all') }}</button>
+        <button v-for="c in shownCategories" :key="c" type="button" :aria-pressed="filters.category === c" @click="setFilter('category', filters.category === c ? '' : c)">{{ t(`market.categories.${c}`) }}</button>
+      </div>
+
+      <RouterLink :to="{ path: '/market', query: { v: 'scelte' } }" class="sx-btn m-press"><SlidersHorizontal :size="24" aria-hidden="true" /> {{ moreLabel }}</RouterLink>
+
+      <div v-if="activeChips.length" class="mk-chips" role="group" :aria-label="t('market.filters.active')">
+        <button v-for="f in activeChips" :key="f.key" type="button" class="mk-chip-x" :aria-label="t('market.filters.remove', { what: f.label })" @click="setFilter(f.key, '')">{{ f.label }} <X :size="18" aria-hidden="true" /></button>
+      </div>
+
+      <div v-if="listingsInfiniteLoading" class="mk-state" role="status"><div class="m-spinner"></div></div>
+      <div v-else-if="loadError" class="mk-state"><p>{{ loadError }}</p><button type="button" class="sx-btn m-press" @click="listingsReload"><RefreshCw :size="22" aria-hidden="true" /> {{ t('common.retry') }}</button></div>
+      <div v-else-if="!store.listings.length" class="mk-state">
+        <Package :size="40" aria-hidden="true" />
         <p>{{ t('market.empty.text') }}</p>
+        <button v-if="hasAnyFilter(filters)" type="button" class="sx-btn m-press" @click="resetFilters"><X :size="22" aria-hidden="true" /> {{ t('market.find.reset') }}</button>
       </div>
-
-      <div v-else class="listings-grid" :class="`gv-${view}`">
+      <div v-else class="mk-grid" :class="`mk-${view}`">
         <ListingCard v-for="l in store.listings" :key="l._id" :listing="l" :view="view" />
       </div>
-
       <InfiniteSentinel :active="listingsHasMore" :loading="listingsLoadingMore" @trigger="listingsLoadMore" />
+
+      <ul class="sx-list" role="list">
+        <li><RouterLink :to="{ path: '/market', query: { v: 'negozi' } }" class="sx-row m-press">
+          <span class="sx-o sx-o-sun" aria-hidden="true"><Store :size="26" /></span>
+          <span class="sx-rt"><b>{{ t('market.hub.shops') }}</b><span>{{ t('market.hub.shopsSub') }}</span></span>
+          <ChevronRight :size="24" class="sx-chev" aria-hidden="true" />
+        </RouterLink></li>
+        <li><RouterLink :to="{ path: '/market', query: { v: 'ebay' } }" class="sx-row m-press">
+          <span class="sx-o sx-o-sun" aria-hidden="true"><Globe :size="26" /></span>
+          <span class="sx-rt"><b>{{ t('market.hub.ebay') }}</b></span>
+          <ChevronRight :size="24" class="sx-chev" aria-hidden="true" />
+        </RouterLink></li>
+        <li><RouterLink to="/market/mine" class="sx-row m-press">
+          <span class="sx-o sx-o-sea" aria-hidden="true"><Tag :size="26" /></span>
+          <span class="sx-rt"><b>{{ t('market.hub.mine') }}</b><span v-if="mineLoaded">{{ t('market.hub.mineSub', { n: store.mine.length }, store.mine.length) }}</span></span>
+          <ChevronRight :size="24" class="sx-chev" aria-hidden="true" />
+        </RouterLink></li>
+        <li><RouterLink to="/chat" class="sx-row m-press">
+          <span class="sx-o" style="background: var(--b-amici)" aria-hidden="true"><MessageSquare :size="26" /></span>
+          <span class="sx-rt"><b>{{ t('market.hub.messages') }}</b><span v-if="chat.unreadCount">{{ t('market.hub.messagesNew', { n: chat.unreadCount }, chat.unreadCount) }}</span></span>
+          <span v-if="chat.unreadCount" class="mk-badge" aria-hidden="true">{{ chat.unreadCount }}</span>
+          <ChevronRight :size="24" class="sx-chev" aria-hidden="true" />
+        </RouterLink></li>
+      </ul>
     </template>
-
-    <!-- Tab Negozi: elenco delle vetrine verificate, separato dagli annunci
-         perché qui si sfoglia per venditore invece che per articolo. -->
-    <template v-else-if="tab === 'shops'">
-      <div class="search-wrap mb-4">
-        <Search :size="16" class="search-icon" />
-        <input
-          v-model="shopSearch" type="search" :placeholder="t('market.shops.searchPlaceholder')"
-          :aria-label="t('market.shops.searchPlaceholder')" class="search-input"
-        />
-      </div>
-
-      <div v-if="shopsInfiniteLoading" class="state-center">
-        <div class="m-spinner"></div>
-      </div>
-
-      <div v-else-if="!store.shops.length" class="market-empty">
-        <Store :size="20" />
-        <p>{{ t('market.shops.empty') }}</p>
-      </div>
-
-      <div v-else class="shops-grid" :class="{ 'gv-list': view === 'list' || view === 'large' }">
-        <ShopCard v-for="s in store.shops" :key="s._id" :shop="s" />
-      </div>
-
-      <InfiniteSentinel :active="shopsHasMore" :loading="shopsLoadingMore" @trigger="shopsLoadMore" />
-    </template>
-
-    <!-- Tab Vicino a te: negozi di pesca ed esche intorno alla posizione (Google Places + mappa). -->
-    <NearbyShops v-else-if="tab === 'nearby'" />
-
-    <!-- Tab eBay: annunci dal marketplace eBay IT, con paginazione e filtri
-         propri (l'architettura è pronta per aggiungere altre fonti esterne
-         in futuro, per ora solo eBay). -->
-    <template v-else>
-      <ListingFilters
-        v-if="showFilters" v-model="ebayFilters" :categories="store.categories"
-        :show-seller-type="false" :show-location="false" @reset="resetEbayFilters"
-      />
-
-      <div v-if="ebayInfiniteLoading" class="state-center">
-        <div class="m-spinner"></div>
-      </div>
-
-      <div v-else-if="!store.external.length" class="market-empty">
-        <Globe :size="20" />
-        <p>{{ store.externalConfigured ? t('market.external.empty') : t('market.external.notConfigured') }}</p>
-      </div>
-
-      <div v-else class="listings-grid" :class="`gv-${view}`">
-        <ExternalListingCard v-for="(l, i) in store.external" :key="`e-${i}`" :listing="l" :view="view" />
-      </div>
-
-      <InfiniteSentinel :active="ebayHasMore" :loading="ebayLoadingMore" @trigger="ebayLoadMore" />
-
-      <!-- Diagnostica eBay, solo per admin. -->
-      <p v-if="auth.user?.role === 'admin' && store.externalError" class="external-admin-hint external-admin-error text-sm mt-2">
-        {{ t('market.external.adminError', { error: store.externalError }) }}
-      </p>
-    </template>
-    </div>
-    </Transition>
   </div>
 </template>
 
@@ -166,10 +122,11 @@
 import PageHeader from '../components/PageHeader.vue'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
-import { MessageCircle, Package, Store, Globe, Plus, Search, SlidersHorizontal, X, LayoutGrid, List, RectangleHorizontal, Grid3x3 } from 'lucide-vue-next'
-import { useListView, LIST_VIEWS } from '../composables/useListView.js'
-import { useDismissable } from '../composables/useDismissable.js'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { Camera, Store, Search, SlidersHorizontal, X, Check, Package, Globe, Tag, MessageSquare, ChevronRight, MapPin, Star, RefreshCw } from 'lucide-vue-next'
+import { useListView } from '../composables/useListView.js'
+import { useMarketFilters } from '../composables/useMarketFilters.js'
+import { useMarketSurvey } from '../composables/useMarketSurvey.js'
 import { useMarketStore } from '../stores/market.js'
 import { useChatStore } from '../stores/chat.js'
 import { useAuthStore } from '../stores/auth.js'
@@ -182,41 +139,54 @@ import ShopCard            from '../components/market/ShopCard.vue'
 import NearbyShops         from '../components/market/NearbyShops.vue'
 import InfiniteSentinel    from '../components/InfiniteSentinel.vue'
 import { reverseGeocode } from '../utils/places.js'
+import { activeFilterKeys, hasAnyFilter, homeCategories, EMPTY_FILTERS } from '../utils/marketFlow.js'
+import '../assets/weather-simple.css'
+import '../assets/fishing-simple.css'
+import '../assets/market-simple.css'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const { view } = useListView()
-const viewMenu = ref(false)
-const VIEW_ICONS = { grid: LayoutGrid, list: List, large: RectangleHorizontal, grid3: Grid3x3 }
-const viewWrap = ref(null)
-useDismissable(viewMenu, viewWrap)
 const store = useMarketStore()
 const chat = useChatStore()
 const auth  = useAuthStore()
+const survey = useMarketSurvey()
+const { filters, ebayFilters, shopSearch } = useMarketFilters()
 
-const tab = ref('listings')
-const showFilters = ref(false)
+// Le pagine del mercatino sono la stessa rotta con ?v=: scelte (G10), negozi (G12), vicini (G3), ebay (G13).
+const v = computed(() => ['scelte', 'negozi', 'vicini', 'ebay'].includes(route.query.v) ? route.query.v : '')
+const fromEbay = computed(() => route.query.da === 'ebay')
+const nearLabel = ref('')
+const loadError = ref('')
 const zip = ref('')
+async function safe(fn) { loadError.value = ''; try { await fn() } catch { loadError.value = t('market.loadError') } }
 
-const curFilters = computed(() => tab.value === 'ebay' ? ebayFilters.value : filters.value)
-// Il contatore e i chip "Filtro attivo" non contano la ricerca testuale e la
-// categoria: quelle hanno già il loro campo e i chip sopra.
-const activeFilterCount = computed(() => activeChips.value.length)
-const activeChips = computed(() => {
-  const f = curFilters.value
-  const out = []
-  if (f.condition) out.push({ key: 'condition', label: t(`market.condition.${f.condition}`) })
-  if (f.location) out.push({ key: 'location', label: f.location })
-  if (f.priceMin) out.push({ key: 'priceMin', label: `≥ ${f.priceMin} €` })
-  if (f.priceMax) out.push({ key: 'priceMax', label: `≤ ${f.priceMax} €` })
-  return out
+// ── scelte: quelle degli annunci o quelle di eBay (G10 si apre per tutte e due) ──
+const curFilters = computed({
+  get: () => (fromEbay.value ? ebayFilters.value : filters.value),
+  set: val => { if (fromEbay.value) ebayFilters.value = val; else filters.value = val }
 })
+const shownCategories = computed(() => homeCategories(store.categories, filters.value.category))
+const activeChips = computed(() => {
+  const f = v.value === 'ebay' ? ebayFilters.value : filters.value
+  const label = { condition: t(`market.condition.${f.condition}`), location: f.location, priceMin: t('market.filters.from', { n: f.priceMin }), priceMax: t('market.filters.upTo', { n: f.priceMax }) }
+  return activeFilterKeys(f).map(key => ({ key, label: label[key] }))
+})
+const moreLabel = computed(() => activeChips.value.length ? t('market.moreChoicesN', { n: activeChips.value.length }) : t('market.moreChoices'))
 function setFilter(key, value) {
-  const target = tab.value === 'ebay' ? ebayFilters : filters
+  const target = v.value === 'ebay' ? ebayFilters : filters
   target.value = { ...target.value, [key]: value }
 }
+function resetFilters() { filters.value = EMPTY_FILTERS(); listingsReload() }
+function resetEbay() { ebayFilters.value = { search: '', category: '', condition: '', priceMin: '', priceMax: '' } }
+function resetCur() { if (fromEbay.value) resetEbay(); else filters.value = EMPTY_FILTERS() }
+function leaveFilters() {
+  if (window.history.state?.back) router.back()
+  else router.push(fromEbay.value ? { path: '/market', query: { v: 'ebay' } } : '/market')
+}
 
-// ── tab Annunci (venditori privati) ──
-const filters = ref({ search: '', category: '', condition: '', location: '', priceMin: '', priceMax: '' })
+// ── annunci ──
 const {
   loading: listingsInfiniteLoading, loadingMore: listingsLoadingMore,
   hasMore: listingsHasMore, reset: listingsReset, loadMore: listingsLoadMore
@@ -232,25 +202,20 @@ const {
   }, { append }),
   computed(() => store.pagination.pages)
 )
-const debouncedListingsReset = useDebouncedFn(() => listingsReset(), 320)
-watch(filters, debouncedListingsReset, { deep: true })
+const listingsReload = () => safe(listingsReset)
+const debouncedListings = useDebouncedFn(() => { if (!v.value) listingsReload() }, 320)
+watch(filters, debouncedListings, { deep: true })
 
-function resetFilters() {
-  filters.value = { search: '', category: '', condition: '', location: '', priceMin: '', priceMax: '' }
-  listingsReset()
-}
-
-// ── tab Negozi ──
-const shopSearch = ref('')
+// ── negozi ──
 const { loading: shopsInfiniteLoading, loadingMore: shopsLoadingMore, hasMore: shopsHasMore, reset: shopsReset, loadMore: shopsLoadMore } = useInfiniteScroll(
   (page, { append }) => store.fetchShops({ page, search: shopSearch.value || undefined }, { append }),
   computed(() => store.shopsPagination.pages)
 )
-const debouncedShopsReset = useDebouncedFn(() => shopsReset(), 320)
-watch(shopSearch, debouncedShopsReset)
+const shopsReload = () => safe(shopsReset)
+const debouncedShops = useDebouncedFn(() => { if (v.value === 'negozi') shopsReload() }, 320)
+watch(shopSearch, debouncedShops)
 
-// ── tab eBay ──
-const ebayFilters = ref({ search: '', category: '', condition: '', priceMin: '', priceMax: '' })
+// ── eBay ──
 const { loading: ebayInfiniteLoading, loadingMore: ebayLoadingMore, hasMore: ebayHasMore, reset: ebayReset, loadMore: ebayLoadMore } = useInfiniteScroll(
   (page, { append }) => store.fetchExternal({
     page,
@@ -263,107 +228,29 @@ const { loading: ebayInfiniteLoading, loadingMore: ebayLoadingMore, hasMore: eba
   }, { append }),
   computed(() => store.externalPagination.pages)
 )
-const debouncedEbayReset = useDebouncedFn(() => ebayReset(), 320)
-watch(ebayFilters, debouncedEbayReset, { deep: true })
+const ebayReload = () => safe(ebayReset)
+const debouncedEbay = useDebouncedFn(() => { if (v.value === 'ebay') ebayReload() }, 320)
+watch(ebayFilters, debouncedEbay, { deep: true })
 
-function resetEbayFilters() {
-  ebayFilters.value = { search: '', category: '', condition: '', priceMin: '', priceMax: '' }
-  ebayReset()
-}
-
-// Caricati solo alla prima apertura della tab, non al mount della pagina:
-// la tab di apertura è eBay (vedi onMounted), le altre due solo se aperte.
-watch(tab, (value) => {
-  if (value === 'shops' && !store.shops.length) shopsReset()
-  if (value === 'listings' && !store.listings.length) listingsReset()
-})
-
-// Codice postale via geolocalizzazione, solo per stimare meglio le spese di
-// consegna nei risultati eBay: se l'utente nega il permesso, niente male,
-// la ricerca esterna funziona comunque senza (solo meno "localizzata"). Se
-// la tab eBay non è ancora stata aperta userà comunque lo zip alla prima
-// apertura, quindi qui basta aggiornare i risultati già caricati.
+// Codice postale via geolocalizzazione, solo per stimare meglio le spese di consegna nei risultati eBay: se l'utente
+// nega il permesso, la ricerca funziona comunque (solo meno «localizzata»). Si chiede solo aprendo la pagina di eBay.
 function detectZip() {
   if (!navigator.geolocation) return
   navigator.geolocation.getCurrentPosition(async (pos) => {
     try {
-      const { latitude, longitude } = pos.coords
-      const p = await reverseGeocode(latitude, longitude)
-      if (p?.postalCode) {
-        zip.value = p.postalCode
-        if (store.external.length) ebayReset()
-      }
+      const p = await reverseGeocode(pos.coords.latitude, pos.coords.longitude)
+      if (p?.postalCode) { zip.value = p.postalCode; if (store.external.length) ebayReload() }
     } catch { /* nessun blocco: la ricerca esterna funziona anche senza zip */ }
   }, () => {}, { timeout: 5000 })
 }
 
+const mineLoaded = ref(false)
 onMounted(() => {
-  store.fetchCategories()
-  ebayReset()
-  detectZip()
+  if (!store.categories.length) store.fetchCategories().catch(() => {})
+  if (v.value === '') {
+    listingsReload()
+    store.fetchMine().then(() => { mineLoaded.value = true }).catch(() => {})
+  } else if (v.value === 'negozi') shopsReload()
+  else if (v.value === 'ebay') { ebayReload(); detectZip() }
 })
 </script>
-
-<style scoped>
-/* Bottoni icona dell'intestazione: stesso aspetto di Social/campanella (36px visivi, area tocco 44px) */
-.mk-icon {
-  @apply relative flex items-center justify-center w-9 h-9 shrink-0 rounded-xl text-foam bg-surface border border-border cursor-pointer no-underline;
-}
-.mk-icon::before { content: ''; position: absolute; inset: -4px; }
-.mk-icon-primary { @apply bg-ocean border-ocean text-on-primary; }
-.mk-count {
-  @apply absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-ocean text-on-primary text-xs font-bold inline-flex items-center justify-center;
-}
-.market-head { @apply flex items-center justify-between gap-2 mb-4; }
-.market-title { @apply text-3xl font-bold text-foam; }
-
-.segmented { @apply flex gap-0.5 p-0.5 mb-2 bg-surface-2 border border-border rounded-full; overflow-x: auto; scrollbar-width: none; }
-.seg-opt { @apply flex-auto px-3.5 min-h-[48px] rounded-full bg-transparent border-none text-[0.9rem] font-semibold text-foam cursor-pointer whitespace-nowrap; }
-.seg-opt.active { @apply bg-ocean text-on-primary; }
-
-.search-row { @apply flex items-center gap-1.5 mb-2 flex-wrap; }
-.search-wrap { @apply relative flex-1; }
-.search-icon { @apply absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none; }
-.search-input { @apply w-full min-h-[40px] h-10 rounded-xl pl-9 pr-3 text-sm; }
-.filter-btn {
-  @apply relative flex items-center justify-center w-10 h-10 shrink-0 rounded-xl border border-border bg-surface text-foam cursor-pointer;
-}
-.filter-btn.active { @apply border-ocean text-ocean-text; background: var(--ocean-glow); }
-.filter-count-badge {
-  @apply absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-sand text-on-sand text-xs font-bold px-1;
-}
-
-.chips { @apply flex gap-1.5 overflow-x-auto pb-1 mb-2; scrollbar-width: none; }
-.chips::-webkit-scrollbar { display: none; }
-.chip {
-  @apply inline-flex items-center gap-1.5 shrink-0 min-h-[48px] px-3 rounded-full border border-border bg-surface text-foam text-[0.9rem] font-semibold cursor-pointer whitespace-nowrap;
-}
-.chip-on { @apply bg-ocean border-ocean text-on-primary; }
-.active-filters { @apply flex flex-wrap items-center gap-2 mb-3; }
-.chip-remove { @apply min-h-[48px] px-3; background: var(--ocean-glow); @apply text-ocean-text border-ocean; }
-
-.listings-grid {
-  @apply grid gap-3;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.shops-grid { @apply grid gap-3; grid-template-columns: minmax(0, 1fr); }
-.view-wrap { @apply relative shrink-0; }
-.view-menu { @apply absolute right-0 top-11 z-30 min-w-[190px] flex flex-col bg-surface-2 border border-border rounded-xl p-1.5 shadow-lg; }
-.view-menu button { @apply flex items-center gap-2.5 text-left text-sm font-semibold px-3 min-h-[48px] rounded-lg bg-transparent border-none text-foam cursor-pointer hover:bg-surface; }
-.view-menu button.on { @apply text-ocean-text; }
-.listings-grid.gv-list, .listings-grid.gv-large { grid-template-columns: minmax(0, 1fr); }
-.listings-grid.gv-grid3 { @apply gap-2; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (min-width: 640px) {
-  .listings-grid.gv-grid { @apply gap-4; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  .listings-grid.gv-large { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-  .listings-grid.gv-grid3 { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .shops-grid { @apply gap-4; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-}
-
-.market-empty {
-  @apply flex items-center justify-center gap-2 text-muted text-sm py-8;
-}
-
-.external-admin-hint { @apply text-muted; }
-.external-admin-error { @apply text-danger-text; }
-</style>
