@@ -98,3 +98,15 @@ export function hoursWords(mins) {
   const h = Math.round(m / 60)
   return { key: h === 1 ? 'oneHour' : 'fiveHours', n: h }
 }
+
+// «ho tolto la spigola», «l'orata», «il sarago»: articolo determinativo e genere (lo stesso dell'articolo di «Bravo!»)
+export function definiteName(species) {
+  const raw = String(species || '').trim()
+  if (!raw) return null
+  const h = catchHeadline(raw)               // «Una spigola», «Un'orata», «Un sarago»
+  const w = raw.toLowerCase()
+  const fem = h.startsWith('Un\'') ? /a$/.test(w) && !MASC_A.has(w) || FEM.has(w) : h.startsWith('Una')
+  const vowel = /^[aeiouàèéìòù]/.test(w)
+  const art = vowel ? "l'" : fem ? 'la ' : 'il '
+  return { text: art + w, feminine: fem }
+}

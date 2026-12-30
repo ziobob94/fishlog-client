@@ -109,3 +109,13 @@ describe('ore di pesca in parole', () => {
     expect(hoursWords(0)).toEqual({ key: 'minutes', n: 1 })
   })
 })
+
+import { definiteName } from '../src/utils/catchFlow.js'
+describe('«ho tolto la spigola»', () => {
+  it('articolo e genere', () => {
+    expect(definiteName('Spigola')).toEqual({ text: 'la spigola', feminine: true })
+    expect(definiteName('Orata')).toEqual({ text: "l'orata", feminine: true })
+    expect(definiteName('Sarago')).toEqual({ text: 'il sarago', feminine: false })
+    expect(definiteName('')).toBe(null)
+  })
+})

@@ -38,8 +38,21 @@ def burrasca():  # scena di mare agitato: vento 55, raffiche 75, onde 3 metri
     for x in W['marine']['dailyWaveMax']: x['waveHeightMax']=3
     for x in W['marine']['waves']: x['height']=3
     BATCH['results'][:]=[carta(k,3,55) for k in ('here','f1','f2','f3')]
+SCENA_FISHY=''   # cosa risponde Fishy: fatto, quale, dove, non_capito, annuncio (vedi controllo.py)
+def assistente():
+    S='s9'
+    ris={
+     'fatto':[{'status':'saved','action':'catch','sessionId':S,'catch':{'_id':'c9','species':'Spigola','weightKg':2,'toComplete':True}},{'status':'saved','action':'change_bait','sessionId':S,'bait':'gambero','previous':''}],
+     'annullato':[{'status':'saved','action':'catch','sessionId':S,'catch':{'_id':'c9','species':'Spigola','weightKg':2,'lengthCm':55}}],
+     'quale':[{'status':'needs_info','reason':'species_unknown','asked':'Branza','candidates':['Spigola','Orata','Occhiata'],'question':'Quale pesce?'}],
+     'dove':[{'status':'needs_info','reason':'place_missing','question':'Dove peschi?'}],
+     'non_capito':[{'status':'needs_info','reason':'not_understood','question':''}],
+     'annuncio':[{'status':'needs_confirmation','action':'create_listing','draft':{'title':'Mulinello 4000','price':60,'currency':'EUR','category':'mulinelli','condition':'usato','description':''}}],
+    }
+    return {'results':ris.get(SCENA_FISHY,[])}
 def reply(m,p,ong):
     import re
+    if p=='/assistant': return assistente()
     if p=='/sessions/ongoing': return {'data':(ONG0 if ong==2 else ONG) if ong else None}
     R={'/auth/me':me,'/auth/features':{},'/legal':{},'/sessions':{'data':SS,'pagination':pg},'/sessions/stats':{'totalSessions':12,'totalCatches':48,'avgRating':4.1,'catchesByMonth':[{'month':f'2026-{k+1:02d}','catches':n} for k,n in enumerate([2,1,3,4,6,5,3,2,7,8,4,3])],'topSpecies':[{'species':'Spigola','count':14},{'species':'Orata','count':11}]},'/sessions/leaderboard':{'data':[{'userId':x['_id'],'displayName':x['displayName'],'username':x['username'],'score':a,'sessions':b,'catches':c} for x,a,b,c in ((G,96,4,18),(L,74,4,9),(me,24,1,3))]},
      '/posts':{'data':P,'pagination':pg},'/posts/unread-count':{'feed':1,'board':0},'/stories':{'data':[{'user':L,'stories':[{'_id':'st1'}],'hasUnseen':True},{'user':G,'stories':[{'_id':'st2'}],'hasUnseen':True}]},'/listings':{'data':LI,'pagination':pg},'/listings/categories':{'data':['canne','mulinelli','esche']},'/listings/mine':{'data':LI[:1],'pagination':pg},'/listings/shops':{'data':[],'pagination':pg},'/chat/conversations':{'data':CV},'/chat/unread-count':{'count':2},'/notifications':{'data':NO,'pagination':pg},'/notifications/unread-count':{'count':2},'/friends':{'data':[G,L,S]},'/friends/requests':{'received':[{'_id':'r1','from':u('u5','Nino'),'requester':u('u5','Nino'),'user':u('u5','Nino')}],'sent':[]},'/groups':[{'_id':'g1','name':'Pescatori del molo','description':'Mattine presto','members':[me,G,L],'owner':me}],'/me/favorite-places':{'places':FAV},

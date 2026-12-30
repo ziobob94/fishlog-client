@@ -3468,5 +3468,128 @@
 			"home": "Torna a casa",
 			"noFish": "Questa volta nessun pesce, ma il mare ti aspetta."
 		}
+	},
+	"fishyScreen": {
+		"close": "Chiudi",
+		"closeLink": "Chiudi",
+		"ascolto": {
+			"title": "Ti ascolto",
+			"sub": "Parla pure, scrivo io",
+			"titleIdle": "Dimmi pure",
+			"subIdle": "Tocca il bottone e parla",
+			"examples": "Puoi dirmi, per esempio",
+			"ex1": "Ho preso una spigola da due chili",
+			"ex2": "Inizio a pescare al Bagno Corallo",
+			"ex3": "Cambio esca, ora uso il gambero",
+			"ex4": "Ho finito",
+			"done": "Ho finito di parlare",
+			"write": "Preferisco scrivere",
+			"talk": "Parla",
+			"hold": "Tieni premuto e rilascia: scorri a sinistra per lasciar stare."
+		},
+		"pensa": {
+			"title": "Ci penso…",
+			"sub": "Un attimo solo",
+			"cancel": "Lascia stare"
+		},
+		"fatto": {
+			"title": "Fatto!",
+			"sub": "{n} cosa scritta | {n} cose scritte",
+			"complete": "Completa",
+			"change": "Cambia",
+			"undo": "Annulla",
+			"more": "Dimmi altro",
+			"ok": "Va bene così",
+			"at": "alle {time}",
+			"atMissing": "alle {time}, manca la misura",
+			"bait": "Esca: {bait}",
+			"started": "Giornata iniziata",
+			"ended": "Giornata finita",
+			"updated": "Dati cambiati",
+			"degraded": "Ho capito in modo semplice: controlla pesce e peso.",
+			"said": "Ho sentito"
+		},
+		"non_capito": {
+			"title": "Non ho capito",
+			"sub": "Puoi ripetere più piano?",
+			"heard": "Ho sentito",
+			"tip": "Avvicina il telefono alla bocca: il vento fa rumore.",
+			"retry": "Riprova a parlare",
+			"write": "Preferisco scrivere"
+		},
+		"scrivo": {
+			"title": "Scrivimi qui",
+			"sub": "Come lo diresti a un amico",
+			"placeholder": "Ho preso un'orata di 36 cm",
+			"orTap": "Oppure tocca",
+			"catch": "Ho preso un pesce",
+			"bait": "Cambio esca",
+			"end": "Ho finito",
+			"baitText": "Cambio esca, ora uso ",
+			"send": "Manda a Fishy",
+			"voice": "Meglio a voce",
+			"noMic": "Il microfono non c'è o non è permesso: scrivimi pure qui."
+		},
+		"senza_internet": {
+			"title": "Non c'è internet",
+			"sub": "Tranquillo, non perdi niente",
+			"saved": "Me lo sono segnato. Lo scrivo appena torna internet, puoi anche chiudere.",
+			"ok": "Va bene",
+			"hand": "Lo scrivo a mano adesso"
+		},
+		"quale": {
+			"title": "Quale dici?",
+			"sub": "«{name}» non lo conosco",
+			"subAsk": "Mi serve un dettaglio",
+			"useAnyway": "Usa «{name}» lo stesso",
+			"again": "Lo ripeto",
+			"skip": "Lascia stare"
+		},
+		"dove": {
+			"title": "Dove peschi?",
+			"sub": "Mi manca solo il posto",
+			"here": "Dove sono ora",
+			"yours": "Un tuo posto",
+			"tip": "Puoi anche dirmelo a voce: «a Civitanova».",
+			"say": "Te lo dico",
+			"write": "Lo scrivo",
+			"locating": "Cerco dove sei…"
+		},
+		"annuncio": {
+			"title": "Annuncio pronto",
+			"sub": "Guardalo, poi lo pubblico",
+			"everyone": "Lo vedranno tutti",
+			"change": "Cambia",
+			"skip": "Lascia stare",
+			"publish": "Pubblica",
+			"publishing": "Pubblico…",
+			"published": "Pubblicato",
+			"publishedSub": "Ecco il tuo annuncio",
+			"view": "Guardalo",
+			"failed": "Non sono riuscito a pubblicarlo. Riprova."
+		},
+		"stanco": {
+			"title": "Sono stanco",
+			"sub": "Troppe richieste, riprovo io tra poco",
+			"subDown": "Adesso non ci arrivo, riprovo io tra poco",
+			"safe": "Quello che hai detto è al sicuro: lo scrivo appena posso.",
+			"waiting": "In attesa",
+			"retry": "Riprova adesso",
+			"hand": "Lo scrivo a mano"
+		},
+		"annullato": {
+			"title": "Annullato",
+			"sub": "Ho tolto {what}",
+			"subStart": "Ho tolto l'inizio della giornata",
+			"subBait": "Ho tolto il cambio di esca",
+			"subEnd": "Ho tolto la fine della giornata",
+			"subUpdate": "Ho tolto la modifica",
+			"restoreF": "Rimettila",
+			"restoreM": "Rimettilo",
+			"left": "Hai ancora {n} secondi per cambiare idea",
+			"gone": "È tutto come prima",
+			"more": "Dimmi altro",
+			"failed": "Non sono riuscito a toglierla: controlla nella giornata."
+		}
 	}
 }

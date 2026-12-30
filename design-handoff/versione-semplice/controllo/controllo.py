@@ -31,6 +31,9 @@ PAGINE = {
  'pesce-bravo': ('/session/s9/catch/0?passo=foto', 1, 'B7-Bravo'), 'pesce-altro': ('/session/s9/catch/0?passo=altro', 1, 'B8-Altri-particolari'), 'pesce-amo': ('/session/s9/catch/0?passo=amo', 1, 'B11-Amo-piombo-e-filo'),
  'pesce-manca': ('/session/s9/catch/new?passo=manca', 1, 'B13-Manca-un-pesce'),
  'pesce-ora': ('/session/s1/catch/0?passo=ora', 0, 'B12-L-ora-non-torna', {'fl-catch-draft:s1:0': {'species': 'Spigola', 'time': '13:10'}}), 'chiusa': ('/session/s1/close?fatto=1', 0, 'B10-Bella-giornata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
+ 'fishy-ascolto': ('/meteo', 1, 'C1-Ti-ascolto', None, 'ascolto'), 'fishy-pensa': ('/meteo', 1, 'C2-Ci-penso', None, 'pensa'), 'fishy-fatto': ('/meteo', 1, 'C3-Fatto', None, 'fatto'), 'fishy-capito': ('/meteo', 1, 'C4-Non-ho-capito', None, 'non_capito'),
+ 'fishy-scrivo': ('/meteo', 1, 'C5-Scrivimi-qui', None, 'scrivo'), 'fishy-rete': ('/meteo', 1, 'C6-Senza-internet', None, 'senza_internet'), 'fishy-quale': ('/meteo', 1, 'C7-Quale-dici', None, 'quale'), 'fishy-dove': ('/meteo', 1, 'C8-Dove-peschi', None, 'dove'),
+ 'fishy-annuncio': ('/meteo', 1, 'C9-Annuncio-pronto', None, 'annuncio'), 'fishy-stanco': ('/meteo', 1, 'C10-Sono-stanco', None, 'stanco'), 'fishy-annullato': ('/meteo', 1, 'C11-Annullato', None, 'annullato'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
  'amici': ('/feed', 0, 'F1-Amici'), 'racconto': ('/post/p1', 0, 'F4-Le-risposte'), 'messaggi': ('/chat', 0, 'F7-Messaggi'), 'persone': ('/friends', 0, 'F9-I-miei-amici'), 'gruppi': ('/groups', 0, 'F10-Gruppi'),
  'mercatino': ('/market', 0, 'G1-Mercatino'), 'annuncio': ('/market/l1', 0, 'G2-Un-annuncio'), 'gare': ('/gare', 0, 'H1-Gare'),
@@ -45,6 +48,18 @@ nomi = A.pagine.split(',') if A.pagine else list(PAGINE)
 CSS = '@font-face{font-family:Fraunces;src:url(https://fonts.gstatic.com/fr.woff2);font-weight:100 900}@font-face{font-family:Nunito;src:url(https://fonts.gstatic.com/nu.woff2);font-weight:200 1000}'
 FONT = {'/fr.woff2': 'fraunces/files/fraunces-latin-full-normal.woff2', '/nu.woff2': 'nunito/files/nunito-latin-wght-normal.woff2'}
 CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+
+FALSO_SR = "window.SpeechRecognition=class{start(){setTimeout(()=>this.onaudiostart&&this.onaudiostart(),50)}stop(){this.onend&&this.onend()}abort(){}}"
+FRASE = {'fatto': 'Ho preso una spigola da due chili e ora uso il gambero', 'annullato': 'Ho preso una spigola da due chili', 'quale': 'Ho preso una branza', 'dove': 'Inizio a pescare', 'non_capito': 'una spi da due', 'annuncio': 'Vendo un mulinello 4000 usato a sessanta euro', 'pensa': 'Ho preso una spigola da due chili', 'senza_internet': 'Ho preso una spigola da due chili', 'stanco': 'Ho preso una spigola da due chili', 'scrivo': 'Ho preso un\'orata di 36 cm'}
+def scena_fishy(g, sc):
+    # Apre Fishy con un tocco (l'ascolto parte da solo) e porta la schermata allo stato richiesto, scrivendo la frase
+    g.locator('button[aria-label^="Parla con Fishy"]:visible').first.click(); g.wait_for_timeout(500)
+    if sc == 'ascolto': return
+    g.get_by_role('button', name='Preferisco scrivere').click(); g.wait_for_timeout(250)
+    g.fill('#fz-typed', FRASE[sc]); g.wait_for_timeout(150)
+    if sc == 'scrivo': return
+    g.get_by_role('button', name='Manda a Fishy').click(); g.wait_for_timeout(900)
+    if sc == 'annullato': g.get_by_role('button', name='Annulla').first.click(); g.wait_for_timeout(500)
 
 def coppia(foto, disegno, out):
     if not os.path.exists(disegno): return
@@ -67,6 +82,9 @@ with sync_playwright() as p:
                 u = urlparse(r.request.url); h = u.hostname or ''
                 if u.path.startswith('/api'):
                     if r.request.method == 'OPTIONS': return r.fulfill(status=204, headers=CORS)
+                    if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'senza_internet': return r.abort()
+                    if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'stanco': return r.fulfill(status=429, content_type='application/json', headers=CORS, body=json.dumps({'code': 'ai_rate_limit', 'retryAfter': 60}))
+                    if u.path == '/api/assistant' and dati_finti.SCENA_FISHY == 'pensa': return
                     return r.fulfill(status=200, content_type='application/json', headers=CORS, body=json.dumps(reply(r.request.method, u.path[4:], corso)))
                 if h == 'localhost': return r.continue_()
                 if 'googleapis' in h and '/css' in u.path: return r.fulfill(status=200, content_type='text/css', body=CSS) if A.font else r.continue_()
@@ -74,13 +92,19 @@ with sync_playwright() as p:
                 return r.continue_() if 'gstatic' in h else r.abort()
             c.route('**/*', rete)
             for n in lista:
-                g = c.new_page()
-                if len(PAGINE[n]) > 3: g.add_init_script('for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify({at:Date.now(),draft:v}))' % json.dumps(PAGINE[n][3]))
+                g = c.new_page(); SC = PAGINE[n][4] if len(PAGINE[n]) > 4 else ''; dati_finti.SCENA_FISHY = SC
+                if SC: g.add_init_script(FALSO_SR)
+                if len(PAGINE[n]) > 3 and PAGINE[n][3]: g.add_init_script('for(const [k,v] of Object.entries(%s))localStorage.setItem(k,JSON.stringify({at:Date.now(),draft:v}))' % json.dumps(PAGINE[n][3]))
                 g.clock.set_fixed_time(ADESSO); err = []; g.on('pageerror', lambda e: err.append(str(e)[:200]))
                 g.goto(f'http://localhost:{A.porta}{PAGINE[n][0]}', wait_until='load'); g.wait_for_timeout(1300)
+                if SC:
+                    try: scena_fishy(g, SC)
+                    except Exception as e: g.screenshot(path=f'{A.uscita}/errore-{n}.png'); print('SCENA', n, str(e)[:160], err[:2])
                 x = g.evaluate(open(os.path.join(QUI, 'verifiche.js')).read()); x['errori'] = err; rap[f'{modo}/{n}'] = x
                 foto = f'{A.uscita}/{modo}-{n}.png'; g.screenshot(path=foto)
-                g.set_viewport_size({'width': A.larghezza, 'height': max(844, g.evaluate('document.documentElement.scrollHeight'))}); g.wait_for_timeout(250); g.screenshot(path=foto.replace('.png', '-intera.png')); g.close()
+                g.set_viewport_size({'width': A.larghezza, 'height': max(844, g.evaluate('document.documentElement.scrollHeight'))}); g.wait_for_timeout(250); g.screenshot(path=foto.replace('.png', '-intera.png'))
+                if SC: g.evaluate("localStorage.clear(); indexedDB.databases().then(ds => ds.forEach(d => indexedDB.deleteDatabase(d.name)))"); g.wait_for_timeout(200)   # la frase in coda di una scena non passa alla successiva
+                g.close()
                 coppia(foto.replace('.png', '-intera.png'), f'{DIS}/{PAGINE[n][2]}.png', f'{A.uscita}/coppia-{modo}-{n}.png')
             c.close()
     b.close()
