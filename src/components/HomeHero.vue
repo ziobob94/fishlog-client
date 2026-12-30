@@ -36,6 +36,7 @@
         <path d="M0 204q32-14 65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0t65 0V236H0Z" fill="var(--bg)" />
       </g>
     </svg>
+    <svg class="hh-wave" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10C30 1 60 1 100 9s80 12 120 4 70-12 110-4 40 4 60 1v12H0Z" fill="var(--bg)" /></svg>
   </header>
 </template>
 
@@ -67,6 +68,7 @@ const dateLabel = computed(() => {
 .hh-h { font-size: 1.53rem; line-height: 1.1; margin: 0; color: var(--fg); overflow-wrap: break-word; }
 .hh-date { margin: 4px 0 0; font-weight: 700; color: var(--fg2); }
 .hh-act { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 0 2px; font-size: 0.9rem; font-weight: 800; color: var(--fg); text-decoration: none; white-space: nowrap; }
+.hh-wave { display: none; }
 .hh-act:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 3px; border-radius: 12px; }
 .hh-o { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .hh-bell { background: var(--sf); color: var(--fg); }
@@ -79,4 +81,16 @@ const dateLabel = computed(() => {
 @media (max-width: 767px) { :root[data-text='large'] .hh-h { font-size: 26px; } :root[data-text='xlarge'] .hh-h { font-size: 22px; } .hh-h { hyphens: none; word-break: keep-all; } .hh-act { font-size: 15px; } }
 @media (prefers-reduced-motion: no-preference) { :root:not([data-motion='reduce']) .hh-boat { animation: hh-bob 3.2s ease-in-out infinite; transform-box: fill-box; } }
 @keyframes hh-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+</style>
+
+<style>
+/* Computer con il menu a sinistra (P1): fascia piatta del colore di Casa con l'onda, saluto a sinistra, Avvisi e Io a destra */
+@media (min-width: 1024px) {
+  html.desk-side .hh { margin: -2rem calc(-1 * var(--gut)) 1.75rem; border-radius: 0; overflow: visible; background: var(--b-casa); }
+  html.desk-side .hh-art { display: none; }
+  html.desk-side .hh-wave { display: block; position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 26px; pointer-events: none; }
+  html.desk-side .hh-act { display: flex; }
+  html.desk-side .hh-top { padding: 1.4rem var(--gut) 44px; }
+  html.desk-side .hh-h { font-size: 2.4rem; }
+}
 </style>

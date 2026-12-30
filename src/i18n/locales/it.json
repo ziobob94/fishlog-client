@@ -70,7 +70,29 @@
 			"community": "Social",
 			"account": "Account"
 		},
-		"weather": "Che tempo fa"
+		"weather": "Che tempo fa",
+		"side": {
+			"fishy": "Dillo a Fishy",
+			"fish": "A pesca",
+			"myDays": "Le mie giornate",
+			"places": "I miei posti",
+			"myFish": "I miei pesci",
+			"species": "Pesci del mare",
+			"leaderboard": "Classifica",
+			"gare": "Gare",
+			"stories": "Racconti",
+			"messages": "Messaggi",
+			"groups": "Gruppi",
+			"friends": "I miei amici",
+			"market": "Mercatino",
+			"me": "Io",
+			"keepOpen": "Tieni aperto il menu",
+			"letClose": "Lascia chiudere il menu",
+			"close": "Chiudi il menu",
+			"sectionFish": "Pesca",
+			"sectionFriends": "Amici",
+			"sectionOther": "Altro"
+		}
 	},
 	"createMenu": {
 		"title": "Crea nuovo",
@@ -770,7 +792,8 @@
 			"species": "Pesci del mare",
 			"leaderboard": "Classifica",
 			"gare": "Gare",
-			"all": "Vedi tutto"
+			"all": "Vedi tutto",
+			"openMap": "Apri la mappa"
 		},
 		"offline": {
 			"title": "Non c'è internet.",
@@ -1680,6 +1703,9 @@
 			"how": "Come li vuoi vedere?",
 			"reset": "Togli tutte le scelte",
 			"show": "Mostra"
+		},
+		"tabs": {
+			"listings": "Annunci"
 		},
 		"hub": {
 			"shops": "Negozi su FishLog",

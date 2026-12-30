@@ -47,7 +47,7 @@
 /* Barra fissa in basso con il bottone principale */
 .io-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bg); border-top: 2px solid var(--bd); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
 .io-bar-in { display: grid; gap: 8px; max-width: 640px; margin: 0 auto; }
-@media (min-width: 768px) { .io-bar { left: 16rem; } }
+@media (min-width: 1024px) { html.desk-side .io-bar { left: 16.25rem; } }
 
 /* Campi */
 .io-lab { display: block; margin: 0 0 8px; font-weight: 800; font-size: 1.06rem; color: var(--fg); }

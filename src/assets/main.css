@@ -368,6 +368,9 @@ textarea.fl-inp { min-height: 96px; resize: none; line-height: 1.45; padding: 14
 /* UNA SOLA REGOLA per nascondere la barra in basso (vedi composables/useNoBottomNav.js): con una barra fissa con un'azione
    («Salva», «Pubblica», «Manda»…) o con la classe messa da useNoBottomNav la barra comune sparisce, e la pagina non lascia lo spazio vuoto. */
 html.no-bottom-nav .bottom-nav, html:has(.fs-bar) .bottom-nav { display: none; }
+
+/* Computer (da 1024 px) con il menu fisso a sinistra: niente barra in alto, pagina larga fino a 1180 px al centro della colonna */
+html.desk-side .app-main { max-width: none; --gut: max(2rem, calc((100vw - 16.25rem - 1180px) / 2)); padding-left: var(--gut); padding-right: var(--gut); }
 @media (max-width: 767px) {
   .app-foot.has-nav { padding-bottom: calc(var(--bottom-nav-h) + 0.5rem + env(safe-area-inset-bottom) * 0.3); }
   html.no-bottom-nav .app-foot.has-nav { padding-bottom: 0.5rem; }

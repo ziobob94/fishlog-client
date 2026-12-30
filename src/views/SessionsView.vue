@@ -1,5 +1,5 @@
 <template>
-  <div class="gs-page">
+  <div class="gs-page" :class="{ 'gs-wide': deskSide && !filtersOpen }">
     <!-- D10: Scegli le giornate -->
     <template v-if="filtersOpen">
       <PageHeader :title="t('giornate.filters.title')"  back tone="gior" :fishy="false" />
@@ -15,6 +15,7 @@
     <template v-else>
       <PageHeader :title="otherUser ? t('giornate.list.otherTitle') : t('giornate.list.title')" :subtitle="total != null && !hasFilters ? t('giornate.list.count', { n: total }, total) : ''" tone="gior" />
 
+      <div class="gs-wrap">
       <div class="gs-stack">
         <RouterLink v-if="store.ongoing && !otherUser" :to="newSessionTarget" class="gs-now m-press">
           <span class="gs-now-o" aria-hidden="true"><Fish :size="30" /></span>
@@ -49,12 +50,15 @@
         <template v-else>
           <section v-for="g in groups" :key="g.key" class="gs-month">
             <h2 class="sx-h">{{ g.label }}</h2>
-            <SessionCard v-for="s in g.items" :key="s._id" :session="s" />
+            <SessionCard v-for="s in g.items" :key="s._id" :session="s" :selected="deskSide && picked && picked._id === s._id" @select="pick" />
           </section>
           <button v-if="hasMore" type="button" class="sx-btn m-press" :disabled="loadingMore" @click="loadMore">
             <span v-if="loadingMore" class="m-spinner" style="width:20px;height:20px"></span><ChevronDown v-else :size="22" aria-hidden="true" /> {{ t('giornate.list.more') }}
           </button>
         </template>
+      </div>
+      <!-- Solo sul computer (P2): la giornata scelta a destra -->
+      <SessionPreview v-if="deskSide && picked" :key="picked._id" :session="picked" class="gs-prev" />
       </div>
     </template>
   </div>
@@ -74,6 +78,8 @@ import { useInfiniteScroll } from '../composables/useInfiniteScroll.js'
 import { useDebouncedFn } from '../composables/useDebouncedFn.js'
 import { groupByMonth } from '../utils/giornate.js'
 import SessionCard    from '../components/SessionCard.vue'
+import SessionPreview from '../components/giornate/SessionPreview.vue'
+import { deskSide } from '../composables/useDeskSide.js'
 import SessionFilters from '../components/SessionFilters.vue'
 import '../assets/weather-simple.css'
 import '../assets/fishing-simple.css'
@@ -94,6 +100,10 @@ const historySessions = computed(() =>
   store.sessions.filter(s => !store.ongoing || s._id !== store.ongoing._id)
 )
 const groups = computed(() => groupByMonth(historySessions.value))
+// P2: la giornata mostrata a destra (di partenza la più recente)
+const pickedId = ref('')
+const picked = computed(() => historySessions.value.find(s => s._id === pickedId.value) || historySessions.value[0] || null)
+const pick = s => { pickedId.value = s._id }
 const total = computed(() => store.pagination?.total ?? null)
 
 const newSessionTarget = computed(() =>

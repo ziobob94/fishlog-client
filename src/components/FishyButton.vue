@@ -50,14 +50,14 @@ const { t } = useI18n()
 const route = useRoute()
 const auth = useAuthStore()
 const sheet = useFishySheet()
-const props = defineProps({ floating: { type: Boolean, default: false }, always: { type: Boolean, default: false } }) // sulle pagine senza intestazione propria: fisso in alto a destra
+const props = defineProps({ floating: { type: Boolean, default: false }, always: { type: Boolean, default: false }, wide: { type: Boolean, default: false } }) // sulle pagine senza intestazione propria: fisso in alto a destra
 const { state, queued, elapsedLabel, finish, talk } = useFishyVoice()
 
 // Nascosto dove Fishy non serve: moduli e conferme (pagine senza barra in basso: lì c'è la riga comandi
 // larga), pagine pubbliche, e mentre il foglio è aperto. Come oggi, ma ora anche nelle pagine a tutta altezza (Amici).
 const visible = computed(() => auth.isLoggedIn && !route.meta.public && (props.always || !route.meta.hideBottomNav) && !sheet.open.value)
 // La parola accanto al pesce: ogni stato ha la sua
-const word = computed(() => t(`fishy.btn.${state.value}`))
+const word = computed(() => props.wide && (state.value === 'idle' || state.value === 'first') ? t('nav.side.fishy') : t(`fishy.btn.${state.value}`))
 const badge = computed(() => queued.value > 0 && (state.value === 'offline' || state.value === 'limit') ? badgeLabel(queued.value) : '')
 const compact = ref(false) // 40 px dove lo spazio è stretto: schermo sotto i 360 px o altezza ridotta (tastiera aperta)
 const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 359px), (max-height: 480px)') : null

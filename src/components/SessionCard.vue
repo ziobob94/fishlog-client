@@ -3,7 +3,8 @@
   <RouterLink :to="session.status === 'ongoing'
       ? { path: `/session/${session._id}/edit`, hash: '#section-catches' }
       : `/session/${session._id}`"
-    class="gs-sess m-press"
+    class="gs-sess m-press" :class="{ 'gs-sess-on': selected }" :aria-current="selected ? 'true' : undefined"
+    @click="onClick"
   >
     <span class="gs-sess-th" aria-hidden="true">
       <img v-if="session.thumbnail" :src="session.thumbnail" alt="" loading="lazy" draggable="false" />
@@ -26,10 +27,17 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Fish, Hourglass, ChevronRight } from 'lucide-vue-next'
 import { catchCountOf } from '../utils/catchCount.js'
+import { deskSide } from '../composables/useDeskSide.js'
 import { dayLong, kgLabel, totalKg, sessionArt } from '../utils/giornate.js'
 
 const { t } = useI18n()
-const props = defineProps({ session: { type: Object, required: true } })
+const props = defineProps({ session: { type: Object, required: true }, selected: { type: Boolean, default: false } })
+const emit = defineEmits(['select'])
+// Sul computer con il menu a sinistra (P2) un tocco sceglie la giornata e la mostra a destra; «Tutti i numeri» la apre intera
+function onClick(e) {
+  if (!deskSide.value || props.session.status === 'ongoing') return
+  e.preventDefault(); emit('select', props.session)
+}
 
 const title = computed(() => props.session.title || props.session.location?.name || t('session.untitled'))
 const art = computed(() => sessionArt(props.session))

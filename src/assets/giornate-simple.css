@@ -185,3 +185,12 @@ button.sx-row { width: 100%; font: inherit; text-align: left; }
 .gs-cal-l { font-weight: 800; color: var(--fg2); line-height: 1; }
 .gs-cal-l.now { text-decoration: underline; text-underline-offset: 4px; color: var(--fg); }
 .gs-kvp b a { color: var(--ac); }
+
+/* Computer con il menu a sinistra (P2): l'elenco a sinistra, la giornata scelta a destra */
+.gs-wrap { display: contents; }
+@media (min-width: 1024px) {
+  html.desk-side .gs-page.gs-wide { max-width: none; }
+  html.desk-side .gs-wide .gs-wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+  html.desk-side .gs-wide .gs-prev { position: sticky; top: 24px; }
+  .gs-sess-on { border-color: var(--ac); box-shadow: 0 0 0 3px var(--hi); }
+}

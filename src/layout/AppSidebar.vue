@@ -1,247 +1,104 @@
 <template>
+  <!-- Menu (versione semplice, P1): sul telefono si apre da «Menu»; sul computer (da 1024 px) sta sempre a sinistra.
+       Ogni voce ha la sua icona e la sua parola. Dentro ci sono tutte le parti dell'app; le altre cose stanno in «Io». -->
   <aside
-    class="fixed inset-y-0 left-0 z-[200] w-60 flex flex-col bg-surface border-r border-border transition-all duration-slow"
-    :class="open ? 'translate-x-0 shadow-[4px_0_32px_rgba(0,0,0,0.4)]' : '-translate-x-full'"
-    style="padding-top: env(safe-area-inset-top)"
+    class="sb" :class="{ 'sb-open': open, 'sb-locked': locked }"
+    :aria-label="t('nav.mainNavigation')"
   >
-    <!-- Header -->
-    <div class="flex items-center justify-between px-5 py-4 border-b border-border">
-      <RouterLink
-        to="/"
-        class="inline-flex items-center" aria-label="FishLog" @click="$emit('close')">
-        <FishLogo :size="32" />
-      </RouterLink>
-      <button
-        class="p-1 bg-transparent border-none cursor-pointer text-base transition-opacity duration-base"
-        :class="locked ? 'opacity-100' : 'opacity-40 hover:opacity-100'"
-        :title="locked ? t('nav.unlock') : t('nav.lock')"
-        @click="$emit('toggle-lock')"
-      ><component :is="locked ? Pin : MapPin" :size="16" /></button>
+    <div class="sb-head">
+      <RouterLink to="/" class="sb-logo" aria-label="FishLog" @click="$emit('close')"><FishLogo :size="34" /></RouterLink>
+      <button type="button" class="sb-x" @click="$emit('close')"><X :size="22" aria-hidden="true" /> {{ t('nav.side.close') }}</button>
     </div>
 
-    <!-- Nav -->
-    <nav class="flex-1 flex flex-col gap-0.5 overflow-y-auto p-3">
-      <RouterLink to="/" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Home :size="16" /></span> {{ t('nav.home') }}
-      </RouterLink>
+    <FishyButton v-if="auth.isLoggedIn" always wide class="sb-fishy" />
 
-      <!-- Provvisorio: il vecchio foglio «Crea» (racconto, storia, evento, annuncio, chat, gruppi) resta raggiungibile da qui
-           finché non ha il suo posto in Amici e Mercatino. -->
-      <button type="button" class="nav-item w-full text-left bg-transparent border-none cursor-pointer" @click="openCreate">
-        <span class="w-5 text-center flex justify-center"><Plus :size="16" /></span> {{ t('nav.createMenu') }}
-      </button>
+    <nav class="sb-nav" :aria-label="t('nav.mainNavigation')">
+      <RouterLink to="/" class="sb-i" :class="{ 'router-link-active': isHome }" exact-active-class="router-link-active" @click="$emit('close')"><Home :size="22" aria-hidden="true" /> <span>{{ t('nav.home') }}</span></RouterLink>
+      <RouterLink :to="newSessionTarget" class="sb-i" :class="{ 'router-link-active': route.path === '/new' }" @click="$emit('close')"><AppIcon name="uscite" :size="22" :stroke="2.2" /> <span>{{ t('nav.side.fish') }}</span></RouterLink>
 
-      <div class="nav-section-label">{{ t('nav.sections.fishing') }}</div>
-      <RouterLink to="/sessions" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Fish :size="16" /></span> {{ t('nav.sessions') }}
-      </RouterLink>
-      <RouterLink to="/meteo" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><CloudSun :size="16" /></span> {{ t('nav.weather') }}
-      </RouterLink>
-      <RouterLink to="/stats" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><BarChart3 :size="16" /></span> {{ t('nav.stats') }}
-      </RouterLink>
-      <RouterLink to="/species" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Fish :size="16" /></span> {{ t('nav.species') }}
-      </RouterLink>
-      <RouterLink to="/classifica" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Trophy :size="16" /></span> {{ t('nav.leaderboard') }}
-      </RouterLink>
-      <RouterLink to="/gare" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Flag :size="16" /></span> {{ t('nav.gare') }}
-      </RouterLink>
+      <p class="sb-sec">{{ t('nav.side.sectionFish') }}</p>
+      <RouterLink to="/sessions" class="sb-i" @click="$emit('close')"><CalendarDays :size="22" aria-hidden="true" /> <span>{{ t('nav.side.myDays') }}</span></RouterLink>
+      <RouterLink to="/meteo" class="sb-i" @click="$emit('close')"><Sun :size="22" aria-hidden="true" /> <span>{{ t('nav.weather') }}</span></RouterLink>
+      <RouterLink to="/posti" class="sb-i" @click="$emit('close')"><MapPin :size="22" aria-hidden="true" /> <span>{{ t('nav.side.places') }}</span></RouterLink>
+      <RouterLink to="/stats" class="sb-i" @click="$emit('close')"><AppIcon name="uscite" :size="22" :stroke="2.2" /> <span>{{ t('nav.side.myFish') }}</span></RouterLink>
+      <RouterLink to="/species" class="sb-i" @click="$emit('close')"><BookOpen :size="22" aria-hidden="true" /> <span>{{ t('nav.side.species') }}</span></RouterLink>
+      <RouterLink to="/classifica" class="sb-i" @click="$emit('close')"><Trophy :size="22" aria-hidden="true" /> <span>{{ t('nav.side.leaderboard') }}</span></RouterLink>
+      <RouterLink to="/gare" class="sb-i" @click="$emit('close')"><Flag :size="22" aria-hidden="true" /> <span>{{ t('nav.side.gare') }}</span></RouterLink>
 
-      <div class="nav-section-label">{{ t('nav.sections.community') }}</div>
-      <RouterLink to="/feed" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Newspaper :size="16" /></span> {{ t('nav.feed') }}
-        <span v-if="posts.unread.feed" class="nav-badge">{{ posts.unread.feed }}</span>
-      </RouterLink>
-      <RouterLink to="/board" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Pin :size="16" /></span> {{ t('nav.board') }}
-        <span v-if="posts.unread.board" class="nav-badge">{{ posts.unread.board }}</span>
-      </RouterLink>
-      <RouterLink to="/groups" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Users :size="16" /></span> {{ t('nav.groups') }}
-      </RouterLink>
-      <RouterLink to="/friends" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><UserPlus :size="16" /></span> {{ t('nav.friends') }}
-        <span v-if="friends.pendingCount" class="nav-badge">{{ friends.pendingCount }}</span>
-      </RouterLink>
-      <RouterLink to="/chat" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><MessageCircle :size="16" /></span> {{ t('nav.chat') }}
-        <span v-if="chat.unreadCount" class="nav-badge">{{ chat.unreadCount }}</span>
-      </RouterLink>
+      <p class="sb-sec">{{ t('nav.side.sectionFriends') }}</p>
+      <RouterLink to="/feed" class="sb-i" @click="$emit('close')"><Users :size="22" aria-hidden="true" /> <span>{{ t('nav.side.stories') }}</span><b v-if="posts.unread.feed" class="sb-n" :aria-label="String(posts.unread.feed)">{{ posts.unread.feed }}</b></RouterLink>
+      <RouterLink to="/chat" class="sb-i" @click="$emit('close')"><MessageSquare :size="22" aria-hidden="true" /> <span>{{ t('nav.side.messages') }}</span><b v-if="chat.unreadCount" class="sb-n">{{ chat.unreadCount }}</b></RouterLink>
+      <RouterLink to="/groups" class="sb-i" @click="$emit('close')"><Users :size="22" aria-hidden="true" /> <span>{{ t('nav.side.groups') }}</span></RouterLink>
+      <RouterLink to="/friends" class="sb-i" @click="$emit('close')"><UserPlus :size="22" aria-hidden="true" /> <span>{{ t('nav.side.friends') }}</span><b v-if="friends.pendingCount" class="sb-n">{{ friends.pendingCount }}</b></RouterLink>
 
-      <RouterLink to="/market" class="nav-item mt-1" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><ShoppingBag :size="16" /></span> {{ t('nav.market') }}
-      </RouterLink>
-      <RouterLink to="/market/mine" class="nav-item nav-subitem" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Tag :size="14" /></span> {{ t('nav.myListings') }}
-      </RouterLink>
-
-      <div class="nav-section-label">{{ t('nav.sections.account') }}</div>
-      <RouterLink to="/board" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><UserCircle :size="16" /></span> {{ t('nav.board') }}
-      </RouterLink>
-      <RouterLink to="/profile" class="nav-item" @click="$emit('close')">
-        <span class="w-5 text-center flex justify-center"><Settings :size="16" /></span> {{ t('nav.settings') }}
-      </RouterLink>
-      <RouterLink
-        v-if="auth.user?.role === 'admin'"
-        to="/admin"
-        class="nav-item"
-        @click="$emit('close')"
-      >
-        <span class="w-5 text-center flex justify-center"><Settings :size="16" /></span> {{ t('nav.admin') }}
-      </RouterLink>
+      <p class="sb-sec">{{ t('nav.side.sectionOther') }}</p>
+      <RouterLink to="/market" class="sb-i" @click="$emit('close')"><ShoppingBag :size="22" aria-hidden="true" /> <span>{{ t('nav.side.market') }}</span></RouterLink>
+      <RouterLink to="/profile" class="sb-i" :class="{ 'router-link-active': isMe }" @click="$emit('close')"><Settings :size="22" aria-hidden="true" /> <span>{{ t('nav.side.me') }}</span></RouterLink>
     </nav>
 
-    <!-- Installa app -->
-    <div v-if="canInstall" class="px-3 pb-2">
-      <button class="btn btn-ghost btn-sm w-full flex items-center justify-center gap-2" @click="onInstall">
-        <Download :size="16" /> {{ t('nav.install') }}
+    <div class="sb-foot">
+      <RouterLink v-if="!auth.isLoggedIn" to="/login" class="btn btn-primary w-full text-center" @click="$emit('close')">{{ t('common.login') }}</RouterLink>
+      <button type="button" class="sb-lock" :aria-pressed="locked" @click="$emit('toggle-lock')">
+        <component :is="locked ? Lock : LockOpen" :size="20" aria-hidden="true" /> {{ t('nav.side.keepOpen') }}
       </button>
-      <div v-if="showIosHelp" class="mt-2 p-3 rounded-sm bg-surface-2 text-xs text-muted">
-        <p class="font-bold text-foam mb-1">{{ t('nav.installIosTitle') }}</p>
-        <p>{{ t('nav.installIosSteps') }}</p>
-        <button class="btn btn-ghost btn-sm w-full mt-2" @click="showIosHelp = false">{{ t('nav.installClose') }}</button>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="border-t border-border p-4 flex flex-col gap-3" style="padding-bottom: max(1rem, env(safe-area-inset-bottom))">
-      <template v-if="auth.isLoggedIn">
-        <RouterLink to="/board" class="flex items-center gap-2.5" @click="$emit('close')">
-          <img
-            v-if="auth.user?.avatar"
-            :src="auth.user.avatar"
-            class="w-9 h-9 rounded-full object-cover shrink-0"
-          />
-          <span
-            v-else
-            class="w-9 h-9 shrink-0 rounded-full border border-ocean text-ocean-text flex items-center justify-center text-xs font-bold"
-            style="background: var(--ocean-glow)"
-          >{{ initials }}</span>
-          <div class="flex flex-col gap-0.5 min-w-0">
-            <span class="text-sm font-semibold truncate text-foam">{{ auth.user?.displayName }}</span>
-            <span class="badge badge-ocean" style="font-size:0.9rem; align-self:flex-start">{{ auth.user?.role }}</span>
-          </div>
-        </RouterLink>
-        <button class="btn btn-ghost btn-sm w-full" @click="logout">{{ t('nav.logout') }}</button>
-      </template>
-      <template v-else>
-        <RouterLink to="/login" class="btn btn-primary w-full text-center" @click="$emit('close')">
-          {{ t('common.login') }}
-        </RouterLink>
-      </template>
     </div>
   </aside>
 </template>
 
 <script setup>
-import { toInitials } from '../utils/initials.js'
-  import { computed, onMounted, ref } from 'vue'
-  import FishLogo from '../components/FishLogo.vue'
-  import { useInstallPrompt } from '../composables/useInstallPrompt.js'
-  import { RouterLink, useRouter } from 'vue-router'
-  import { useI18n } from 'vue-i18n'
-  import { Fish, Home, Pin, MapPin, Users, UserPlus, Newspaper, MessageCircle, Settings, BarChart3, UserCircle, Plus, Waves, ShoppingBag, Tag, MessageSquare, BookOpen, Trophy, Flag, Download, CloudSun } from 'lucide-vue-next'
-  import { useAuthStore } from '../stores/auth.js'
-  import { useSessionStore } from '../stores/sessions.js'
-  import { usePostStore } from '../stores/posts.js'
-  import { useChatStore } from '../stores/chat.js'
-  import { useFriendStore } from '../stores/friends.js'
-  import { useCreateSheet } from '../composables/useCreateSheet.js'
+import { computed, onMounted } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import { Home, CalendarDays, Sun, MapPin, BookOpen, Trophy, Flag, Users, MessageSquare, UserPlus, ShoppingBag, Settings, Lock, LockOpen, X } from 'lucide-vue-next'
+import FishLogo from '../components/FishLogo.vue'
+import AppIcon from '../components/AppIcon.vue'
+import FishyButton from '../components/FishyButton.vue'
+import { useAuthStore } from '../stores/auth.js'
+import { useSessionStore } from '../stores/sessions.js'
+import { usePostStore } from '../stores/posts.js'
+import { useChatStore } from '../stores/chat.js'
+import { useFriendStore } from '../stores/friends.js'
 
-  const { t } = useI18n()
-  defineProps({
-    open: { type: Boolean, default: false },
-    locked: { type: Boolean, default: false }
-  })
-  const emit = defineEmits(['close', 'toggle-lock'])
+const { t } = useI18n()
+defineProps({ open: { type: Boolean, default: false }, locked: { type: Boolean, default: false } })
+defineEmits(['close', 'toggle-lock'])
 
-  const auth = useAuthStore()
-  const router = useRouter()
-  const sessions = useSessionStore()
-  const posts = usePostStore()
-  const chat = useChatStore()
-  const friends = useFriendStore()
+const auth = useAuthStore()
+const route = useRoute()
+const sessions = useSessionStore()
+const posts = usePostStore()
+const chat = useChatStore()
+const friends = useFriendStore()
 
-  const { canInstall, isIos, install } = useInstallPrompt()
-  const showIosHelp = ref(false)
-  async function onInstall() {
-    if (isIos.value) showIosHelp.value = true
-    else await install()
-  }
+onMounted(() => { if (auth.isLoggedIn) sessions.fetchOngoing() })
 
-  onMounted(() => { if (auth.isLoggedIn) sessions.fetchOngoing() })
-
-  const createSheet = useCreateSheet()
-  function openCreate() { emit('close'); createSheet.show() }
-
-  const newSessionTarget = computed(() =>
-    sessions.ongoing
-      ? { path: `/session/${sessions.ongoing._id}/edit`, hash: '#section-catches' }
-      : { path: '/new' }
-  )
-
-  const initials = computed(() => {
-    const name = auth.user?.displayName || auth.user?.email || '?'
-return toInitials(name)
-  })
-
-  function logout() {
-    auth.logout()
-    // ricarica: azzera gli store in memoria (vedi ProfileView)
-    window.location.assign('/login')
-  }
+// «A pesca» apre «Dove peschi?», oppure la giornata in corso
+const newSessionTarget = computed(() =>
+  sessions.ongoing ? { path: `/session/${sessions.ongoing._id}/edit`, hash: '#section-catches' } : { path: '/new' }
+)
+// Casa resta accesa anche in «Che tempo fa» no: ognuna ha la sua voce. Qui solo la pagina di Casa.
+const isHome = computed(() => route.path === '/')
+// «Io»: impostazioni, profilo, avvisi e gestione
+const isMe = computed(() => /^\/(profile|board|notifications|admin)/.test(route.path))
 </script>
 
 <style scoped>
-  .nav-item {
-    @apply flex items-center gap-2.5 px-3 py-2 min-h-[48px] rounded-xl text-foam font-extrabold transition-all duration-base hover:bg-surface-2 hover:text-foam;
-    font-size: 1.02rem;
-  }
-
-  .nav-item.router-link-active {
-    @apply text-foam;
-    background: var(--hi);
-  }
-
-  .nav-accent {
-    background: var(--ocean-glow);
-    @apply border border-ocean/20 text-ocean-text hover:bg-ocean hover:text-on-primary;
-  }
-
-  .nav-accent.router-link-active {
-    @apply bg-ocean text-on-primary;
-  }
-
-  .nav-badge {
-    @apply ml-auto bg-danger text-white text-[0.9rem] font-bold rounded-full px-1.5 py-0.5 leading-none;
-  }
-
-  .nav-section-label {
-    @apply px-3 pt-4 pb-1 text-[0.9rem] font-extrabold text-muted;
-  }
-
-  .nav-section-label:first-child {
-    @apply pt-1;
-  }
-
-  .nav-subitem {
-    @apply pl-8 text-[0.9rem] font-medium;
-  }
-
-  .nav-item-disabled {
-    @apply cursor-default opacity-60;
-  }
-
-  .nav-item-disabled:hover {
-    @apply bg-transparent text-muted;
-  }
-
-  .nav-soon-badge {
-    @apply ml-auto text-[0.9rem] px-1.5 py-0.5 leading-none;
-  }
+.sb { position: fixed; top: 0; bottom: 0; left: 0; z-index: 200; width: 16.25rem; display: flex; flex-direction: column; gap: 10px; padding: calc(14px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); background: var(--sf); border-right: 2px solid var(--bd); transform: translateX(-100%); transition: transform var(--motion-slow) var(--ease-enter); overflow-y: auto; }
+.sb-open { transform: none; box-shadow: 4px 0 32px rgba(0, 0, 0, .35); }
+.sb-locked { transform: none; box-shadow: none; }
+.sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px; min-height: 48px; }
+.sb-logo { display: inline-flex; align-items: center; min-height: 48px; }
+.sb-x { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd2); color: var(--fg); font-weight: 800; cursor: pointer; }
+.sb-locked .sb-x { display: none; }
+.sb-fishy :deep(.fb) { width: 100%; justify-content: flex-start; border-color: rgb(var(--color-ocean)); border-radius: 18px; }
+.sb-fishy { display: block; }
+.sb-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sb-sec { margin: 12px 8px 2px; font-size: 0.95rem; font-weight: 800; color: var(--fg2); }
+.sb-i { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 16px; color: var(--fg); font-weight: 800; font-size: 1.05rem; text-decoration: none; overflow-wrap: anywhere; }
+.sb-i:hover { background: var(--hi); }
+.sb-i.router-link-active, .sb-i.router-link-exact-active { background: var(--hi); }
+.sb-i svg { flex: none; }
+.sb-n { margin-left: auto; min-width: 24px; padding: 2px 7px; border-radius: 12px; background: rgb(var(--color-danger)); color: #fff; font-size: 0.9rem; text-align: center; }
+.sb-foot { display: grid; gap: 8px; padding-top: 6px; }
+.sb-lock { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd2); color: var(--fg); font-weight: 800; font-size: 1rem; cursor: pointer; }
 </style>

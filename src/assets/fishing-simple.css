@@ -5,7 +5,7 @@
 .fs-bar-in { display: grid; gap: 8px; max-width: 640px; margin: 0 auto; }
 .fs-bar-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fs-bar-two > * { min-width: 0; }
-@media (min-width: 768px) { .fs-bar { left: 16rem; } }
+@media (min-width: 1024px) { html.desk-side .fs-bar { left: 16.25rem; } }
 .fs-link { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 8px; border: 0; background: none; color: var(--ac); font: inherit; font-size: 1.06rem; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; text-align: center; cursor: pointer; }
 .fs-link:focus-visible { outline: 3px solid rgb(var(--color-ocean-text)); outline-offset: 2px; border-radius: 12px; }
 .fs-link-dg { color: var(--dg); }

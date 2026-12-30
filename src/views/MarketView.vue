@@ -58,7 +58,21 @@
     <!-- G1: Mercatino -->
     <template v-else>
       <PageHeader :title="t('market.title')" :subtitle="t('market.sub')" />
-      <div class="mk-two">
+      <div class="mk-split">
+      <!-- Solo sul computer (P3): «Vendi» e tutte le scelte a sinistra, gli annunci a destra -->
+      <aside v-if="deskSide" class="mk-side" :aria-label="t('market.find.title')">
+        <RouterLink to="/market/new" class="sx-btn mk-btn-main m-press"><Camera :size="24" aria-hidden="true" /> {{ t('market.sell') }}</RouterLink>
+        <RouterLink to="/market/mine" class="sx-btn m-press"><Tag :size="24" aria-hidden="true" /> {{ t('market.hub.mine') }}</RouterLink>
+        <ListingFilters v-model="filters" v-model:view="view" :categories="store.categories" show-location @reset="resetFilters" />
+      </aside>
+      <div class="mk-main">
+      <nav v-if="deskSide" class="mk-chips mk-tabs" :aria-label="t('market.hub.ebay')">
+        <RouterLink :to="{ path: '/market' }">{{ t('market.tabs.listings') }}</RouterLink>
+        <RouterLink :to="{ path: '/market', query: { v: 'negozi' } }">{{ t('market.hub.shops') }}</RouterLink>
+        <RouterLink :to="{ path: '/market', query: { v: 'vicini' } }">{{ t('market.nearby.title') }}</RouterLink>
+        <RouterLink :to="{ path: '/market', query: { v: 'ebay' } }">{{ t('market.hub.ebay') }}</RouterLink>
+      </nav>
+      <div class="mk-two mk-mob">
         <RouterLink to="/market/new" class="sx-btn mk-btn-main m-press"><Camera :size="24" aria-hidden="true" /> {{ t('market.sell') }}</RouterLink>
         <RouterLink :to="{ path: '/market', query: { v: 'vicini' } }" class="sx-btn m-press"><Store :size="24" aria-hidden="true" /> {{ t('market.nearby.title') }}</RouterLink>
       </div>
@@ -68,12 +82,12 @@
         <input :value="filters.search" type="search" class="fs-inp" :placeholder="t('market.filters.searchPlaceholder')" :aria-label="t('market.filters.searchPlaceholder')" @input="setFilter('search', $event.target.value)" />
       </label>
 
-      <div class="mk-chips" role="group" :aria-label="t('market.filters.allCategories')">
+      <div class="mk-chips mk-mob" role="group" :aria-label="t('market.filters.allCategories')">
         <button type="button" :aria-pressed="!filters.category" @click="setFilter('category', '')">{{ t('market.filters.all') }}</button>
         <button v-for="c in shownCategories" :key="c" type="button" :aria-pressed="filters.category === c" @click="setFilter('category', filters.category === c ? '' : c)">{{ t(`market.categories.${c}`) }}</button>
       </div>
 
-      <RouterLink :to="{ path: '/market', query: { v: 'scelte' } }" class="sx-btn m-press"><SlidersHorizontal :size="24" aria-hidden="true" /> {{ moreLabel }}</RouterLink>
+      <RouterLink :to="{ path: '/market', query: { v: 'scelte' } }" class="sx-btn m-press mk-mob"><SlidersHorizontal :size="24" aria-hidden="true" /> {{ moreLabel }}</RouterLink>
 
       <div v-if="activeChips.length" class="mk-chips" role="group" :aria-label="t('market.filters.active')">
         <button v-for="f in activeChips" :key="f.key" type="button" class="mk-chip-x" :aria-label="t('market.filters.remove', { what: f.label })" @click="setFilter(f.key, '')">{{ f.label }} <X :size="18" aria-hidden="true" /></button>
@@ -91,7 +105,7 @@
       </div>
       <InfiniteSentinel :active="listingsHasMore" :loading="listingsLoadingMore" @trigger="listingsLoadMore" />
 
-      <ul class="sx-list" role="list">
+      <ul class="sx-list mk-mob" role="list">
         <li><RouterLink :to="{ path: '/market', query: { v: 'negozi' } }" class="sx-row m-press">
           <span class="sx-o sx-o-sun" aria-hidden="true"><Store :size="26" /></span>
           <span class="sx-rt"><b>{{ t('market.hub.shops') }}</b><span>{{ t('market.hub.shopsSub') }}</span></span>
@@ -114,12 +128,15 @@
           <ChevronRight :size="24" class="sx-chev" aria-hidden="true" />
         </RouterLink></li>
       </ul>
+      </div>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup>
 import PageHeader from '../components/PageHeader.vue'
+import { deskSide } from '../composables/useDeskSide.js'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

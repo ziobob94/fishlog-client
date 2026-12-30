@@ -413,5 +413,9 @@ const numberGroups = computed(() => {
 })
 
 function reload() { store.fetchSession(route.params.id) }
-onMounted(() => store.fetchSession(route.params.id))
+onMounted(async () => {
+  await store.fetchSession(route.params.id)
+  // «Manda» dal riquadro della giornata sul computer (P2) apre subito il foglio per mandarla
+  if (route.query.manda && session.value && !session.value._pending) showShare.value = true
+})
 </script>

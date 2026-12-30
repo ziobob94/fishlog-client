@@ -1,7 +1,8 @@
 <template>
   <!-- Intestazione di pagina (versione semplice): prima riga «Indietro» o «Menu» a sinistra e Fishy a destra (sempre l'ultimo),
        seconda riga il titolo intero con le altre azioni. Colore della parte dell'app e onda sotto (solo sul telefono). -->
-  <header v-if="!compact" class="page-header" :class="[`tone-${toneName}`, { 'page-header-sticky': sticky }]">
+  <Teleport v-if="!compact" to="#ph-slot" :disabled="!deskSide">
+  <header class="page-header" :class="[`tone-${toneName}`, { 'page-header-sticky': sticky }]">
     <div class="ph-row1">
       <button v-if="back" type="button" class="ph-nav ph-back" @click="goBack">
         <component :is="closeIcon ? X : ArrowLeft" :size="22" aria-hidden="true" /><span>{{ t('common.backShort') }}</span>
@@ -20,11 +21,24 @@
           <span v-if="notifications.unreadCount" class="ph-dot" aria-hidden="true"></span>
         </RouterLink>
       </div>
+      <!-- Sul computer, con il menu a sinistra, non c'è la barra in alto: Avvisi e Io stanno qui (P1–P4) -->
+      <div class="ph-desk">
+        <RouterLink to="/notifications" class="ph-btn">
+          <span class="ph-o" aria-hidden="true"><Bell :size="22" /></span>
+          <span v-if="notifications.unreadCount" class="ph-dot ph-dot-desk" aria-hidden="true"></span>
+          {{ t('nav.notificationsShort') }}
+        </RouterLink>
+        <RouterLink to="/board" class="ph-btn">
+          <span class="ph-o ph-me" aria-hidden="true"><img v-if="auth.user?.avatar" :src="auth.user.avatar" alt="" /><template v-else>{{ initial }}</template></span>
+          {{ t('nav.meShort') }}
+        </RouterLink>
+      </div>
     </div>
     <p v-if="subtitle" class="ph-sub">{{ subtitle }}</p>
     <slot name="below" />
     <svg class="ph-wave" viewBox="0 0 390 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10C30 1 60 1 100 9s80 12 120 4 70-12 110-4 40 4 60 1v12H0Z" fill="var(--bg)" /></svg>
   </header>
+  </Teleport>
   <!-- Intestazione di flusso (moduli e conferme, senza barra in basso): niente Fishy -->
   <header v-else class="page-header page-header-compact" :class="`tone-${toneName}`">
     <button v-if="back" type="button" class="ph-nav" @click="goBack">
@@ -44,7 +58,9 @@ import { useRouter, useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ArrowLeft, ChevronLeft, X, Bell, Menu } from 'lucide-vue-next'
 import { useNotificationStore } from '../stores/notifications.js'
+import { useAuthStore } from '../stores/auth.js'
 import FishyButton from './FishyButton.vue'
+import { deskSide } from '../composables/useDeskSide.js'
 
 // Intestazione di schermata del nuovo design: titolo grande per le schermate
 // principali, freccia + titolo per quelle di secondo livello. Su mobile
@@ -67,6 +83,8 @@ const route = useRoute()
 const toneName = computed(() => props.tone || toneOf(route.path))
 const toggleSidebar = inject('toggleSidebar', null)
 const notifications = useNotificationStore()
+const auth = useAuthStore()
+const initial = computed(() => (auth.user?.displayName || auth.user?.email || '?').trim().slice(0, 1).toUpperCase())
 
 function goBack() {
   if (typeof props.back === 'string') router.push(props.back)
@@ -105,9 +123,31 @@ function goBack() {
 @media (min-width: 768px) { .ph-row1 .ph-fishy { display: none; } .ph-row1:not(:has(.ph-back)) { display: none; } .ph-title { font-size: 2.1rem; } }
 .tone-casa { --tone: var(--b-casa); } .tone-pesca { --tone: var(--b-pesca); } .tone-gior { --tone: var(--b-gior); } .tone-pesci { --tone: var(--b-pesci); }
 .tone-amici { --tone: var(--b-amici); } .tone-merc { --tone: var(--b-merc); } .tone-gare { --tone: var(--b-gare); } .tone-io { --tone: var(--b-io); }
+.ph-desk { display: none; }
 </style>
 
 <style>
+/* Sul computer con il menu a sinistra (html.desk-side): fascia colorata a tutta larghezza della colonna, con l'onda,
+   titolo e sottotitolo a sinistra, Avvisi e Io a destra (P1–P4). */
+html.desk-side .page-header:not(.page-header-compact) {
+  /* sale in #ph-slot (App.vue), a tutta la larghezza della colonna; --gut è il margine laterale della pagina */
+  background: var(--tone, var(--b-casa)); margin: -2rem calc(-1 * var(--gut)) 1.75rem; padding: 1.4rem var(--gut) 40px;
+}
+html.desk-side .page-header:not(.page-header-compact) .ph-wave { display: block; height: 26px; }
+html.desk-side .page-header:not(.page-header-compact) .ph-row1:has(.ph-back) { display: flex; }
+html.desk-side .page-header:not(.page-header-compact) .ph-row2 { margin-top: 0; align-items: flex-start; flex-wrap: nowrap; }
+html.desk-side .page-header:not(.page-header-compact) .ph-title { flex: 1 1 auto; font-size: 2.4rem; }
+html.desk-side .page-header:not(.page-header-compact) .ph-row1 { min-height: 0; margin-bottom: 8px; }
+html.desk-side .ph-desk { display: flex; align-items: flex-start; gap: 4px; position: absolute; top: 1.2rem; right: var(--gut); }
+html.desk-side .page-header:not(.page-header-compact) .ph-title { padding-right: 9rem; }
+html.desk-side .page-header:not(.page-header-compact) .ph-sub { padding-right: 9rem; }
+html.desk-side .ph-desk .ph-btn { color: var(--fg); }
+.ph-o { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--sf); color: var(--fg); }
+.ph-me { background: var(--pb); color: var(--onp); font-weight: 900; font-size: 1.4rem; overflow: hidden; }
+.ph-me img { width: 100%; height: 100%; object-fit: cover; }
+html.desk-side .ph-desk .ph-btn { gap: 4px; }
+html.desk-side .ph-dot-desk { top: 2px; right: 6px; }
+@media (max-width: 1023px) { .ph-desk { display: none !important; } }
 /* Globale: vale anche per i bottoni passati nello slot delle pagine */
 .ph-btn {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 48px; min-height: 52px; padding: 0 6px; border-radius: 16px; color: rgb(var(--color-foam)); background: transparent; border: 0; cursor: pointer; text-decoration: none; font-weight: 800;

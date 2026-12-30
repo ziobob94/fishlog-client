@@ -139,6 +139,7 @@ import { useI18n } from 'vue-i18n'
 import { HelpCircle, List, Rows3 } from 'lucide-vue-next'
 import GaraAvatar from './GaraAvatar.vue'
 import { fmtPos, fmtPunti } from '../../utils/fipsas.js'
+import { deskSide } from '../../composables/useDeskSide.js'
 
 // Le quattro classifiche (settore, giornata, progressiva individuale, progressiva squadre) più «settori pieni».
 // Usata sia nell'area riservata sia nella pagina pubblica: riceve solo i dati calcolati dal server.
@@ -146,7 +147,7 @@ const props = defineProps({ data: { type: Object, required: true }, titoli: { ty
 const { t } = useI18n()
 
 const vista = ref(props.inizio)
-const colonne = ref(false)
+const colonne = ref(deskSide.value)   // sul computer (P4) la classifica si apre con tutte le colonne
 const lettera = ref(props.data.settori?.[0]?.lettera || 'A')
 watch(() => props.data, (d) => { if (!d.settori?.some((s) => s.lettera === lettera.value)) lettera.value = d.settori?.[0]?.lettera || 'A' })
 

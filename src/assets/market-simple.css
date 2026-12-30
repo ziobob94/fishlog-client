@@ -181,3 +181,17 @@
 /* Barra fissa sopra la barra in basso dell'app (le pagine del mercatino con la barra dell'app sempre visibile) */
 /* La barra comune si nasconde da sola quando c'è una barra fissa (main.css): `.mk-bar-up` resta per i riferimenti ma non sposta più niente. */
 .fs-bar.mk-bar-up { bottom: 0; z-index: 30; }
+
+/* Computer con il menu a sinistra (P3): scelte a sinistra, annunci a destra */
+.mk-split, .mk-main { display: contents; }
+.mk-side { display: none; }
+@media (min-width: 1024px) {
+  html.desk-side .mk:has(.mk-split) { max-width: none; }
+  html.desk-side .mk-split { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 24px 32px; align-items: start; }
+  html.desk-side .mk-main { display: grid; gap: 16px; min-width: 0; align-content: start; }
+  html.desk-side .mk-side { display: grid; gap: 16px; align-content: start; }
+  html.desk-side .mk-mob { display: none; }
+  html.desk-side .mk-tabs a.router-link-exact-active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  html.desk-side .mk-tabs a:not(.router-link-exact-active) { background: var(--sf); color: var(--fg); }
+  html.desk-side .mk-grid { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+}

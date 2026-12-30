@@ -31,9 +31,31 @@
         </template>
 
         <HomeNowCard :quiet-stay="!sessions.ongoing && !!stayNow" />
+
+        <!-- Solo sul computer (P1): i posti preferiti con il tempo di adesso -->
+        <section class="desk-only" :aria-label="t('places.title')">
+          <h2 class="desk-h">{{ t('places.title') }}</h2>
+          <FavoritePlaces list go-weather />
+        </section>
       </div>
 
       <div class="home-col">
+        <!-- Solo sul computer (P1): la mappa di dove ho pescato -->
+        <section class="desk-only" :aria-label="t('home.tiles.where')">
+          <h2 class="desk-h">{{ t('home.tiles.where') }}</h2>
+          <RouterLink to="/dove-ho-pescato" class="mapcard m-press">
+            <svg viewBox="0 0 430 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="430" height="250" fill="#a2dcda" />
+              <path d="M0 120c50-24 90 22 150-6s90-30 140-8 90 8 140-14v158H0Z" fill="#f4dcb0" />
+              <path d="M0 160c60-16 100 14 170-4s120-14 260-2v96H0Z" fill="#e1eac4" />
+              <path d="M170 250c4-50 36-70 30-108M330 250c-2-70 8-100 6-150" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" />
+              <g fill="#fff" opacity=".7"><path d="M40 34q8-8 16 0t16 0" stroke="#fff" fill="none" stroke-width="3" /><path d="M250 20q8-8 16 0t16 0" stroke="#fff" fill="none" stroke-width="3" /></g>
+              <g stroke="#3a2418" stroke-width="3"><path d="M90 110c-14-22-24-30-24-44a24 24 0 0 1 48 0c0 14-10 22-24 44Z" fill="#c8431b" /><circle cx="90" cy="66" r="9" fill="#fff" /><path d="M218 126c-14-22-24-30-24-44a24 24 0 0 1 48 0c0 14-10 22-24 44Z" fill="#0f6f73" /><circle cx="218" cy="82" r="9" fill="#fff" /><path d="M352 84c-14-22-24-30-24-44a24 24 0 0 1 48 0c0 14-10 22-24 44Z" fill="#0f6f73" /><circle cx="352" cy="40" r="9" fill="#fff" /></g>
+            </svg>
+            <span class="mapcard-t"><Globe :size="22" aria-hidden="true" /> {{ t('home.tiles.openMap') }}</span>
+          </RouterLink>
+        </section>
+
         <nav class="tiles" :aria-label="t('home.quick.title')">
           <RouterLink v-for="q in tiles" :key="q.key" :to="q.to" class="tile m-press" :style="{ background: `var(--b-${q.tone})` }">
             <span class="tile-o" aria-hidden="true"><component :is="q.icon" :size="24" /></span>
@@ -57,6 +79,7 @@
 <script setup>
 import { computed, ref, inject, onMounted, onBeforeUnmount, h } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FavoritePlaces from '../components/favorites/FavoritePlaces.vue'
 import { WifiOff, Fish, Globe, MapPin, BookOpen, Trophy, Flag, UserPlus, LayoutGrid } from 'lucide-vue-next'
 import { useSessionStore } from '../stores/sessions.js'
 import { elapsedLabel, totalKgLabel } from '../utils/sessionTime.js'
@@ -132,6 +155,14 @@ const tiles = [
 @media (min-width: 640px) { .off-bar { margin: -16px -24px 0; } }
 @media (min-width: 768px) { .off-bar { margin: 0 0 16px; border-radius: 20px; } }
 .off-bar + .hh { margin-top: 0; }
+/* Solo computer con il menu a sinistra */
+.desk-only { display: none; }
+.desk-h { font-size: 1.6rem; margin: 0 0 10px; }
+.mapcard { display: block; border-radius: 28px; overflow: hidden; border: 3px solid var(--bd2); line-height: 0; }
+.mapcard { position: relative; }
+.mapcard-t { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 24px; background: var(--sf); border: 2px solid var(--bd2); color: var(--fg); font-weight: 800; line-height: 1.2; }
+.mapcard svg { display: block; width: 100%; height: auto; aspect-ratio: 430 / 250; }
+
 .home-grid { display: grid; gap: 16px; margin-top: 16px; }
 .home-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (max-width: 400px) { :root[data-text='xlarge'] .tiles { grid-template-columns: minmax(0, 1fr); } }
@@ -160,4 +191,8 @@ const tiles = [
 .req { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 16px; border-radius: 20px; background: var(--sf); border: 2px solid var(--bd2); color: var(--fg); font-weight: 800; text-decoration: none; }
 .req span:nth-of-type(1) { flex: 1; }
 .see-all { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 58px; border-radius: 20px; font-size: 1.06rem; font-weight: 800; }
+</style>
+
+<style>
+@media (min-width: 1024px) { html.desk-side .desk-only { display: block; } }
 </style>
