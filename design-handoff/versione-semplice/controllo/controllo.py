@@ -22,8 +22,9 @@ QUI = os.path.dirname(os.path.abspath(__file__)); DIS = os.path.join(QUI, '..', 
 # nome: (percorso, giornata in corso, disegno)
 PAGINE = {
  'casa': ('/', 0, 'A1-Casa'), 'casa-in-corso': ('/', 1, 'A2-Casa-mentre-peschi'), 'meteo': ('/meteo', 0, 'A3-Che-tempo-fa'),
- 'meteo-giorno': ('/meteo/giorno/2026-12-30', 0, 'A4-Un-altro-giorno'), 'posti': ('/posti', 0, 'A5-I-miei-posti'), 'meteo-cerca': ('/meteo?modo=cerca', 0, 'A6-Quale-posto'), 'meteo-mare': ('/meteo/mare', 0, 'A7-Il-mare'), 'meteo-vento': ('/meteo/vento', 0, 'A8-Il-vento'),
+ 'meteo-giorno': ('/meteo/giorno/2026-12-30', 0, 'A4-Un-altro-giorno'), 'posti': ('/posti', 0, 'A5-I-miei-posti'), 'meteo-cerca': ('/meteo/posto', 0, 'A6-Quale-posto'), 'meteo-mare': ('/meteo/mare', 0, 'A7-Il-mare'), 'meteo-vento': ('/meteo/vento', 0, 'A8-Il-vento'),
  'meteo-numeri': ('/meteo/numeri', 0, 'A9-Altri-numeri'), 'meteo-giorni': ('/meteo/giorni', 0, 'A10-Prossimi-giorni'), 'meteo-ore': ('/meteo/ore', 0, 'A11-Ora-per-ora'), 'meteo-pesci': ('/meteo/pesci', 0, 'A12-I-pesci-oggi'), 'dove': ('/dove-ho-pescato', 0, 'E6-Dove-ho-pescato'),
+ 'posti-ordine': ('/posti/ordine', 0, 'A13-Metti-in-ordine'), 'meteo-storia': ('/meteo/storia', 0, 'A14-La-storia-dei-venti'),
  'nuova': ('/new', 0, 'B1-Dove-peschi'), 'in-corso': ('/session/s9/edit', 1, 'B3-Giornata-in-corso'), 'cattura': ('/session/s9/catch/0', 1, 'B6-Quanto-e-grande'),
  'chiudi': ('/session/s9/close', 1, 'B9-Com-e-andata'), 'giornate': ('/sessions', 0, 'D1-Le-mie-giornate'), 'giornata': ('/session/s1', 0, 'D2-Una-giornata'),
  'numeri': ('/stats', 0, 'E2-I-miei-numeri'), 'specie': ('/species', 0, 'E3-Pesci-del-mare'), 'classifica': ('/classifica', 0, 'E5-Classifica'),
@@ -78,4 +79,4 @@ with sync_playwright() as p:
             c.close()
     b.close()
 json.dump(rap, open(f'{A.uscita}/rapporto.json', 'w'), ensure_ascii=False, indent=1)
-for k, x in rap.items(): print(k, '| COPERTI', x['coperti'][:4], '| TAGLIATI', x['tagliati'][:4], '| parola doppia', x['doppi'][:3], '| di lato', x['ov'], '| sotto 15 px', len(x['small']), '| sotto 48 px', len(x['tap']), '| icone mute', len(x['icon']), '| contrasto', x['con'][:3], '| errori', x['errori'][:1])
+for k, x in rap.items(): print(k, '| COPERTI', x['coperti'][:4], '| TAGLIATI', x['tagliati'][:4], '| SPEZZATI', x['spezzati'][:4], '| parola doppia', x['doppi'][:3], '| di lato', x['ov'], '| sotto 15 px', len(x['small']), '| sotto 48 px', len(x['tap']), '| icone mute', len(x['icon']), '| contrasto', x['con'][:3], '| errori', x['errori'][:1])

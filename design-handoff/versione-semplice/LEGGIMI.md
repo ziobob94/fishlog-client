@@ -10,7 +10,7 @@ Nuovo aspetto dell'app: colori caldi, testo grande, parole di tutti i giorni. De
 | `componenti/pezzi.css` | Misure di bottoni, elenchi, campi, barra in basso. |
 | `componenti/pesce-*.svg` | 8 pesci disegnati. |
 | `componenti/icone-24px.json` | Tracciati delle icone (viewBox 24, tratto 2.2). Vanno bene anche le equivalenti di lucide già in uso. |
-| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-2.md`. |
+| `controllo/` | `controllo.py` fotografa l'app con dati finti e la mette accanto ai disegni. `parita.py` confronta bottoni, collegamenti e campi con master: ogni «NON TROVATO» va spiegato. `FASE-*.md` sono gli esiti, l'ultimo è `FASE-2b.md`. |
 | `sorgenti/` | HTML delle schermate: da lì si copiano valori esatti e disegni (mare e barchetta in `A1`, onda sotto l'intestazione in tutte). |
 
 ## Regole
@@ -294,6 +294,10 @@ Regola che vale più delle altre: **ogni funzione di oggi resta**. La tabella di
 | Rilasciato | Rimesso in acqua |
 | Visibilità | Chi la vede? |
 | Impostazioni, Aspetto | Io, Scritte e colori |
+
+### Quando le scritte sono grandi
+
+Nessuna parola si spezza mai a metà. Se in una riga non c'è spazio, la parola a destra (stato, numero, bottone) scende sotto il testo. Le tabelle diventano righe con il nome accanto al numero: «Vento 11, da NO», «Pioggia 5%». `controllo.py` lo misura alla voce SPEZZATI: deve essere vuota a 390, 360 e 320 px nelle tre misure di testo.
 
 ### Parole del mare e del vento
 
