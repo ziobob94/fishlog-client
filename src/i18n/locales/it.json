@@ -3868,13 +3868,17 @@
 			"okay": "Va bene",
 			"save": "Salva",
 			"askDelTitle": "Cancello questa giornata?",
-			"askDelText": "Spariscono anche i {fish} pesci e le {photos} foto. Non si può tornare indietro.",
+			"askDelText": "Spariscono anche {things}. Non si può tornare indietro.",
 			"askKeep": "No, tienila",
 			"askDelYes": "Sì, cancella",
 			"askLeaveTitle": "Esci senza salvare?",
 			"askLeaveText": "Hai cambiato qualcosa. Se esci adesso si perde.",
 			"askStay": "Resta qui",
-			"askLeave": "Esci lo stesso"
+			"askLeave": "Esci lo stesso",
+			"askDelFish": "il pesce | i {n} pesci",
+			"askDelPhotos": "la foto | le {n} foto",
+			"askDelNone": "Non si può tornare indietro.",
+			"and": "e"
 		}
 	},
 	"pesci": {

@@ -313,7 +313,7 @@
       </template>
 
       <!-- D9: Cancello questa giornata? -->
-      <AskSheet v-model="askDelete" :title="t('giornate.edit.askDelTitle')" :text="t('giornate.edit.askDelText', { fish: f.catches?.length || 0, photos: mediaCount })" :safe="t('giornate.edit.askKeep')" :risky="t('giornate.edit.askDelYes')" @yes="askDelete = false; $emit('delete')" />
+      <AskSheet v-model="askDelete" :title="t('giornate.edit.askDelTitle')" :text="askDelText" :safe="t('giornate.edit.askKeep')" :risky="t('giornate.edit.askDelYes')" @yes="askDelete = false; $emit('delete')" />
       <!-- D18: Esci senza salvare? -->
       <AskSheet v-model="leaveAsk" :title="t('giornate.edit.askLeaveTitle')" :text="t('giornate.edit.askLeaveText')" :safe="t('giornate.edit.askStay')" :risky="t('giornate.edit.askLeave')" :icon="LogOut" @yes="settleLeave(true)" @no="settleLeave(false)" />
     </div>
@@ -494,6 +494,13 @@
   function stepWater(d) { const v = Number(f.value.sea.waterTemp); f.value.sea.waterTemp = Math.round(((Number.isFinite(v) ? v : 12) + d) * 2) / 2 }
   const placeInput = ref(null)
   const askDelete = ref(false)
+  const askDelText = computed(() => {
+    const nf = f.value.catches?.length || 0, np = mediaCount.value
+    const parts = []
+    if (nf) parts.push(t('giornate.edit.askDelFish', { n: nf }, nf))
+    if (np) parts.push(t('giornate.edit.askDelPhotos', { n: np }, np))
+    return parts.length ? t('giornate.edit.askDelText', { things: parts.join(` ${t('giornate.edit.and')} `) }) : t('giornate.edit.askDelNone')
+  })
   const mediaCount = computed(() => (f.value.media?.length || 0) + (f.value.catches || []).reduce((n, c) => n + (c.media?.length || 0), 0))
   // «Esci senza salvare?» (D18): la risposta arriva dal foglio
   const leaveAsk = ref(false)
